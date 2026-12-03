@@ -1,0 +1,17 @@
+.vscode/**
+.vscode-test/**
+src/**
+webview/**
+scripts/**
+vendor/typora-web/**
+!vendor/typora-web/LICENSE
+!vendor/typora-web/README.md
+node_modules/**
+samples/**
+.gitignore
+tsconfig.json
+**/*.ts
+**/*.map
+**/.git/**
+**/*.vsix
+CLAUDE.md
