@@ -1,5 +1,6 @@
-import { Plugin } from "prosemirror-state";
+import { Plugin, PluginKey } from "prosemirror-state";
 import { Decoration, DecorationSet, type EditorView } from "prosemirror-view";
+import type { Node as PMNode } from "prosemirror-model";
 
 // GFM / GitHub-ish heading ids so in-doc `[text](#slug)` TOC links resolve.
 // Punctuation stripped (including `/`), whitespace → `-`, lowercased;
@@ -61,25 +62,41 @@ export function scrollHashTarget(
   view.focus();
 }
 
+function buildHeadingIdDecos(doc: PMNode): DecorationSet {
+  const decos: Decoration[] = [];
+  const seen = new Map<string, number>();
+  doc.descendants((node, pos) => {
+    if (node.type.name !== "heading") return true;
+    let base = slugifyHeading(node.textContent);
+    if (!base) base = "heading";
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    const id = n === 0 ? base : `${base}-${n}`;
+    decos.push(
+      Decoration.node(pos, pos + node.nodeSize, { id, "data-heading-id": id }),
+    );
+    return false;
+  });
+  return DecorationSet.create(doc, decos);
+}
+
+const headingIdKey = new PluginKey<DecorationSet>("heading-id");
+
 export function headingIdPlugin(): Plugin {
   return new Plugin({
+    key: headingIdKey,
+    state: {
+      init: (_, state) => buildHeadingIdDecos(state.doc),
+      apply(tr, old) {
+        // Selection-only txs used to rebuild this set on every decorations()
+        // read during open — major cost. Only recompute when the doc moves.
+        if (!tr.docChanged) return old;
+        return buildHeadingIdDecos(tr.doc);
+      },
+    },
     props: {
       decorations(state) {
-        const decos: Decoration[] = [];
-        const seen = new Map<string, number>();
-        state.doc.descendants((node, pos) => {
-          if (node.type.name !== "heading") return true;
-          let base = slugifyHeading(node.textContent);
-          if (!base) base = "heading";
-          const n = seen.get(base) ?? 0;
-          seen.set(base, n + 1);
-          const id = n === 0 ? base : `${base}-${n}`;
-          decos.push(
-            Decoration.node(pos, pos + node.nodeSize, { id, "data-heading-id": id }),
-          );
-          return false;
-        });
-        return DecorationSet.create(state.doc, decos);
+        return headingIdKey.getState(state);
       },
     },
   });

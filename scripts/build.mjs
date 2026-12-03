@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const watch = process.argv.includes("--watch");
+const minify = !watch;
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 await mkdir(join(root, "dist"), { recursive: true });
@@ -20,14 +21,27 @@ async function copyStaticCss() {
 const shared = {
   bundle: true,
   sourcemap: true,
+  minify,
   logLevel: "info",
   absWorkingDir: root,
 };
 
+// Main activate path — keep this small. Shiki lives in highlighter.js.
 const extensionBuild = {
   ...shared,
   entryPoints: ["src/extension.ts"],
   outfile: "dist/extension.js",
+  platform: "node",
+  format: "cjs",
+  external: ["vscode", "./highlighter.js"],
+  target: ["node18"],
+};
+
+// Loaded on first code-block highlight request only.
+const highlighterBuild = {
+  ...shared,
+  entryPoints: ["src/highlighter.ts"],
+  outfile: "dist/highlighter.js",
   platform: "node",
   format: "cjs",
   external: ["vscode"],
@@ -47,12 +61,18 @@ const webviewBuild = {
   },
   mainFields: ["browser", "module", "main"],
   conditions: ["import", "module", "browser", "default"],
+  // Full emoji table is ~50KB and rarely needed at open; light set is enough.
+  alias: {
+    "markdown-it-emoji/lib/data/full.mjs":
+      "markdown-it-emoji/lib/data/light.mjs",
+  },
 };
 
 async function buildOnce() {
   await copyStaticCss();
   await Promise.all([
     esbuild.build(extensionBuild),
+    esbuild.build(highlighterBuild),
     esbuild.build(webviewBuild),
   ]);
   console.log("[build] done");
@@ -61,9 +81,10 @@ async function buildOnce() {
 if (watch) {
   await copyStaticCss();
   const extCtx = await esbuild.context(extensionBuild);
+  const hlCtx = await esbuild.context(highlighterBuild);
   const webCtx = await esbuild.context(webviewBuild);
-  await Promise.all([extCtx.watch(), webCtx.watch()]);
-  console.log("[watch] extension + webview");
+  await Promise.all([extCtx.watch(), hlCtx.watch(), webCtx.watch()]);
+  console.log("[watch] extension + highlighter + webview");
 } else {
   await buildOnce();
 }

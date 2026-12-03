@@ -45,6 +45,9 @@ export type TokenSpan = {
 
 type Highlighter = Awaited<ReturnType<typeof createHighlighterCore>>;
 
+/** Skip highlighting for huge fences — keeps open/edit responsive. */
+export const MAX_HIGHLIGHT_CHARS = 80_000;
+
 const LANG_LOADERS: Record<string, unknown> = {
   bash: langBash,
   c: langC,
@@ -97,12 +100,15 @@ const ALIASES: Record<string, string> = {
 };
 
 let highlighterPromise: Promise<Highlighter> | null = null;
+const loadedLangs = new Set<string>();
 
 function getHighlighter(): Promise<Highlighter> {
   if (!highlighterPromise) {
+    // Start with zero langs — compiling every grammar on first paint was a
+    // major open-doc stall. Languages load on demand below.
     highlighterPromise = createHighlighterCore({
       themes: [darkPlus, lightPlus],
-      langs: Object.values(LANG_LOADERS) as never[],
+      langs: [],
       engine: createJavaScriptRegexEngine(),
     });
   }
@@ -118,6 +124,21 @@ function resolveLang(lang: string): string | null {
   return mapped in LANG_LOADERS ? mapped : null;
 }
 
+async function ensureLanguage(
+  highlighter: Highlighter,
+  lang: string,
+): Promise<void> {
+  if (loadedLangs.has(lang)) {
+    return;
+  }
+  const loader = LANG_LOADERS[lang];
+  if (!loader) {
+    return;
+  }
+  await highlighter.loadLanguage(loader as never);
+  loadedLangs.add(lang);
+}
+
 /**
  * Tokenize with VS Code Dark+/Light+ TextMate themes (Shiki).
  * VS Code does not expose its live tokenizer to extensions; this is the
@@ -128,7 +149,7 @@ export async function highlightToSpans(
   lang: string,
   dark: boolean,
 ): Promise<TokenSpan[]> {
-  if (!code) {
+  if (!code || code.length > MAX_HIGHLIGHT_CHARS) {
     return [];
   }
   const resolved = resolveLang(lang);
@@ -137,6 +158,7 @@ export async function highlightToSpans(
   }
 
   const highlighter = await getHighlighter();
+  await ensureLanguage(highlighter, resolved);
   const theme = dark ? "dark-plus" : "light-plus";
 
   let tokens;

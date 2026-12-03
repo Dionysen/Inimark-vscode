@@ -181,7 +181,19 @@ export function syntaxHintsPlugin(): Plugin<DecorationSet> {
     key: syntaxHintsKey,
     state: {
       init: (_, state) => buildDecorationSet(state),
-      apply: (_tr, _old, _oldState, newState) => buildDecorationSet(newState),
+      apply: (tr, old, oldState, newState) => {
+        // Cursor-aware hints must refresh on selection moves; image load
+        // meta must refresh widgets. Skip other pure-meta txs.
+        if (
+          !tr.docChanged &&
+          !tr.getMeta("image-load-status-changed") &&
+          oldState.selection.from === newState.selection.from &&
+          oldState.selection.to === newState.selection.to
+        ) {
+          return old;
+        }
+        return buildDecorationSet(newState);
+      },
     },
     props: {
       decorations(state) {

@@ -25,10 +25,16 @@ type HighlightApi = {
 
 const key = new PluginKey<DecorationsSet>("inimarkCodeHighlight");
 
+/** Match host-side MAX_HIGHLIGHT_CHARS — don't ship huge fences across IPC. */
+const MAX_HIGHLIGHT_CHARS = 80_000;
+const DEBOUNCE_MS = 220;
+const FIRST_DEBOUNCE_MS = 450;
+
 let requestSeq = 0;
 let timer: number | undefined;
 let attachedView: EditorView | null = null;
 let vscodeApi: HighlightApi | null = null;
+let firstRequest = true;
 
 function collectBlocks(state: EditorState): HostHighlightBlock[] {
   const blocks: HostHighlightBlock[] = [];
@@ -36,11 +42,16 @@ function collectBlocks(state: EditorState): HostHighlightBlock[] {
     if (node.type.name !== "code_block") {
       return;
     }
-    blocks.push({
-      pos,
-      lang: String(node.attrs.lang ?? ""),
-      code: node.textContent,
-    });
+    const lang = String(node.attrs.lang ?? "").trim();
+    const code = node.textContent;
+    if (!lang || !code || code.length > MAX_HIGHLIGHT_CHARS) {
+      return;
+    }
+    const lower = lang.toLowerCase();
+    if (lower === "text" || lower === "plaintext" || lower === "txt") {
+      return;
+    }
+    blocks.push({ pos, lang, code });
   });
   return blocks;
 }
@@ -80,18 +91,23 @@ function buildDecorations(
 
 function scheduleRequest(view: EditorView): void {
   window.clearTimeout(timer);
+  const delay = firstRequest ? FIRST_DEBOUNCE_MS : DEBOUNCE_MS;
   timer = window.setTimeout(() => {
+    firstRequest = false;
     if (!vscodeApi) {
       return;
     }
-    const id = ++requestSeq;
     const blocks = collectBlocks(view.state);
+    if (blocks.length === 0) {
+      return;
+    }
+    const id = ++requestSeq;
     vscodeApi.postMessage({
       type: "highlight",
       id,
       blocks: blocks.map((b) => ({ pos: b.pos, lang: b.lang, code: b.code })),
     });
-  }, 120);
+  }, delay);
 }
 
 export function createCodeHighlightPlugin(api: HighlightApi): Plugin {

@@ -25,17 +25,18 @@ declare function acquireVsCodeApi(): {
   setState(state: unknown): void;
 };
 
+type BootPayload = {
+  text: string;
+  theme: string;
+  borderRadius: number;
+  fontSize: number;
+  mediaBaseUrl: string;
+  showOutline: boolean;
+  outlineWidth: number;
+};
+
 type HostToWebview =
-  | {
-      type: "init";
-      text: string;
-      theme: string;
-      borderRadius: number;
-      fontSize: number;
-      mediaBaseUrl: string;
-      showOutline: boolean;
-      outlineWidth: number;
-    }
+  | ({ type: "init" } & BootPayload)
   | { type: "update"; text: string }
   | { type: "setTheme"; theme: string }
   | { type: "setBorderRadius"; borderRadius: number }
@@ -45,6 +46,12 @@ type HostToWebview =
   | { type: "toggleOutline" }
   | { type: "highlightResult"; id: number; blocks: HostHighlightResult[] }
   | { type: "refreshHighlight" };
+
+declare global {
+  interface Window {
+    __INIMARK_BOOT__?: BootPayload;
+  }
+}
 
 const FONT_MIN = 10;
 const FONT_MAX = 32;
@@ -66,6 +73,7 @@ let outlinePersistTimer: number | undefined;
 let syncedText = "";
 let currentFontSize = 16;
 let outlineReady = false;
+let booted = false;
 
 function applyTheme(theme: string): void {
   document.documentElement.dataset.theme = theme || "ocean";
@@ -134,26 +142,56 @@ function ensureEditor(
     return editor;
   }
   syncedText = initial;
-  editor = createEditor(app!, {
+  app.replaceChildren();
+  editor = createEditor(app, {
     initialContent: initial,
     onChange: (md) => scheduleEdit(md),
     bindSourceShortcut: false,
   });
 
-  const highlightPlugin = createCodeHighlightPlugin(vscode);
-  editor.view.updateState(
-    editor.view.state.reconfigure({
-      plugins: [...editor.view.state.plugins, highlightPlugin],
-    }),
-  );
-
-  initOutline(editor, {
+  // Outline + highlighting after first paint — keep open path on parse/view only.
+  const outlineOpts = {
     visible: outline?.visible ?? false,
     width: outline?.width ?? 240,
     onPersist: persistOutline,
+  };
+  window.requestAnimationFrame(() => {
+    if (!editor) {
+      return;
+    }
+    initOutline(editor, outlineOpts);
+    outlineReady = true;
+
+    window.setTimeout(() => {
+      if (!editor) {
+        return;
+      }
+      const highlightPlugin = createCodeHighlightPlugin(vscode);
+      editor.view.updateState(
+        editor.view.state.reconfigure({
+          plugins: [...editor.view.state.plugins, highlightPlugin],
+        }),
+      );
+    }, 0);
   });
-  outlineReady = true;
+
   return editor;
+}
+
+function applyBoot(payload: BootPayload, focus = false): void {
+  setMediaBaseUrl(payload.mediaBaseUrl);
+  applyTheme(payload.theme);
+  applyBorderRadius(payload.borderRadius);
+  applyFontSize(payload.fontSize);
+  syncedText = payload.text;
+  ensureEditor(payload.text, {
+    visible: payload.showOutline,
+    width: payload.outlineWidth,
+  });
+  booted = true;
+  if (focus) {
+    window.requestAnimationFrame(() => editor?.focus());
+  }
 }
 
 function setMarkdownExternal(text: string): void {
@@ -213,16 +251,15 @@ window.addEventListener("message", (event: MessageEvent<HostToWebview>) => {
   const msg = event.data;
   switch (msg.type) {
     case "init":
-      setMediaBaseUrl(msg.mediaBaseUrl);
-      applyTheme(msg.theme);
-      applyBorderRadius(msg.borderRadius);
-      applyFontSize(msg.fontSize);
-      syncedText = msg.text;
-      ensureEditor(msg.text, {
-        visible: msg.showOutline,
-        width: msg.outlineWidth,
-      });
-      editor?.focus();
+      // Prefer HTML boot; init is fallback / late sync of media roots.
+      if (!booted) {
+        applyBoot(msg, true);
+      } else {
+        setMediaBaseUrl(msg.mediaBaseUrl);
+        if (msg.text !== syncedText) {
+          setMarkdownExternal(msg.text);
+        }
+      }
       break;
     case "setMediaBaseUrl":
       setMediaBaseUrl(msg.mediaBaseUrl);
@@ -264,5 +301,14 @@ window.addEventListener("message", (event: MessageEvent<HostToWebview>) => {
       break;
   }
 });
+
+const boot = window.__INIMARK_BOOT__;
+if (boot) {
+  // Let the themed shell paint before the sync parse/view construction.
+  window.requestAnimationFrame(() => {
+    applyBoot(boot, false);
+    window.requestAnimationFrame(() => editor?.focus());
+  });
+}
 
 vscode.postMessage({ type: "ready" });

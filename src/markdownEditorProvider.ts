@@ -1,7 +1,8 @@
 import * as vscode from "vscode";
-import { highlightToSpans, isDarkColorTheme } from "./highlighter";
 import { normalizeThemeId } from "./themes";
 import { getNonce } from "./util";
+
+type HighlighterModule = typeof import("./highlighter");
 
 type HostToWebview =
   | {
@@ -77,6 +78,23 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
 
   /** Ignore config echo after outline sidebar persistence. */
   private writingOutline = false;
+
+  /** Lazily load Shiki so opening a doc doesn't parse the 2MB+ grammar bundle first. */
+  private highlighterMod: Promise<HighlighterModule> | null = null;
+
+  private loadHighlighter(): Promise<HighlighterModule> {
+    if (!this.highlighterMod) {
+      // Built as a separate chunk (see scripts/build.mjs); kept external from
+      // the activate path so first paint stays responsive.
+      this.highlighterMod = import("./highlighter.js") as Promise<HighlighterModule>;
+    }
+    return this.highlighterMod;
+  }
+
+  private isDarkColorTheme(kind: number): boolean {
+    // ColorThemeKind: Light=1, Dark=2, HighContrast=3, HighContrastLight=4
+    return kind === 2 || kind === 3;
+  }
 
   public static getActiveDocumentUri(): vscode.Uri | undefined {
     return MarkdownEditorProvider.activeDocumentUri;
@@ -196,7 +214,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       enableScripts: true,
       localResourceRoots: this.getLocalResourceRoots(document),
     };
-    webviewPanel.webview.html = this.getHtml(webviewPanel.webview);
+    webviewPanel.webview.html = this.getHtml(webviewPanel.webview, document);
 
     const changeSub = vscode.workspace.onDidChangeTextDocument((e) => {
       if (e.document.uri.toString() !== key) {
@@ -268,13 +286,29 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     id: number,
     blocks: Array<{ pos: number; lang: string; code: string }>,
   ): Promise<void> {
-    const dark = isDarkColorTheme(vscode.window.activeColorTheme.kind);
-    const results = await Promise.all(
-      blocks.map(async (block) => ({
-        pos: block.pos,
-        spans: await highlightToSpans(block.code, block.lang, dark),
-      })),
-    );
+    const { highlightToSpans, MAX_HIGHLIGHT_CHARS } = await this.loadHighlighter();
+    const dark = this.isDarkColorTheme(vscode.window.activeColorTheme.kind);
+    const results: Array<{
+      pos: number;
+      spans: Array<{ start: number; end: number; color: string }>;
+    }> = [];
+
+    // Sequential + occasional yield: parallel Promise.all on many fences
+    // contended the extension host during open.
+    for (let i = 0; i < blocks.length; i++) {
+      const block = blocks[i]!;
+      if (!block.code || block.code.length > MAX_HIGHLIGHT_CHARS) {
+        results.push({ pos: block.pos, spans: [] });
+      } else {
+        results.push({
+          pos: block.pos,
+          spans: await highlightToSpans(block.code, block.lang, dark),
+        });
+      }
+      if (i > 0 && i % 2 === 0) {
+        await new Promise<void>((resolve) => setImmediate(resolve));
+      }
+    }
     this.post(webview, { type: "highlightResult", id, blocks: results });
   }
 
@@ -415,7 +449,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     }
   }
 
-  private getHtml(webview: vscode.Webview): string {
+  private getHtml(webview: vscode.Webview, document: vscode.TextDocument): string {
     const scriptUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this.context.extensionUri, "media", "editor.js"),
     );
@@ -429,6 +463,18 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     const radius = this.getBorderRadius();
     const fontSize = this.getFontSize();
     const nonce = getNonce();
+    // Embed boot payload so the webview can mount without waiting for the
+    // ready→init postMessage round-trip (often 100–300ms in custom editors).
+    const boot = {
+      text: document.getText(),
+      theme,
+      borderRadius: radius,
+      fontSize,
+      mediaBaseUrl: this.getMediaBaseUrl(webview, document),
+      showOutline: this.getShowOutline(),
+      outlineWidth: this.getOutlineWidth(),
+    };
+    const bootJson = JSON.stringify(boot).replace(/</g, "\\u003c");
     const csp = [
       `default-src 'none'`,
       `style-src ${webview.cspSource} 'unsafe-inline'`,
@@ -445,12 +491,23 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link href="${widgetsUri}" rel="stylesheet" />
   <link href="${editorCssUri}" rel="stylesheet" />
+  <link rel="preload" href="${scriptUri}" as="script" />
   <title>Inimark</title>
+  <style>
+    #inimark-boot-placeholder {
+      max-width: 860px;
+      margin: 48px auto 0;
+      padding: 0 28px;
+      color: var(--vscode-descriptionForeground, #888);
+      font: 13px/1.5 var(--vscode-font-family, sans-serif);
+    }
+  </style>
 </head>
 <body>
   <div id="shell">
-    <div id="main"><div id="app"></div></div>
+    <div id="main"><div id="app"><div id="inimark-boot-placeholder">Loading…</div></div></div>
   </div>
+  <script nonce="${nonce}">window.__INIMARK_BOOT__=${bootJson};</script>
   <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>
 </html>`;

@@ -153,21 +153,40 @@ const scan: InlineFeatureSpec["scan"] = (text, consumed) => {
 function imageLoadProbePlugin(): Plugin {
   return new Plugin({
     view(editorView) {
+      let pendingFlush: number | undefined;
+      let destroyed = false;
+
+      const flushStatus = (): void => {
+        pendingFlush = undefined;
+        if (destroyed) return;
+        // One meta tx for a burst of onload/onerror — avoids N full
+        // decoration rebuilds when a doc opens with several images.
+        editorView.dispatch(
+          editorView.state.tr.setMeta(IMAGE_LOAD_META, true),
+        );
+      };
+
+      const scheduleFlush = (): void => {
+        if (pendingFlush !== undefined) return;
+        pendingFlush =
+          typeof requestAnimationFrame === "function"
+            ? requestAnimationFrame(flushStatus)
+            : (setTimeout(flushStatus, 0) as unknown as number);
+      };
+
       const probe = (src: string): void => {
         if (imageLoadStatus.has(src)) return;
         imageLoadStatus.set(src, "loading");
         const probeImg = new Image();
         const finish = (status: LoadStatus): void => {
           imageLoadStatus.set(src, status);
-          // setMeta-only tx: nothing in doc changes, but state.apply runs
-          // for normalize+decorations and the per-span editMode flag re-
-          // evaluates with the new status.
-          editorView.dispatch(editorView.state.tr.setMeta(IMAGE_LOAD_META, status));
+          scheduleFlush();
         };
         probeImg.onload = (): void => finish("ok");
         probeImg.onerror = (): void => finish("error");
         probeImg.src = src;
       };
+
       const scanDoc = (): void => {
         editorView.state.doc.descendants((node) => {
           if (!node.isTextblock) return true;
@@ -181,10 +200,33 @@ function imageLoadProbePlugin(): Plugin {
           return false;
         });
       };
-      scanDoc();
+
+      // Defer first probe so EditorView mount/paint isn't competing with
+      // image network + decode on open.
+      const boot =
+        typeof requestIdleCallback === "function"
+          ? requestIdleCallback(() => scanDoc(), { timeout: 800 })
+          : (setTimeout(scanDoc, 0) as unknown as number);
+
       return {
-        update: () => scanDoc(),
-        destroy: () => {},
+        update(_v, prev) {
+          if (!prev.doc.eq(editorView.state.doc)) scanDoc();
+        },
+        destroy() {
+          destroyed = true;
+          if (typeof cancelIdleCallback === "function") {
+            cancelIdleCallback(boot as number);
+          } else {
+            clearTimeout(boot as number);
+          }
+          if (pendingFlush !== undefined) {
+            if (typeof cancelAnimationFrame === "function") {
+              cancelAnimationFrame(pendingFlush);
+            } else {
+              clearTimeout(pendingFlush);
+            }
+          }
+        },
       };
     },
   });

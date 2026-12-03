@@ -136,11 +136,17 @@ export function normalizeInlinePlugin(): Plugin<NormalizeState> {
 
     state: {
       init: (_, state) => computePlan(state.doc),
-      apply: (tr, prev, _oldState, newState) =>
+      apply: (tr, prev, _oldState, newState) => {
         // Skip the doc walk when nothing in the doc changed — selection-
         // only transactions are very common (every keystroke that moves
         // the cursor) and the cached plan stays valid for them.
-        tr.docChanged ? computePlan(newState.doc) : prev,
+        // Image load probes also need a recompute: widget editMode depends
+        // on an out-of-band status map, not the doc itself.
+        if (tr.docChanged || tr.getMeta("image-load-status-changed")) {
+          return computePlan(newState.doc);
+        }
+        return prev;
+      },
     },
 
     appendTransaction(_transactions, _oldState, newState) {

@@ -13,6 +13,10 @@ import {
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(MarkdownEditorProvider.register(context));
 
+  // Desktop Inimark keeps the editor process warm. Here we at least prefetch
+  // webview assets on startup so the first Custom Editor open hits OS/V8 cache.
+  void warmWebviewAssets(context);
+
   context.subscriptions.push(
     vscode.commands.registerCommand("inimark.openWith", async (uri?: vscode.Uri) => {
       const target =
@@ -109,6 +113,19 @@ async function pickMarkdownFile(): Promise<vscode.Uri | undefined> {
     filters: { Markdown: ["md", "markdown"] },
   });
   return picked?.[0];
+}
+
+async function warmWebviewAssets(context: vscode.ExtensionContext): Promise<void> {
+  try {
+    const media = vscode.Uri.joinPath(context.extensionUri, "media");
+    await Promise.all([
+      vscode.workspace.fs.readFile(vscode.Uri.joinPath(media, "editor.js")),
+      vscode.workspace.fs.readFile(vscode.Uri.joinPath(media, "editor.css")),
+      vscode.workspace.fs.readFile(vscode.Uri.joinPath(media, "widgets.css")),
+    ]);
+  } catch {
+    // Best-effort; opening still works without a warm cache.
+  }
 }
 
 export function deactivate(): void {}

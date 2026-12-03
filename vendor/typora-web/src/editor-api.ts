@@ -109,6 +109,14 @@ export function createEditor(
     view = buildView(md);
   }
 
+  /** Like desktop Inimark: swap doc in-place instead of tearing down the view. */
+  function applyMarkdown(md: string): void {
+    const newDoc = md ? parse(md) : schema.nodes.doc.createAndFill()!;
+    let tr = view.state.tr.replaceWith(0, view.state.doc.content.size, newDoc.content);
+    tr = tr.setSelection(TextSelection.atStart(tr.doc));
+    view.dispatch(tr);
+  }
+
   // Resize the source textarea to its content height. Called on every
   // input + on entering source mode so the page never shows a nested
   // scrollbar inside the textarea.
@@ -263,7 +271,13 @@ export function createEditor(
       if (inSource) {
         sourceTextarea.value = md;
       } else {
-        rebuild(md);
+        // Prefer in-place replace (desktop Inimark path). Full rebuild only
+        // as a fallback if replace throws on an incompatible doc shape.
+        try {
+          applyMarkdown(md);
+        } catch {
+          rebuild(md);
+        }
       }
     },
     toggleSource(): void {
