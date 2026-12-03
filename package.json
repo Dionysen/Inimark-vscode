@@ -42,7 +42,7 @@
       },
       {
         "command": "inimark.toggleSource",
-        "title": "Inimark: Toggle Native Text Editor"
+        "title": "Inimark: Toggle Native / WYSIWYG Editor"
       },
       {
         "command": "inimark.selectTheme",
@@ -329,6 +329,11 @@
           "minimum": 10,
           "maximum": 32,
           "description": "Editor body font size in px. Code / monospace stays 2px smaller. Also adjustable with Ctrl+Mouse Wheel."
+        },
+        "inimark.useAsDefaultEditor": {
+          "type": "boolean",
+          "default": true,
+          "description": "When true, Markdown files open in Inimark (updates workbench.editorAssociations for *.md / *.markdown). Ctrl+/ toggles this globally."
         },
         "inimark.showOutline": {
           "type": "boolean",

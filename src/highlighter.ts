@@ -3,40 +3,6 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import darkPlus from "@shikijs/themes/dark-plus";
 import lightPlus from "@shikijs/themes/light-plus";
 
-import langBash from "@shikijs/langs/bash";
-import langC from "@shikijs/langs/c";
-import langCpp from "@shikijs/langs/cpp";
-import langCsharp from "@shikijs/langs/csharp";
-import langCss from "@shikijs/langs/css";
-import langDiff from "@shikijs/langs/diff";
-import langDocker from "@shikijs/langs/docker";
-import langGo from "@shikijs/langs/go";
-import langGraphql from "@shikijs/langs/graphql";
-import langHtml from "@shikijs/langs/html";
-import langIni from "@shikijs/langs/ini";
-import langJava from "@shikijs/langs/java";
-import langJs from "@shikijs/langs/javascript";
-import langJson from "@shikijs/langs/json";
-import langJsonc from "@shikijs/langs/jsonc";
-import langJsx from "@shikijs/langs/jsx";
-import langKotlin from "@shikijs/langs/kotlin";
-import langMakefile from "@shikijs/langs/makefile";
-import langMarkdown from "@shikijs/langs/markdown";
-import langPhp from "@shikijs/langs/php";
-import langPython from "@shikijs/langs/python";
-import langRuby from "@shikijs/langs/ruby";
-import langRust from "@shikijs/langs/rust";
-import langShell from "@shikijs/langs/shellscript";
-import langSql from "@shikijs/langs/sql";
-import langSvelte from "@shikijs/langs/svelte";
-import langSwift from "@shikijs/langs/swift";
-import langToml from "@shikijs/langs/toml";
-import langTs from "@shikijs/langs/typescript";
-import langTsx from "@shikijs/langs/tsx";
-import langVue from "@shikijs/langs/vue";
-import langXml from "@shikijs/langs/xml";
-import langYaml from "@shikijs/langs/yaml";
-
 export type TokenSpan = {
   start: number;
   end: number;
@@ -48,40 +14,45 @@ type Highlighter = Awaited<ReturnType<typeof createHighlighterCore>>;
 /** Skip highlighting for huge fences — keeps open/edit responsive. */
 export const MAX_HIGHLIGHT_CHARS = 80_000;
 
-const LANG_LOADERS: Record<string, unknown> = {
-  bash: langBash,
-  c: langC,
-  cpp: langCpp,
-  csharp: langCsharp,
-  css: langCss,
-  diff: langDiff,
-  docker: langDocker,
-  go: langGo,
-  graphql: langGraphql,
-  html: langHtml,
-  ini: langIni,
-  java: langJava,
-  javascript: langJs,
-  json: langJson,
-  jsonc: langJsonc,
-  jsx: langJsx,
-  kotlin: langKotlin,
-  makefile: langMakefile,
-  markdown: langMarkdown,
-  php: langPhp,
-  python: langPython,
-  ruby: langRuby,
-  rust: langRust,
-  shellscript: langShell,
-  sql: langSql,
-  svelte: langSvelte,
-  swift: langSwift,
-  toml: langToml,
-  typescript: langTs,
-  tsx: langTsx,
-  vue: langVue,
-  xml: langXml,
-  yaml: langYaml,
+type LangModule = { default: unknown };
+
+// Dynamic import() so esbuild emits one chunk per grammar. A static import
+// pulled every TextMate grammar into highlighter.js (~2.6MB) and parsing
+// that on the first highlight stalled the extension host.
+const LANG_LOADERS: Record<string, () => Promise<LangModule>> = {
+  bash: () => import("@shikijs/langs/bash"),
+  c: () => import("@shikijs/langs/c"),
+  cpp: () => import("@shikijs/langs/cpp"),
+  csharp: () => import("@shikijs/langs/csharp"),
+  css: () => import("@shikijs/langs/css"),
+  diff: () => import("@shikijs/langs/diff"),
+  docker: () => import("@shikijs/langs/docker"),
+  go: () => import("@shikijs/langs/go"),
+  graphql: () => import("@shikijs/langs/graphql"),
+  html: () => import("@shikijs/langs/html"),
+  ini: () => import("@shikijs/langs/ini"),
+  java: () => import("@shikijs/langs/java"),
+  javascript: () => import("@shikijs/langs/javascript"),
+  json: () => import("@shikijs/langs/json"),
+  jsonc: () => import("@shikijs/langs/jsonc"),
+  jsx: () => import("@shikijs/langs/jsx"),
+  kotlin: () => import("@shikijs/langs/kotlin"),
+  makefile: () => import("@shikijs/langs/makefile"),
+  markdown: () => import("@shikijs/langs/markdown"),
+  php: () => import("@shikijs/langs/php"),
+  python: () => import("@shikijs/langs/python"),
+  ruby: () => import("@shikijs/langs/ruby"),
+  rust: () => import("@shikijs/langs/rust"),
+  shellscript: () => import("@shikijs/langs/shellscript"),
+  sql: () => import("@shikijs/langs/sql"),
+  svelte: () => import("@shikijs/langs/svelte"),
+  swift: () => import("@shikijs/langs/swift"),
+  toml: () => import("@shikijs/langs/toml"),
+  typescript: () => import("@shikijs/langs/typescript"),
+  tsx: () => import("@shikijs/langs/tsx"),
+  vue: () => import("@shikijs/langs/vue"),
+  xml: () => import("@shikijs/langs/xml"),
+  yaml: () => import("@shikijs/langs/yaml"),
 };
 
 const ALIASES: Record<string, string> = {
@@ -135,7 +106,9 @@ async function ensureLanguage(
   if (!loader) {
     return;
   }
-  await highlighter.loadLanguage(loader as never);
+  const loaded = (await loader()).default;
+  const list = Array.isArray(loaded) ? loaded : [loaded];
+  await highlighter.loadLanguage(...(list as never[]));
   loadedLangs.add(lang);
 }
 

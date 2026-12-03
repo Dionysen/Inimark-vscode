@@ -1,6 +1,10 @@
 import * as vscode from "vscode";
 import { normalizeThemeId } from "./themes";
 import { getNonce } from "./util";
+import {
+  preloadWebviewAssets,
+  type WebviewAssets,
+} from "./webviewAssets";
 
 type HighlighterModule = typeof import("./highlighter");
 
@@ -79,14 +83,21 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
   /** Ignore config echo after outline sidebar persistence. */
   private writingOutline = false;
 
-  /** Lazily load Shiki so opening a doc doesn't parse the 2MB+ grammar bundle first. */
+  /** Lazily load Shiki core. Grammars are separate chunks, loaded per language. */
   private highlighterMod: Promise<HighlighterModule> | null = null;
+
+  /** Decode editor.js/css once so resolve can inline them. */
+  public static preload(context: vscode.ExtensionContext): Promise<void> {
+    return preloadWebviewAssets(context).then(
+      () => undefined,
+      () => undefined,
+    );
+  }
 
   private loadHighlighter(): Promise<HighlighterModule> {
     if (!this.highlighterMod) {
-      // Built as a separate chunk (see scripts/build.mjs); kept external from
-      // the activate path so first paint stays responsive.
-      this.highlighterMod = import("./highlighter.js") as Promise<HighlighterModule>;
+      // ESM chunk (scripts/build.mjs). Not on the activate path.
+      this.highlighterMod = import("./highlighter.mjs") as Promise<HighlighterModule>;
     }
     return this.highlighterMod;
   }
@@ -101,33 +112,12 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
   }
 
   /**
-   * Toggle between Inimark WYSIWYG and the VS Code native text editor
-   * for the active markdown document.
+   * Toggle between Inimark WYSIWYG and the VS Code native text editor.
+   * Also flips the global default (see editorSwitch.ts).
    */
   public static async toggleNativeSource(): Promise<void> {
-    const customUri = MarkdownEditorProvider.activeDocumentUri;
-    if (customUri) {
-      await vscode.commands.executeCommand("vscode.openWith", customUri, "default");
-      return;
-    }
-
-    const editor = vscode.window.activeTextEditor;
-    if (!editor) {
-      return;
-    }
-    const doc = editor.document;
-    const isMd =
-      doc.languageId === "markdown" ||
-      /\.(md|markdown)$/i.test(doc.uri.fsPath) ||
-      /\.(md|markdown)$/i.test(doc.uri.path);
-    if (!isMd) {
-      return;
-    }
-    await vscode.commands.executeCommand(
-      "vscode.openWith",
-      doc.uri,
-      MarkdownEditorProvider.viewType,
-    );
+    const { toggleMarkdownEditor } = await import("./editorSwitch");
+    await toggleMarkdownEditor();
   }
 
   constructor(private readonly context: vscode.ExtensionContext) {
@@ -189,6 +179,11 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     webviewPanel: vscode.WebviewPanel,
     _token: vscode.CancellationToken,
   ): Promise<void> {
+    // Explorer single-click opens a preview tab. The next file replaces
+    // that tab and disposes the webview, so every switch pays iframe +
+    // service-worker startup again. Pin once the editor exists.
+    this.pinTab(webviewPanel);
+
     const key = document.uri.toString();
     let set = this.panels.get(key);
     if (!set) {
@@ -214,7 +209,13 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       enableScripts: true,
       localResourceRoots: this.getLocalResourceRoots(document),
     };
-    webviewPanel.webview.html = this.getHtml(webviewPanel.webview, document);
+    let assets: WebviewAssets | undefined;
+    try {
+      assets = await preloadWebviewAssets(this.context);
+    } catch (err) {
+      console.error("[inimark] failed to inline webview assets", err);
+    }
+    webviewPanel.webview.html = this.getHtml(webviewPanel.webview, document, assets);
 
     const changeSub = vscode.workspace.onDidChangeTextDocument((e) => {
       if (e.document.uri.toString() !== key) {
@@ -449,16 +450,41 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     }
   }
 
-  private getHtml(webview: vscode.Webview, document: vscode.TextDocument): string {
-    const scriptUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this.context.extensionUri, "media", "editor.js"),
-    );
-    const widgetsUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this.context.extensionUri, "media", "widgets.css"),
-    );
-    const editorCssUri = webview.asWebviewUri(
-      vscode.Uri.joinPath(this.context.extensionUri, "media", "editor.css"),
-    );
+  /**
+   * Turn a preview custom-editor tab into a pinned one so it survives
+   * switching files. `keepEditor` is a no-op once the tab is pinned.
+   * Retries cover the gap before the workbench marks the tab as preview.
+   */
+  private pinTab(webviewPanel: vscode.WebviewPanel): void {
+    let stopped = false;
+    const keep = () => {
+      if (stopped || !webviewPanel.active) {
+        return;
+      }
+      void vscode.commands.executeCommand("workbench.action.keepEditor");
+    };
+    keep();
+    const timers = [0, 40, 120].map((ms) => setTimeout(keep, ms));
+    const sub = webviewPanel.onDidChangeViewState(() => keep());
+    const stop = setTimeout(() => {
+      stopped = true;
+      sub.dispose();
+    }, 400);
+    webviewPanel.onDidDispose(() => {
+      stopped = true;
+      sub.dispose();
+      clearTimeout(stop);
+      for (const timer of timers) {
+        clearTimeout(timer);
+      }
+    });
+  }
+
+  private getHtml(
+    webview: vscode.Webview,
+    document: vscode.TextDocument,
+    assets: WebviewAssets | undefined,
+  ): string {
     const theme = this.getTheme();
     const radius = this.getBorderRadius();
     const fontSize = this.getFontSize();
@@ -483,15 +509,20 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       `img-src ${webview.cspSource} https: http: data: blob:`,
     ].join("; ");
 
+    const styleTags = assets
+      ? `<style>${assets.widgetsCss}</style>\n  <style>${assets.editorCss}</style>`
+      : `<link href="${webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, "media", "widgets.css"))}" rel="stylesheet" />\n  <link href="${webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, "media", "editor.css"))}" rel="stylesheet" />`;
+    const scriptTag = assets
+      ? `<script nonce="${nonce}">${assets.js}</script>`
+      : `<script nonce="${nonce}" src="${webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, "media", "editor.js"))}"></script>`;
+
     return `<!DOCTYPE html>
 <html lang="en" data-theme="${theme}" style="--radius: ${radius}px; --editor-font-size: ${fontSize}px">
 <head>
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="${csp}" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link href="${widgetsUri}" rel="stylesheet" />
-  <link href="${editorCssUri}" rel="stylesheet" />
-  <link rel="preload" href="${scriptUri}" as="script" />
+  ${styleTags}
   <title>Inimark</title>
   <style>
     #inimark-boot-placeholder {
@@ -508,7 +539,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     <div id="main"><div id="app"><div id="inimark-boot-placeholder">Loading…</div></div></div>
   </div>
   <script nonce="${nonce}">window.__INIMARK_BOOT__=${bootJson};</script>
-  <script nonce="${nonce}" src="${scriptUri}"></script>
+  ${scriptTag}
 </body>
 </html>`;
   }

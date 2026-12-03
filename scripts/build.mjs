@@ -1,5 +1,5 @@
 import * as esbuild from "esbuild";
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, mkdir, readdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,17 +33,23 @@ const extensionBuild = {
   outfile: "dist/extension.js",
   platform: "node",
   format: "cjs",
-  external: ["vscode", "./highlighter.js"],
+  external: ["vscode", "./highlighter.mjs"],
   target: ["node18"],
 };
 
-// Loaded on first code-block highlight request only.
+// Loaded on first code-block highlight. ESM + splitting so each grammar
+// is its own chunk; the core file stays small enough to import quickly.
+// .mjs because the extension package is CommonJS (dist/extension.js).
 const highlighterBuild = {
   ...shared,
   entryPoints: ["src/highlighter.ts"],
-  outfile: "dist/highlighter.js",
+  outdir: "dist",
+  entryNames: "[name]",
+  chunkNames: "hl-[hash]",
   platform: "node",
-  format: "cjs",
+  format: "esm",
+  splitting: true,
+  outExtension: { ".js": ".mjs" },
   external: ["vscode"],
   target: ["node18"],
 };
@@ -68,8 +74,27 @@ const webviewBuild = {
   },
 };
 
+async function cleanStaleHighlighter() {
+  // Previous builds emitted a single CJS highlighter.js. Drop it, and drop
+  // grammar chunks so a removed language does not linger in the vsix.
+  await rm(join(root, "dist", "highlighter.js"), { force: true });
+  await rm(join(root, "dist", "highlighter.js.map"), { force: true });
+  let names = [];
+  try {
+    names = await readdir(join(root, "dist"));
+  } catch {
+    return;
+  }
+  await Promise.all(
+    names
+      .filter((name) => name.startsWith("hl-") && name.endsWith(".mjs"))
+      .map((name) => rm(join(root, "dist", name), { force: true })),
+  );
+}
+
 async function buildOnce() {
   await copyStaticCss();
+  await cleanStaleHighlighter();
   await Promise.all([
     esbuild.build(extensionBuild),
     esbuild.build(highlighterBuild),
@@ -80,6 +105,7 @@ async function buildOnce() {
 
 if (watch) {
   await copyStaticCss();
+  await cleanStaleHighlighter();
   const extCtx = await esbuild.context(extensionBuild);
   const hlCtx = await esbuild.context(highlighterBuild);
   const webCtx = await esbuild.context(webviewBuild);

@@ -1,4 +1,8 @@
 import * as vscode from "vscode";
+import {
+  isInimarkDefaultEnabled,
+  syncEditorAssociations,
+} from "./editorSwitch";
 import { MarkdownEditorProvider } from "./markdownEditorProvider";
 import {
   BUILTIN_THEMES,
@@ -13,9 +17,19 @@ import {
 export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(MarkdownEditorProvider.register(context));
 
-  // Desktop Inimark keeps the editor process warm. Here we at least prefetch
-  // webview assets on startup so the first Custom Editor open hits OS/V8 cache.
-  void warmWebviewAssets(context);
+  // Decode editor.js/css once so the first custom-editor open can inline
+  // them instead of paying a per-webview resource fetch.
+  void MarkdownEditorProvider.preload(context);
+
+  // Keep workbench.editorAssociations aligned with the global switch.
+  void syncEditorAssociations(isInimarkDefaultEnabled());
+  context.subscriptions.push(
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("inimark.useAsDefaultEditor")) {
+        void syncEditorAssociations(isInimarkDefaultEnabled());
+      }
+    }),
+  );
 
   context.subscriptions.push(
     vscode.commands.registerCommand("inimark.openWith", async (uri?: vscode.Uri) => {
@@ -113,19 +127,6 @@ async function pickMarkdownFile(): Promise<vscode.Uri | undefined> {
     filters: { Markdown: ["md", "markdown"] },
   });
   return picked?.[0];
-}
-
-async function warmWebviewAssets(context: vscode.ExtensionContext): Promise<void> {
-  try {
-    const media = vscode.Uri.joinPath(context.extensionUri, "media");
-    await Promise.all([
-      vscode.workspace.fs.readFile(vscode.Uri.joinPath(media, "editor.js")),
-      vscode.workspace.fs.readFile(vscode.Uri.joinPath(media, "editor.css")),
-      vscode.workspace.fs.readFile(vscode.Uri.joinPath(media, "widgets.css")),
-    ]);
-  } catch {
-    // Best-effort; opening still works without a warm cache.
-  }
 }
 
 export function deactivate(): void {}
