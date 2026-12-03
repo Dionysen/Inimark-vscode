@@ -1,0 +1,373 @@
+{
+  "name": "inimark",
+  "displayName": "Inimark",
+  "description": "Typora-style WYSIWYG Markdown editor for VS Code, powered by vendored typora-web.",
+  "version": "0.1.0",
+  "publisher": "inimark",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dionysen/Inimark-vscode.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "inimark.markdownEditor",
+        "displayName": "Inimark Markdown",
+        "selector": [
+          {
+            "filenamePattern": "*.md"
+          },
+          {
+            "filenamePattern": "*.markdown"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "inimark.openWith",
+        "title": "Inimark: Open Markdown with WYSIWYG Editor"
+      },
+      {
+        "command": "inimark.toggleSource",
+        "title": "Inimark: Toggle Native Text Editor"
+      },
+      {
+        "command": "inimark.selectTheme",
+        "title": "Inimark: Select Theme"
+      },
+      {
+        "command": "inimark.resetFontSize",
+        "title": "Inimark: Reset Font Size"
+      },
+      {
+        "command": "inimark.toggleOutline",
+        "title": "Inimark: Toggle Outline",
+        "enablement": "activeCustomEditorId == 'inimark.markdownEditor'"
+      },
+      {
+        "command": "inimark.setTheme.light",
+        "title": "Light",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.grey",
+        "title": "Grey",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.slate",
+        "title": "Slate",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.claude-code",
+        "title": "Claude Code",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.mint",
+        "title": "Mint",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.purple",
+        "title": "Purple",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.hermes",
+        "title": "Hermes",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.ocean",
+        "title": "Ocean",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.dark-modern",
+        "title": "Dark Modern",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.rider-dark",
+        "title": "Rider Dark",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.cursor",
+        "title": "Cursor",
+        "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.setTheme.dracula",
+        "title": "Dracula",
+        "category": "Inimark Theme"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "inimark.themes",
+        "label": "Inimark Themes"
+      }
+    ],
+    "menus": {
+      "webview/context": [
+        {
+          "submenu": "inimark.themes",
+          "group": "inimark@1",
+          "when": "activeCustomEditorId == 'inimark.markdownEditor'"
+        },
+        {
+          "command": "inimark.selectTheme",
+          "group": "inimark@2",
+          "when": "activeCustomEditorId == 'inimark.markdownEditor'"
+        },
+        {
+          "command": "inimark.toggleSource",
+          "group": "inimark@3",
+          "when": "activeCustomEditorId == 'inimark.markdownEditor'"
+        },
+        {
+          "command": "inimark.resetFontSize",
+          "group": "inimark@4",
+          "when": "activeCustomEditorId == 'inimark.markdownEditor'"
+        },
+        {
+          "command": "inimark.toggleOutline",
+          "group": "inimark@5",
+          "when": "activeCustomEditorId == 'inimark.markdownEditor'",
+          "toggled": "config.inimark.showOutline"
+        }
+      ],
+      "inimark.themes": [
+        {
+          "command": "inimark.setTheme.light",
+          "group": "1_light@1",
+          "toggled": "config.inimark.theme == 'light'"
+        },
+        {
+          "command": "inimark.setTheme.grey",
+          "group": "1_light@2",
+          "toggled": "config.inimark.theme == 'grey'"
+        },
+        {
+          "command": "inimark.setTheme.slate",
+          "group": "1_light@3",
+          "toggled": "config.inimark.theme == 'slate'"
+        },
+        {
+          "command": "inimark.setTheme.claude-code",
+          "group": "1_light@4",
+          "toggled": "config.inimark.theme == 'claude-code'"
+        },
+        {
+          "command": "inimark.setTheme.mint",
+          "group": "1_light@5",
+          "toggled": "config.inimark.theme == 'mint'"
+        },
+        {
+          "command": "inimark.setTheme.purple",
+          "group": "1_light@6",
+          "toggled": "config.inimark.theme == 'purple'"
+        },
+        {
+          "command": "inimark.setTheme.hermes",
+          "group": "1_light@7",
+          "toggled": "config.inimark.theme == 'hermes'"
+        },
+        {
+          "command": "inimark.setTheme.ocean",
+          "group": "2_dark@1",
+          "toggled": "config.inimark.theme == 'ocean'"
+        },
+        {
+          "command": "inimark.setTheme.dark-modern",
+          "group": "2_dark@2",
+          "toggled": "config.inimark.theme == 'dark-modern'"
+        },
+        {
+          "command": "inimark.setTheme.rider-dark",
+          "group": "2_dark@3",
+          "toggled": "config.inimark.theme == 'rider-dark'"
+        },
+        {
+          "command": "inimark.setTheme.cursor",
+          "group": "2_dark@4",
+          "toggled": "config.inimark.theme == 'cursor'"
+        },
+        {
+          "command": "inimark.setTheme.dracula",
+          "group": "2_dark@5",
+          "toggled": "config.inimark.theme == 'dracula'"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "inimark.setTheme.light",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.grey",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.slate",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.claude-code",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.mint",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.purple",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.hermes",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.ocean",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.dark-modern",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.rider-dark",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.cursor",
+          "when": "false"
+        },
+        {
+          "command": "inimark.setTheme.dracula",
+          "when": "false"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "inimark.toggleSource",
+        "key": "ctrl+/",
+        "mac": "cmd+/",
+        "when": "activeCustomEditorId == 'inimark.markdownEditor'"
+      },
+      {
+        "command": "inimark.toggleSource",
+        "key": "ctrl+/",
+        "mac": "cmd+/",
+        "when": "editorTextFocus && !editorReadonly && (resourceExtname == .md || resourceExtname == .markdown) && !activeCustomEditorId"
+      }
+    ],
+    "configuration": {
+      "title": "Inimark",
+      "properties": {
+        "inimark.theme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "grey",
+            "slate",
+            "claude-code",
+            "mint",
+            "purple",
+            "hermes",
+            "ocean",
+            "dark-modern",
+            "rider-dark",
+            "cursor",
+            "dracula"
+          ],
+          "enumDescriptions": [
+            "Light",
+            "Grey",
+            "Slate",
+            "Claude Code",
+            "Mint",
+            "Purple",
+            "Hermes",
+            "Ocean (default dark)",
+            "Dark Modern",
+            "Rider Dark",
+            "Cursor",
+            "Dracula"
+          ],
+          "default": "ocean",
+          "description": "Builtin Inimark editor theme (from g:\\Inimark packages/theme)."
+        },
+        "inimark.borderRadius": {
+          "type": "number",
+          "default": 6,
+          "minimum": 0,
+          "maximum": 24,
+          "description": "Corner radius in px for code blocks, metadata, tables, tags, and other blocks (maps to --radius)."
+        },
+        "inimark.fontSize": {
+          "type": "number",
+          "default": 16,
+          "minimum": 10,
+          "maximum": 32,
+          "description": "Editor body font size in px. Code / monospace stays 2px smaller. Also adjustable with Ctrl+Mouse Wheel."
+        },
+        "inimark.showOutline": {
+          "type": "boolean",
+          "default": false,
+          "description": "Show the document outline sidebar on the right."
+        },
+        "inimark.outlineWidth": {
+          "type": "number",
+          "default": 240,
+          "minimum": 160,
+          "maximum": 480,
+          "description": "Width of the outline sidebar in px."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "markdown-it": "^14.1.1",
+    "markdown-it-emoji": "^3.0.0",
+    "prosemirror-commands": "^1.7.1",
+    "prosemirror-history": "^1.5.0",
+    "prosemirror-inputrules": "^1.5.1",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.25.4",
+    "prosemirror-schema-basic": "^1.2.4",
+    "prosemirror-schema-list": "^1.5.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-transform": "^1.12.0",
+    "prosemirror-view": "^1.41.8",
+    "shiki": "^4.6.0"
+  }
+}

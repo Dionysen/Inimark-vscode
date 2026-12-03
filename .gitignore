@@ -1,0 +1,8 @@
+node_modules/
+dist/
+media/*
+!media/.gitkeep
+*.vsix
+.DS_Store
+*.log
+.vscode-test/

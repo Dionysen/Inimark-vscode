@@ -1,0 +1,611 @@
+/* ========== 主题 CSS 变量 ========== */
+
+/*
+ * Shared chrome (fonts / radii / spacing) comes from Ocean.
+ * Per-theme blocks override colors; Dark Modern also overrides a few chrome sizes.
+ */
+
+/* ── Base (:root) — Ocean chrome + dark color fallback ── */
+:root {
+  /* Colors (Ocean) */
+  --bg-primary: #1b1d24;
+  --bg-secondary: #111217;
+  --bg-surface: #1b1d24;
+  --bg-menu: #101116;
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-tertiary: #1b1d24;
+  --bg-code: #1f2129;
+  --bg-code-inline: #181a21;
+  --bg-input: #0c0c10;
+  --text-primary: #c1c3c2;
+  --text-secondary: #818286;
+  --text-tertiary: #5c5e63;
+  --text-strong: #ffffff;
+  --text-code: #ebebeb;
+  --accent: #74a7fe;
+  --accent-rgb: 116, 167, 254;
+  --accent-hover: #3a88fe;
+  --border: rgba(161, 161, 170, 0.14);
+  --danger: #e06c75;
+  --code-inline-border: rgba(110, 115, 121, 0.277);
+  --blockquote-border: rgba(255, 255, 255, 0.15);
+  --blockquote-bg: #21232b;
+  --blockquote-text: #9e9e9e;
+  --metadata-bg: #1f2129;
+  --metadata-border: rgba(68, 68, 68, 0.509);
+  --table-header-bg: #17191e;
+  --table-cell-bg: #1f2129;
+  --tag-bg: rgba(16, 111, 255, 0.171);
+  --tag-text: #6390d4;
+  --tag-border: rgba(16, 111, 255, 0.345);
+  --scrollbar-thumb: #aaaaaa;
+  --scrollbar-thumb-hover: #6b6b6b;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: rgba(145, 145, 145, 0.159);
+  --library-volume-bg: #1b1d24;
+  --library-chapter-bg: rgba(255, 255, 255, 0.025);
+  --library-chapter-preview: #5c5e63;
+  --library-chapter-meta: #4a4c52;
+
+  /* Non-color chrome (Ocean) — shared by light / grey / ocean.
+   * Mono stack prefers VS Code editor font CSS variables when hosted in a webview. */
+  --font-mono: var(--vscode-editor-font-family, "Cascadia Code", "JetBrains Mono", "Fira Code", Consolas, monospace);
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --editor-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Body size; code stays one step smaller via --font-mono-size. */
+  --editor-font-size: 16px;
+  --font-mono-delta: 2px;
+  --font-mono-size: calc(var(--editor-font-size) - var(--font-mono-delta));
+  --font-mono-weight: var(--vscode-editor-font-weight, 400);
+  --sidebar-chrome-opacity: 0.21;
+  --sidebar-tab-active-opacity-delta: 0.18;
+  /* Single theme radius — all UI corners follow this value */
+  --radius: 6px;
+  --radius-library-bar: var(--radius);
+  --radius-control: var(--radius);
+  --control-height: 32px;
+  --control-padding-x: 10px;
+  --control-font-size: 13px;
+  --menu-item-padding-y: 6px;
+  --tree-item-padding-y: 5px;
+  --tree-indent-hint-width: 1px;
+  --tree-indent-hint-size: 14px;
+  --tree-indent-hint-visible: 1;
+  --border-width: 1px;
+  --radius-code-block: var(--radius);
+  --radius-code-inline: var(--radius);
+  --padding-code-inline-y: 1px;
+  --padding-code-inline-x: 3px;
+  --code-inline-border-width: 1px;
+  --radius-metadata: var(--radius);
+  --margin-metadata-bottom: 40px;
+  --blockquote-border-width: 3px;
+  --padding-blockquote-y: 4px;
+  --padding-blockquote-x: 16px;
+  --radius-table: var(--radius);
+  --radius-tag: var(--radius);
+  --padding-tag-y: 2px;
+  --padding-tag-x: 7px;
+  --radius-scrollbar: var(--radius);
+  --scrollbar-size: 6px;
+
+  /* CodeMirror syntax — overridden by active code theme */
+  --tw-code-comment: var(--hljs-comment, #9a9690);
+  --tw-code-keyword: var(--hljs-keyword, #c9a7e8);
+  --tw-code-string: var(--hljs-string, #e5aa7a);
+  --tw-code-literal: var(--hljs-number, #c9c277);
+  --tw-code-type: var(--hljs-keyword, #8bc8bd);
+  --tw-code-function: var(--hljs-built_in, #9fbee8);
+  --tw-code-name: inherit;
+  --tw-code-punctuation: var(--hljs-comment, #c3bdb4);
+  --tw-code-meta: var(--hljs-comment, #a8a29a);
+  --tw-code-invalid: var(--danger, #ff8f86);
+}
+
+/* ── Light — VS Code Light+ / GitHub Primer ── */
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: #f8f9fb;
+  --bg-surface: #fafbfc;
+  --bg-menu: #ffffff;
+  --bg-hover: rgba(0, 0, 0, 0.04);
+  --bg-tertiary: #f1f3f5;
+  --bg-code: #f6f8fa;
+  --bg-code-inline: rgba(175, 184, 193, 0.2);
+  --bg-input: #ffffff;
+  --text-primary: #1f2328;
+  --text-secondary: #656d76;
+  --text-tertiary: #8c959f;
+  --text-strong: #1f2328;
+  --text-code: #0550ae;
+  --accent: #0078d4;
+  --accent-rgb: 0, 120, 212;
+  --accent-hover: #005a9e;
+  --border: #e5e5e5;
+  --danger: #cf222e;
+  --code-inline-border: #d0d7de;
+  --blockquote-border: #d0d7de;
+  --blockquote-bg: transparent;
+  --blockquote-text: #656d76;
+  --metadata-bg: #f6f8fa;
+  --metadata-border: #d0d7de;
+  --table-header-bg: #f6f8fa;
+  --table-cell-bg: transparent;
+  --tag-bg: rgba(0, 120, 212, 0.12);
+  --tag-text: #005a9e;
+  --tag-border: rgba(0, 120, 212, 0.22);
+  --scrollbar-thumb: #c8c8c8;
+  --scrollbar-thumb-hover: #8c959f;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: #e5e5e5;
+  --library-volume-bg: #ffffff;
+  --library-chapter-bg: rgba(255, 255, 255, 0.72);
+  --library-chapter-preview: #8c959f;
+  --library-chapter-meta: #a0a8b0;
+}
+
+/* ── Grey — Quiet Light / cool slate ── */
+[data-theme="grey"] {
+  --bg-primary: #fafbfc;
+  --bg-secondary: #f0f2f5;
+  --bg-surface: #f5f6f8;
+  --bg-menu: #ffffff;
+  --bg-hover: rgba(71, 85, 105, 0.07);
+  --bg-tertiary: #e8ebf0;
+  --bg-code: #f0f2f5;
+  --bg-code-inline: rgba(100, 116, 139, 0.1);
+  --bg-input: #ffffff;
+  --text-primary: #1e2430;
+  --text-secondary: #5b6575;
+  --text-tertiary: #8b95a5;
+  --text-strong: #0f172a;
+  --text-code: #334155;
+  --accent: #475569;
+  --accent-rgb: 71, 85, 105;
+  --accent-hover: #334155;
+  --border: #e2e6ec;
+  --danger: #cf222e;
+  --code-inline-border: #e2e6ec;
+  --blockquote-border: #cbd5e1;
+  --blockquote-bg: transparent;
+  --blockquote-text: #5b6575;
+  --metadata-bg: #f0f2f5;
+  --metadata-border: #e2e6ec;
+  --table-header-bg: #f0f2f5;
+  --table-cell-bg: transparent;
+  --tag-bg: rgba(71, 85, 105, 0.12);
+  --tag-text: #334155;
+  --tag-border: rgba(71, 85, 105, 0.22);
+  --scrollbar-thumb: #d0d5dc;
+  --scrollbar-thumb-hover: #8b95a5;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: #e2e6ec;
+  --library-volume-bg: #fafbfc;
+  --library-chapter-bg: rgba(255, 255, 255, 0.7);
+  --library-chapter-preview: #8b95a5;
+  --library-chapter-meta: #9aa3b0;
+}
+
+/* ── Ocean — promoted from Dark (fork); chrome already on :root ── */
+[data-theme="ocean"] {
+  --bg-primary: #1b1d24;
+  --bg-secondary: #111217;
+  --bg-surface: #1b1d24;
+  --bg-menu: #101116;
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-tertiary: #1b1d24;
+  --bg-code: #1f2129;
+  --bg-code-inline: #181a21;
+  --bg-input: #0c0c10;
+  --text-primary: #c1c3c2;
+  --text-secondary: #818286;
+  --text-tertiary: #5c5e63;
+  --text-strong: #ffffff;
+  --text-code: #ebebeb;
+  --accent: #74a7fe;
+  --accent-rgb: 116, 167, 254;
+  --accent-hover: #3a88fe;
+  --border: rgba(161, 161, 170, 0.14);
+  --danger: #e06c75;
+  --code-inline-border: rgba(110, 115, 121, 0.277);
+  --blockquote-border: rgba(255, 255, 255, 0.15);
+  --blockquote-bg: #21232b;
+  --blockquote-text: #9e9e9e;
+  --metadata-bg: #1f2129;
+  --metadata-border: rgba(68, 68, 68, 0.509);
+  --table-header-bg: #17191e;
+  --table-cell-bg: #1f2129;
+  --tag-bg: rgba(16, 111, 255, 0.171);
+  --tag-text: #6390d4;
+  --tag-border: rgba(16, 111, 255, 0.345);
+  --scrollbar-thumb: #aaaaaa;
+  --scrollbar-thumb-hover: #6b6b6b;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: rgba(145, 145, 145, 0.159);
+  --library-volume-bg: #1b1d24;
+  --library-chapter-bg: rgba(255, 255, 255, 0.025);
+  --library-chapter-preview: #5c5e63;
+  --library-chapter-meta: #4a4c52;
+}
+
+/* ── Dark Modern — colors + chrome size deltas ── */
+[data-theme="dark-modern"] {
+  --bg-primary: #1f1f1f;
+  --bg-secondary: #181818;
+  --bg-surface: #181818;
+  --bg-menu: #181818;
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-tertiary: #1b1d24;
+  --bg-code: #27292c;
+  --bg-code-inline: #34373b;
+  --bg-input: #181818;
+  --text-primary: #e0e0e0;
+  --text-secondary: #c4c4c6;
+  --text-tertiary: #5c5e63;
+  --text-strong: #ffffff;
+  --text-code: #ebebeb;
+  --accent: #74a7fe;
+  --accent-rgb: 116, 167, 254;
+  --accent-hover: #3a88fe;
+  --border: rgba(161, 161, 170, 0.14);
+  --danger: #e06c75;
+  --code-inline-border: rgba(110, 115, 121, 0.277);
+  --blockquote-border: rgba(255, 255, 255, 0.15);
+  --blockquote-bg: rgba(48, 51, 55, 0.327);
+  --blockquote-text: #9e9e9e;
+  --metadata-bg: #27292c;
+  --metadata-border: rgba(68, 68, 68, 0.509);
+  --table-header-bg: #1c1c1c;
+  --table-cell-bg: #262626;
+  --tag-bg: rgba(16, 111, 255, 0.171);
+  --tag-text: #6390d4;
+  --tag-border: rgba(16, 111, 255, 0.345);
+  --scrollbar-thumb: rgba(107, 107, 107, 0.294);
+  --scrollbar-thumb-hover: rgba(107, 107, 107, 0.294);
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: rgba(145, 145, 145, 0.159);
+  --library-volume-bg: #1f1f1f;
+  --library-chapter-bg: rgba(255, 255, 255, 0.03);
+  --library-chapter-preview: #8e8e92;
+  --library-chapter-meta: #6e6e74;
+  --padding-code-inline-y: 0px;
+  --blockquote-border-width: 4px;
+  --padding-blockquote-y: 13px;
+  --scrollbar-size: 9px;
+}
+
+/* ── Slate — cool zinc light (distinct from Grey) ── */
+[data-theme="slate"] {
+  --bg-primary: #fafafa;
+  --bg-secondary: #f4f4f5;
+  --bg-surface: #f6f6f7;
+  --bg-menu: #ffffff;
+  --bg-hover: rgba(24, 24, 27, 0.06);
+  --bg-tertiary: #e4e4e7;
+  --bg-code: #f4f4f5;
+  --bg-code-inline: rgba(63, 63, 70, 0.1);
+  --bg-input: #ffffff;
+  --text-primary: #18181b;
+  --text-secondary: #52525b;
+  --text-tertiary: #a1a1aa;
+  --text-strong: #09090b;
+  --text-code: #3f3f46;
+  --accent: #52525b;
+  --accent-rgb: 82, 82, 91;
+  --accent-hover: #3f3f46;
+  --border: #e4e4e7;
+  --danger: #cf222e;
+  --code-inline-border: #e4e4e7;
+  --blockquote-border: #d4d4d8;
+  --blockquote-bg: transparent;
+  --blockquote-text: #52525b;
+  --metadata-bg: #f4f4f5;
+  --metadata-border: #e4e4e7;
+  --table-header-bg: #f4f4f5;
+  --table-cell-bg: transparent;
+  --tag-bg: rgba(82, 82, 91, 0.12);
+  --tag-text: #3f3f46;
+  --tag-border: rgba(82, 82, 91, 0.22);
+  --scrollbar-thumb: #d4d4d8;
+  --scrollbar-thumb-hover: #a1a1aa;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: #e4e4e7;
+  --library-volume-bg: #fafafa;
+  --library-chapter-bg: rgba(255, 255, 255, 0.72);
+  --library-chapter-preview: #a1a1aa;
+  --library-chapter-meta: #b4b4bc;
+}
+
+/* ── Claude Code — warm Anthropic paper ── */
+[data-theme="claude-code"] {
+  --bg-primary: #faf8f5;
+  --bg-secondary: #f3efe8;
+  --bg-surface: #f7f3ed;
+  --bg-menu: #faf8f5;
+  --bg-hover: rgba(180, 108, 37, 0.09);
+  --bg-tertiary: #ebe4d9;
+  --bg-code: #f3efe8;
+  --bg-code-inline: rgba(180, 108, 37, 0.1);
+  --bg-input: #faf8f5;
+  --text-primary: #1c1917;
+  --text-secondary: #6b6560;
+  --text-tertiary: #9a948c;
+  --text-strong: #1c1917;
+  --text-code: #9a3412;
+  --accent: #c47a2a;
+  --accent-rgb: 196, 122, 42;
+  --accent-hover: #a86420;
+  --border: #e4ddd3;
+  --danger: #c94432;
+  --code-inline-border: #e4ddd3;
+  --blockquote-border: #d6cdc0;
+  --blockquote-bg: transparent;
+  --blockquote-text: #6b6560;
+  --metadata-bg: #f3efe8;
+  --metadata-border: #e4ddd3;
+  --table-header-bg: #f3efe8;
+  --table-cell-bg: transparent;
+  --tag-bg: rgba(196, 122, 42, 0.12);
+  --tag-text: #a86420;
+  --tag-border: rgba(196, 122, 42, 0.22);
+  --scrollbar-thumb: #d6cdc0;
+  --scrollbar-thumb-hover: #9a948c;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: #e4ddd3;
+  --library-volume-bg: #faf8f5;
+  --library-chapter-bg: rgba(255, 255, 255, 0.5);
+  --library-chapter-preview: #8a847c;
+  --library-chapter-meta: #9e9890;
+}
+
+/* ── Mint — soft green eye-care ── */
+[data-theme="mint"] {
+  --bg-primary: #fbfefc;
+  --bg-secondary: #eef6f2;
+  --bg-surface: #f4faf7;
+  --bg-menu: #ffffff;
+  --bg-hover: rgba(45, 140, 105, 0.09);
+  --bg-tertiary: #e2f0e9;
+  --bg-code: #f0f7f4;
+  --bg-code-inline: rgba(45, 140, 105, 0.1);
+  --bg-input: #ffffff;
+  --text-primary: #1a2e28;
+  --text-secondary: #4d645c;
+  --text-tertiary: #7a9188;
+  --text-strong: #0f2922;
+  --text-code: #0f766e;
+  --accent: #2d8c69;
+  --accent-rgb: 45, 140, 105;
+  --accent-hover: #247556;
+  --border: #d3e5dc;
+  --danger: #cf222e;
+  --code-inline-border: #d3e5dc;
+  --blockquote-border: #b9d4c7;
+  --blockquote-bg: transparent;
+  --blockquote-text: #4d645c;
+  --metadata-bg: #f0f7f4;
+  --metadata-border: #d3e5dc;
+  --table-header-bg: #eef6f2;
+  --table-cell-bg: transparent;
+  --tag-bg: rgba(45, 140, 105, 0.12);
+  --tag-text: #247556;
+  --tag-border: rgba(45, 140, 105, 0.22);
+  --scrollbar-thumb: #c5d9cf;
+  --scrollbar-thumb-hover: #7a9188;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: #d3e5dc;
+  --library-volume-bg: #fbfefc;
+  --library-chapter-bg: rgba(255, 255, 255, 0.55);
+  --library-chapter-preview: #7a9188;
+  --library-chapter-meta: #8ea59c;
+}
+
+/* ── Purple — soft violet light ── */
+[data-theme="purple"] {
+  --bg-primary: #fcfbfe;
+  --bg-secondary: #f5f3f9;
+  --bg-surface: #f8f6fb;
+  --bg-menu: #ffffff;
+  --bg-hover: rgba(109, 40, 217, 0.08);
+  --bg-tertiary: #ebe6f4;
+  --bg-code: #f5f3f9;
+  --bg-code-inline: rgba(109, 40, 217, 0.08);
+  --bg-input: #ffffff;
+  --text-primary: #1e1b2e;
+  --text-secondary: #5f5875;
+  --text-tertiary: #8f88a5;
+  --text-strong: #2e1065;
+  --text-code: #6d28d9;
+  --accent: #7c3aed;
+  --accent-rgb: 124, 58, 237;
+  --accent-hover: #6d28d9;
+  --border: #e4dff0;
+  --danger: #cf222e;
+  --code-inline-border: #e4dff0;
+  --blockquote-border: #d4cce8;
+  --blockquote-bg: transparent;
+  --blockquote-text: #5f5875;
+  --metadata-bg: #f5f3f9;
+  --metadata-border: #e4dff0;
+  --table-header-bg: #f5f3f9;
+  --table-cell-bg: transparent;
+  --tag-bg: rgba(124, 58, 237, 0.1);
+  --tag-text: #6d28d9;
+  --tag-border: rgba(124, 58, 237, 0.2);
+  --scrollbar-thumb: #d4cce8;
+  --scrollbar-thumb-hover: #8f88a5;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: #e4dff0;
+  --library-volume-bg: #fcfbfe;
+  --library-chapter-bg: rgba(255, 255, 255, 0.6);
+  --library-chapter-preview: #8f88a5;
+  --library-chapter-meta: #a29bb5;
+}
+
+/* ── Hermes — indigo blue light ── */
+[data-theme="hermes"] {
+  --bg-primary: #f8f9ff;
+  --bg-secondary: #eef0fb;
+  --bg-surface: #f2f3fc;
+  --bg-menu: #ffffff;
+  --bg-hover: rgba(67, 56, 202, 0.08);
+  --bg-tertiary: #e4e7f7;
+  --bg-code: #eef0fb;
+  --bg-code-inline: rgba(67, 56, 202, 0.08);
+  --bg-input: #ffffff;
+  --text-primary: #1e1b4b;
+  --text-secondary: #4c4f7a;
+  --text-tertiary: #8084ad;
+  --text-strong: #1e1b4b;
+  --text-code: #3730a3;
+  --accent: #4338ca;
+  --accent-rgb: 67, 56, 202;
+  --accent-hover: #3730a3;
+  --border: #dfe2f2;
+  --danger: #cf222e;
+  --code-inline-border: #dfe2f2;
+  --blockquote-border: #c9cee8;
+  --blockquote-bg: transparent;
+  --blockquote-text: #4c4f7a;
+  --metadata-bg: #eef0fb;
+  --metadata-border: #dfe2f2;
+  --table-header-bg: #eef0fb;
+  --table-cell-bg: transparent;
+  --tag-bg: rgba(67, 56, 202, 0.1);
+  --tag-text: #3730a3;
+  --tag-border: rgba(67, 56, 202, 0.2);
+  --scrollbar-thumb: #c9cee8;
+  --scrollbar-thumb-hover: #8084ad;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: #dfe2f2;
+  --library-volume-bg: #f8f9ff;
+  --library-chapter-bg: rgba(255, 255, 255, 0.55);
+  --library-chapter-preview: #8084ad;
+  --library-chapter-meta: #9497b8;
+}
+
+/* ── Rider Dark — JetBrains Rider–inspired (promoted from custom-twlk3g28) ── */
+[data-theme="rider-dark"] {
+  --bg-primary: #191a1c;
+  --bg-secondary: #26282b;
+  --bg-surface: #2b2d30;
+  --bg-menu: #2b2d30;
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-tertiary: #1b1d24;
+  --bg-code: #2b2d30;
+  --bg-code-inline: #2b2d30;
+  --bg-input: #242425;
+  --text-primary: #c1c3c2;
+  --text-secondary: #c6c6c6;
+  --text-tertiary: #5c5e63;
+  --text-strong: #ffffff;
+  --text-code: #ebebeb;
+  --accent: #74a7fe;
+  --accent-rgb: 116, 167, 254;
+  --accent-hover: #3a88fe;
+  --border: rgba(161, 161, 170, 0.14);
+  --danger: #e06c75;
+  --code-inline-border: rgba(110, 115, 121, 0.277);
+  --blockquote-border: rgba(255, 255, 255, 0.15);
+  --blockquote-bg: #2b2d30;
+  --blockquote-text: #9e9e9e;
+  --metadata-bg: #1f2129;
+  --metadata-border: rgba(68, 68, 68, 0.509);
+  --table-header-bg: #232425;
+  --table-cell-bg: #2b2d30;
+  --tag-bg: rgba(16, 111, 255, 0.171);
+  --tag-text: #6390d4;
+  --tag-border: rgba(16, 111, 255, 0.345);
+  --scrollbar-thumb: #aaaaaa;
+  --scrollbar-thumb-hover: #6b6b6b;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: rgba(145, 145, 145, 0.159);
+  --library-volume-bg: #191a1c;
+  --library-chapter-bg: rgba(255, 255, 255, 0.03);
+  --library-chapter-preview: #8e8e92;
+  --library-chapter-meta: #6e6e74;
+}
+
+/* ── Cursor — near-black IDE dark ── */
+[data-theme="cursor"] {
+  --bg-primary: #141414;
+  --bg-secondary: #0f0f0f;
+  --bg-surface: #1a1a1a;
+  --bg-menu: #1a1a1a;
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-tertiary: #222222;
+  --bg-code: #1e1e1e;
+  --bg-code-inline: #2a2a2a;
+  --bg-input: #0f0f0f;
+  --text-primary: #c1c3c2;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --text-strong: #ffffff;
+  --text-code: #e4e4e7;
+  --accent: #3b82f6;
+  --accent-rgb: 59, 130, 246;
+  --accent-hover: #2563eb;
+  --border: rgba(161, 161, 170, 0.14);
+  --danger: #ef4444;
+  --code-inline-border: rgba(110, 115, 121, 0.277);
+  --blockquote-border: rgba(255, 255, 255, 0.12);
+  --blockquote-bg: rgba(59, 130, 246, 0.08);
+  --blockquote-text: #a1a1aa;
+  --metadata-bg: #1e1e1e;
+  --metadata-border: rgba(68, 68, 68, 0.509);
+  --table-header-bg: #0f0f0f;
+  --table-cell-bg: #1a1a1a;
+  --tag-bg: rgba(59, 130, 246, 0.171);
+  --tag-text: #60a5fa;
+  --tag-border: rgba(59, 130, 246, 0.345);
+  --scrollbar-thumb: rgba(161, 161, 170, 0.35);
+  --scrollbar-thumb-hover: rgba(161, 161, 170, 0.55);
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: rgba(161, 161, 170, 0.14);
+  --library-volume-bg: #141414;
+  --library-chapter-bg: rgba(255, 255, 255, 0.02);
+  --library-chapter-preview: #71717a;
+  --library-chapter-meta: #52525b;
+}
+
+/* ── Dracula — classic dark ── */
+[data-theme="dracula"] {
+  --bg-primary: #282a36;
+  --bg-secondary: #21222c;
+  --bg-surface: #343746;
+  --bg-menu: #21222c;
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --bg-tertiary: #44475a;
+  --bg-code: #21222c;
+  --bg-code-inline: #44475a;
+  --bg-input: #21222c;
+  --text-primary: #f8f8f2;
+  --text-secondary: #bd93f9;
+  --text-tertiary: #6272a4;
+  --text-strong: #ffffff;
+  --text-code: #f1fa8c;
+  --accent: #bd93f9;
+  --accent-rgb: 189, 147, 249;
+  --accent-hover: #ff79c6;
+  --border: rgba(161, 161, 170, 0.14);
+  --danger: #ff5555;
+  --code-inline-border: rgba(98, 114, 164, 0.45);
+  --blockquote-border: #6272a4;
+  --blockquote-bg: rgba(68, 71, 90, 0.45);
+  --blockquote-text: #bd93f9;
+  --metadata-bg: #21222c;
+  --metadata-border: rgba(68, 71, 90, 0.85);
+  --table-header-bg: #21222c;
+  --table-cell-bg: #282a36;
+  --tag-bg: rgba(189, 147, 249, 0.18);
+  --tag-text: #bd93f9;
+  --tag-border: rgba(189, 147, 249, 0.35);
+  --scrollbar-thumb: #44475a;
+  --scrollbar-thumb-hover: #6272a4;
+  --scrollbar-track: transparent;
+  --tree-indent-hint-color: rgba(68, 71, 90, 0.85);
+  --library-volume-bg: #282a36;
+  --library-chapter-bg: rgba(255, 255, 255, 0.03);
+  --library-chapter-preview: #6272a4;
+  --library-chapter-meta: #4d5a80;
+}

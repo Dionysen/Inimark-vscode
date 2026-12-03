@@ -1,0 +1,458 @@
+import * as vscode from "vscode";
+import { highlightToSpans, isDarkColorTheme } from "./highlighter";
+import { normalizeThemeId } from "./themes";
+import { getNonce } from "./util";
+
+type HostToWebview =
+  | {
+      type: "init";
+      text: string;
+      theme: string;
+      borderRadius: number;
+      fontSize: number;
+      mediaBaseUrl: string;
+      showOutline: boolean;
+      outlineWidth: number;
+    }
+  | { type: "update"; text: string }
+  | { type: "setTheme"; theme: string }
+  | { type: "setBorderRadius"; borderRadius: number }
+  | { type: "setFontSize"; fontSize: number }
+  | { type: "setMediaBaseUrl"; mediaBaseUrl: string }
+  | { type: "setOutline"; visible: boolean; width?: number }
+  | { type: "toggleOutline" }
+  | {
+      type: "highlightResult";
+      id: number;
+      blocks: Array<{
+        pos: number;
+        spans: Array<{ start: number; end: number; color: string }>;
+      }>;
+    }
+  | { type: "refreshHighlight" };
+
+type WebviewToHost =
+  | { type: "ready" }
+  | { type: "edit"; text: string }
+  | { type: "log"; message: string }
+  | { type: "setFontSize"; fontSize: number }
+  | { type: "toggleNativeSource" }
+  | { type: "setOutline"; visible: boolean; width: number }
+  | {
+      type: "highlight";
+      id: number;
+      blocks: Array<{ pos: number; lang: string; code: string }>;
+    };
+
+/**
+ * Custom text editor that hosts vendored typora-web inside a webview.
+ * TextDocument remains the source of truth for save / dirty / hot-exit.
+ */
+export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
+  public static readonly viewType = "inimark.markdownEditor";
+
+  public static register(context: vscode.ExtensionContext): vscode.Disposable {
+    const provider = new MarkdownEditorProvider(context);
+    return vscode.window.registerCustomEditorProvider(
+      MarkdownEditorProvider.viewType,
+      provider,
+      {
+        webviewOptions: { retainContextWhenHidden: true },
+        supportsMultipleEditorsPerDocument: false,
+      },
+    );
+  }
+
+  /** Panels currently showing this custom editor, keyed by document URI. */
+  private readonly panels = new Map<string, Set<vscode.WebviewPanel>>();
+
+  /** Document URI of the currently focused Inimark custom editor, if any. */
+  private static activeDocumentUri: vscode.Uri | undefined;
+
+  /** Skip echoing document→webview when the edit originated from the webview. */
+  private readonly updatingFromWebview = new Set<string>();
+
+  /** Ignore config echo after we write fontSize from the webview zoom. */
+  private writingFontSize = false;
+
+  /** Ignore config echo after outline sidebar persistence. */
+  private writingOutline = false;
+
+  public static getActiveDocumentUri(): vscode.Uri | undefined {
+    return MarkdownEditorProvider.activeDocumentUri;
+  }
+
+  /**
+   * Toggle between Inimark WYSIWYG and the VS Code native text editor
+   * for the active markdown document.
+   */
+  public static async toggleNativeSource(): Promise<void> {
+    const customUri = MarkdownEditorProvider.activeDocumentUri;
+    if (customUri) {
+      await vscode.commands.executeCommand("vscode.openWith", customUri, "default");
+      return;
+    }
+
+    const editor = vscode.window.activeTextEditor;
+    if (!editor) {
+      return;
+    }
+    const doc = editor.document;
+    const isMd =
+      doc.languageId === "markdown" ||
+      /\.(md|markdown)$/i.test(doc.uri.fsPath) ||
+      /\.(md|markdown)$/i.test(doc.uri.path);
+    if (!isMd) {
+      return;
+    }
+    await vscode.commands.executeCommand(
+      "vscode.openWith",
+      doc.uri,
+      MarkdownEditorProvider.viewType,
+    );
+  }
+
+  constructor(private readonly context: vscode.ExtensionContext) {
+    context.subscriptions.push(
+      vscode.workspace.onDidChangeConfiguration((e) => {
+        if (e.affectsConfiguration("inimark.theme")) {
+          this.broadcast({ type: "setTheme", theme: this.getTheme() });
+        }
+        if (e.affectsConfiguration("inimark.borderRadius")) {
+          this.broadcast({
+            type: "setBorderRadius",
+            borderRadius: this.getBorderRadius(),
+          });
+        }
+        if (e.affectsConfiguration("inimark.fontSize") && !this.writingFontSize) {
+          this.broadcast({
+            type: "setFontSize",
+            fontSize: this.getFontSize(),
+          });
+        }
+        if (
+          (e.affectsConfiguration("inimark.showOutline") ||
+            e.affectsConfiguration("inimark.outlineWidth")) &&
+          !this.writingOutline
+        ) {
+          this.broadcast({
+            type: "setOutline",
+            visible: this.getShowOutline(),
+            width: this.getOutlineWidth(),
+          });
+        }
+      }),
+    );
+
+    context.subscriptions.push(
+      vscode.commands.registerCommand("inimark.internal.toggleOutline", () => {
+        for (const panelSet of this.panels.values()) {
+          for (const panel of panelSet) {
+            if (panel.active) {
+              this.post(panel.webview, { type: "toggleOutline" });
+              return;
+            }
+          }
+        }
+        // No active panel: still flip the persisted setting.
+        void this.persistOutline(!this.getShowOutline(), this.getOutlineWidth());
+      }),
+    );
+
+    context.subscriptions.push(
+      vscode.window.onDidChangeActiveColorTheme(() => {
+        this.broadcast({ type: "refreshHighlight" });
+      }),
+    );
+  }
+
+  public async resolveCustomTextEditor(
+    document: vscode.TextDocument,
+    webviewPanel: vscode.WebviewPanel,
+    _token: vscode.CancellationToken,
+  ): Promise<void> {
+    const key = document.uri.toString();
+    let set = this.panels.get(key);
+    if (!set) {
+      set = new Set();
+      this.panels.set(key, set);
+    }
+    set.add(webviewPanel);
+
+    if (webviewPanel.active) {
+      MarkdownEditorProvider.activeDocumentUri = document.uri;
+    }
+    webviewPanel.onDidChangeViewState((e) => {
+      if (e.webviewPanel.active) {
+        MarkdownEditorProvider.activeDocumentUri = document.uri;
+      } else if (
+        MarkdownEditorProvider.activeDocumentUri?.toString() === document.uri.toString()
+      ) {
+        MarkdownEditorProvider.activeDocumentUri = undefined;
+      }
+    });
+
+    webviewPanel.webview.options = {
+      enableScripts: true,
+      localResourceRoots: this.getLocalResourceRoots(document),
+    };
+    webviewPanel.webview.html = this.getHtml(webviewPanel.webview);
+
+    const changeSub = vscode.workspace.onDidChangeTextDocument((e) => {
+      if (e.document.uri.toString() !== key) {
+        return;
+      }
+      if (this.updatingFromWebview.has(key)) {
+        return;
+      }
+      if (e.contentChanges.length === 0) {
+        return;
+      }
+      this.post(webviewPanel.webview, {
+        type: "update",
+        text: document.getText(),
+      });
+    });
+
+    webviewPanel.onDidDispose(() => {
+      changeSub.dispose();
+      set!.delete(webviewPanel);
+      if (set!.size === 0) {
+        this.panels.delete(key);
+      }
+      if (
+        MarkdownEditorProvider.activeDocumentUri?.toString() === document.uri.toString()
+      ) {
+        MarkdownEditorProvider.activeDocumentUri = undefined;
+      }
+    });
+
+    webviewPanel.webview.onDidReceiveMessage(async (raw: WebviewToHost) => {
+      switch (raw.type) {
+        case "ready":
+          this.post(webviewPanel.webview, {
+            type: "init",
+            text: document.getText(),
+            theme: this.getTheme(),
+            borderRadius: this.getBorderRadius(),
+            fontSize: this.getFontSize(),
+            mediaBaseUrl: this.getMediaBaseUrl(webviewPanel.webview, document),
+            showOutline: this.getShowOutline(),
+            outlineWidth: this.getOutlineWidth(),
+          });
+          return;
+        case "edit":
+          await this.writeDocument(document, raw.text);
+          return;
+        case "setFontSize":
+          await this.persistFontSize(raw.fontSize);
+          return;
+        case "setOutline":
+          await this.persistOutline(raw.visible, raw.width);
+          return;
+        case "toggleNativeSource":
+          await MarkdownEditorProvider.toggleNativeSource();
+          return;
+        case "highlight":
+          await this.handleHighlight(webviewPanel.webview, raw.id, raw.blocks);
+          return;
+        case "log":
+          console.log(`[inimark] ${raw.message}`);
+          return;
+      }
+    });
+  }
+
+  private async handleHighlight(
+    webview: vscode.Webview,
+    id: number,
+    blocks: Array<{ pos: number; lang: string; code: string }>,
+  ): Promise<void> {
+    const dark = isDarkColorTheme(vscode.window.activeColorTheme.kind);
+    const results = await Promise.all(
+      blocks.map(async (block) => ({
+        pos: block.pos,
+        spans: await highlightToSpans(block.code, block.lang, dark),
+      })),
+    );
+    this.post(webview, { type: "highlightResult", id, blocks: results });
+  }
+
+  private getTheme(): string {
+    return normalizeThemeId(
+      vscode.workspace.getConfiguration("inimark").get<string>("theme"),
+    );
+  }
+
+  private getBorderRadius(): number {
+    const raw = vscode.workspace
+      .getConfiguration("inimark")
+      .get<number>("borderRadius", 6);
+    if (typeof raw !== "number" || Number.isNaN(raw)) {
+      return 6;
+    }
+    return Math.max(0, Math.min(24, raw));
+  }
+
+  private getFontSize(): number {
+    const raw = vscode.workspace
+      .getConfiguration("inimark")
+      .get<number>("fontSize", 16);
+    if (typeof raw !== "number" || Number.isNaN(raw)) {
+      return 16;
+    }
+    return Math.max(10, Math.min(32, Math.round(raw)));
+  }
+
+  private getLocalResourceRoots(document: vscode.TextDocument): vscode.Uri[] {
+    const roots: vscode.Uri[] = [
+      vscode.Uri.joinPath(this.context.extensionUri, "media"),
+    ];
+    if (document.uri.scheme === "file" || document.uri.scheme === "vscode-remote") {
+      roots.push(vscode.Uri.joinPath(document.uri, ".."));
+    }
+    for (const folder of vscode.workspace.workspaceFolders ?? []) {
+      roots.push(folder.uri);
+    }
+    return roots;
+  }
+
+  /** Webview-accessible base URL for the markdown file's directory (trailing /). */
+  private getMediaBaseUrl(webview: vscode.Webview, document: vscode.TextDocument): string {
+    if (document.uri.scheme !== "file" && document.uri.scheme !== "vscode-remote") {
+      return "";
+    }
+    const dir = vscode.Uri.joinPath(document.uri, "..");
+    const asWeb = webview.asWebviewUri(dir).toString();
+    return asWeb.endsWith("/") ? asWeb : `${asWeb}/`;
+  }
+
+  private async persistFontSize(fontSize: number): Promise<void> {
+    const next = Math.max(10, Math.min(32, Math.round(fontSize)));
+    if (this.getFontSize() === next) {
+      return;
+    }
+    this.writingFontSize = true;
+    try {
+      await vscode.workspace
+        .getConfiguration("inimark")
+        .update("fontSize", next, vscode.ConfigurationTarget.Global);
+      // Keep other open editors in sync without waiting for config event.
+      this.broadcast({ type: "setFontSize", fontSize: next });
+    } finally {
+      setTimeout(() => {
+        this.writingFontSize = false;
+      }, 0);
+    }
+  }
+
+  private getShowOutline(): boolean {
+    return vscode.workspace
+      .getConfiguration("inimark")
+      .get<boolean>("showOutline", false);
+  }
+
+  private getOutlineWidth(): number {
+    const raw = vscode.workspace
+      .getConfiguration("inimark")
+      .get<number>("outlineWidth", 240);
+    if (typeof raw !== "number" || Number.isNaN(raw)) {
+      return 240;
+    }
+    return Math.max(160, Math.min(480, Math.round(raw)));
+  }
+
+  private async persistOutline(visible: boolean, width: number): Promise<void> {
+    const nextWidth = Math.max(160, Math.min(480, Math.round(width)));
+    const same =
+      this.getShowOutline() === visible && this.getOutlineWidth() === nextWidth;
+    if (same) {
+      return;
+    }
+    this.writingOutline = true;
+    try {
+      const cfg = vscode.workspace.getConfiguration("inimark");
+      await Promise.all([
+        cfg.update("showOutline", visible, vscode.ConfigurationTarget.Global),
+        cfg.update("outlineWidth", nextWidth, vscode.ConfigurationTarget.Global),
+      ]);
+      this.broadcast({ type: "setOutline", visible, width: nextWidth });
+    } finally {
+      setTimeout(() => {
+        this.writingOutline = false;
+      }, 0);
+    }
+  }
+
+  private broadcast(message: HostToWebview): void {
+    for (const panelSet of this.panels.values()) {
+      for (const panel of panelSet) {
+        this.post(panel.webview, message);
+      }
+    }
+  }
+
+  private post(webview: vscode.Webview, message: HostToWebview): void {
+    webview.postMessage(message);
+  }
+
+  private async writeDocument(document: vscode.TextDocument, text: string): Promise<void> {
+    if (document.getText() === text) {
+      return;
+    }
+    const key = document.uri.toString();
+    this.updatingFromWebview.add(key);
+    try {
+      const edit = new vscode.WorkspaceEdit();
+      edit.replace(
+        document.uri,
+        new vscode.Range(0, 0, document.lineCount, 0),
+        text,
+      );
+      await vscode.workspace.applyEdit(edit);
+    } finally {
+      setTimeout(() => this.updatingFromWebview.delete(key), 0);
+    }
+  }
+
+  private getHtml(webview: vscode.Webview): string {
+    const scriptUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this.context.extensionUri, "media", "editor.js"),
+    );
+    const widgetsUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this.context.extensionUri, "media", "widgets.css"),
+    );
+    const editorCssUri = webview.asWebviewUri(
+      vscode.Uri.joinPath(this.context.extensionUri, "media", "editor.css"),
+    );
+    const theme = this.getTheme();
+    const radius = this.getBorderRadius();
+    const fontSize = this.getFontSize();
+    const nonce = getNonce();
+    const csp = [
+      `default-src 'none'`,
+      `style-src ${webview.cspSource} 'unsafe-inline'`,
+      `script-src 'nonce-${nonce}'`,
+      `font-src ${webview.cspSource}`,
+      `img-src ${webview.cspSource} https: http: data: blob:`,
+    ].join("; ");
+
+    return `<!DOCTYPE html>
+<html lang="en" data-theme="${theme}" style="--radius: ${radius}px; --editor-font-size: ${fontSize}px">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="${csp}" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="${widgetsUri}" rel="stylesheet" />
+  <link href="${editorCssUri}" rel="stylesheet" />
+  <title>Inimark</title>
+</head>
+<body>
+  <div id="shell">
+    <div id="main"><div id="app"></div></div>
+  </div>
+  <script nonce="${nonce}" src="${scriptUri}"></script>
+</body>
+</html>`;
+  }
+}

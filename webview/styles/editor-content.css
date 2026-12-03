@@ -1,0 +1,237 @@
+/*
+ * Editor body theme — adapted from g:\Inimark packages/editor theme-typora.css.
+ * Colors / radii come from themes.css via [data-theme="..."] variables.
+ */
+
+.ProseMirror {
+  font-family: var(
+    --editor-font,
+    -apple-system,
+    "PingFang SC",
+    "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif,
+    "Apple Color Emoji",
+    "Segoe UI Emoji"
+  );
+  font-size: var(--editor-font-size, 17px);
+  line-height: var(--editor-line-height, 1.78);
+  color: var(--text-primary, #2c2c2c);
+  word-wrap: break-word;
+  letter-spacing: 0.005em;
+}
+
+.ProseMirror h1,
+.ProseMirror h2,
+.ProseMirror h3,
+.ProseMirror h4,
+.ProseMirror h5,
+.ProseMirror h6 {
+  margin: 1.75em 0 0.7em;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text-strong, var(--text-primary, #1f1f1f));
+  letter-spacing: -0.01em;
+}
+.ProseMirror > :first-child {
+  margin-top: 0;
+}
+.ProseMirror h1 {
+  font-size: 1.7em;
+  margin-top: 0.4em;
+}
+.ProseMirror h2 {
+  font-size: 1.38em;
+}
+.ProseMirror h3 {
+  font-size: 1.18em;
+}
+.ProseMirror h4 {
+  font-size: 1.05em;
+}
+.ProseMirror h5 {
+  font-size: 1em;
+}
+.ProseMirror h6 {
+  font-size: 0.95em;
+  color: var(--text-secondary, #666);
+}
+
+.ProseMirror p {
+  margin: 0 0 var(--editor-paragraph-spacing, 1.05em);
+}
+.ProseMirror p:last-child {
+  margin-bottom: 0;
+}
+
+.ProseMirror a {
+  color: var(--accent, #4078c0);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent, #4078c0) 25%, transparent);
+}
+.ProseMirror a:hover {
+  color: var(--accent-hover, var(--accent, #4078c0));
+  border-bottom-color: var(--accent-hover, var(--accent, #4078c0));
+}
+
+.ProseMirror strong,
+.ProseMirror b {
+  color: var(--text-strong, inherit);
+  font-weight: 600;
+}
+
+.ProseMirror code {
+  font-family: var(
+    --font-mono,
+    var(--vscode-editor-font-family, ui-monospace, monospace)
+  );
+  font-size: var(--font-mono-size, calc(var(--editor-font-size, 16px) - 2px));
+  font-weight: var(--font-mono-weight, var(--vscode-editor-font-weight, inherit));
+  padding: var(--padding-code-inline-y, 0.15em) var(--padding-code-inline-x, 0.35em);
+  margin: 0;
+  background: var(--bg-code-inline, rgba(0, 0, 0, 0.04));
+  color: var(--text-code, inherit);
+  border: var(--code-inline-border-width, 1px) solid
+    var(--code-inline-border, var(--border, transparent));
+  border-radius: var(--radius-code-inline, var(--radius, 6px));
+  white-space: break-spaces;
+}
+
+.ProseMirror pre {
+  font-family: var(
+    --font-mono,
+    var(--vscode-editor-font-family, ui-monospace, monospace)
+  );
+  font-size: var(--font-mono-size, calc(var(--editor-font-size, 16px) - 2px));
+  font-weight: var(--font-mono-weight, var(--vscode-editor-font-weight, inherit));
+  line-height: var(--code-line-height, 1.5);
+  background: var(--bg-code, #f8f8f8);
+  color: var(--text-primary, inherit);
+  padding: 12px 14px;
+  margin: 0 0 1em;
+  border-radius: var(--radius-code-block, var(--radius, 6px));
+  overflow-x: hidden;
+  overflow-y: visible;
+  border: 1px solid var(--border, #ececec);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.ProseMirror pre code {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  border-radius: 0;
+  font-size: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.ProseMirror blockquote {
+  margin: 0 0 1em;
+  padding: var(--padding-blockquote-y, 0) var(--padding-blockquote-x, 1em);
+  color: var(--blockquote-text, var(--text-secondary, #666));
+  background: var(--blockquote-bg, transparent);
+  border-left: var(--blockquote-border-width, 3px) solid
+    var(--blockquote-border, var(--border, #ddd));
+  border-radius: 0 var(--radius, 6px) var(--radius, 6px) 0;
+}
+.ProseMirror blockquote > :first-child {
+  margin-top: 0;
+}
+.ProseMirror blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.ProseMirror ul,
+.ProseMirror ol {
+  --list-indent: 1.6em;
+  margin: 0 0 1em;
+  padding-left: var(--list-indent);
+}
+.ProseMirror ul ul,
+.ProseMirror ul ol,
+.ProseMirror ol ul,
+.ProseMirror ol ol {
+  margin-bottom: 0;
+}
+.ProseMirror li > p {
+  margin-bottom: 0;
+}
+
+.ProseMirror hr {
+  height: 1px;
+  padding: 0;
+  margin: 1.6em 0;
+  background: var(--border, #ddd);
+  border: 0;
+}
+
+.ProseMirror table {
+  border-radius: var(--radius-table, var(--radius, 6px));
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border, #ddd);
+}
+.ProseMirror table th,
+.ProseMirror table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border, #ddd);
+  vertical-align: top;
+  background: var(--table-cell-bg, transparent);
+  color: var(--text-primary, inherit);
+}
+.ProseMirror table th {
+  font-weight: 600;
+  background: var(--table-header-bg, var(--bg-secondary, #fafafa));
+  color: var(--text-strong, var(--text-primary, inherit));
+}
+
+.ProseMirror mark {
+  background: color-mix(in srgb, #e6c07b 70%, transparent);
+  color: inherit;
+  padding: 0 0.1em;
+  border-radius: 2px;
+}
+.ProseMirror del {
+  color: var(--text-secondary, inherit);
+}
+
+.ProseMirror .tag,
+.ProseMirror [data-type="tag"] {
+  display: inline-block;
+  line-height: 1.2;
+  vertical-align: baseline;
+  background: var(--tag-bg, color-mix(in srgb, var(--accent, #4078c0) 15%, transparent));
+  color: var(--tag-text, var(--accent, #4078c0));
+  border: 1px solid var(--tag-border, color-mix(in srgb, var(--accent, #4078c0) 20%, transparent));
+  border-radius: var(--radius-tag, var(--radius, 6px));
+  padding: var(--padding-tag-y, 2px) var(--padding-tag-x, 7px);
+  font-size: 0.9em;
+}
+
+/* ─── YAML front matter / metadata ───────────────────────────────── */
+.ProseMirror yaml-block {
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--font-mono-size, calc(var(--editor-font-size, 16px) - 2px));
+  font-family: var(
+    --font-mono,
+    var(--vscode-editor-font-family, ui-monospace, monospace)
+  );
+  font-weight: var(--font-mono-weight, var(--vscode-editor-font-weight, 400));
+  line-height: 1.5;
+  background: var(--metadata-bg, var(--bg-code, #fbf6e8));
+  color: var(--text-secondary, #444);
+  padding: 10px 14px;
+  margin: 8px 0 var(--margin-metadata-bottom, 16px);
+  border: 1px solid var(--metadata-border, var(--border, transparent));
+  border-left: 3px solid var(--accent, #b58900);
+  border-radius: var(--radius-metadata, var(--radius, 6px));
+}

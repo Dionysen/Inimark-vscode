@@ -1,0 +1,237 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg-primary, var(--vscode-editor-background));
+  color: var(--text-primary, var(--vscode-editor-foreground));
+}
+
+body {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+#shell {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+}
+
+#main {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 20px 28px 56px;
+}
+
+#app {
+  min-height: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+#app .ProseMirror h1,
+#app .ProseMirror h2,
+#app .ProseMirror h3,
+#app .ProseMirror h4,
+#app .ProseMirror h5,
+#app .ProseMirror h6 {
+  scroll-margin-top: 24px;
+}
+
+body.outline-open #app {
+  max-width: 780px;
+}
+
+/* ─── Outline sidebar ───────────────────────────────────────────── */
+.outline-panel {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--outline-width, 240px);
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-secondary, var(--vscode-sideBar-background, #111217));
+  color: var(--text-primary, var(--vscode-sideBar-foreground, inherit));
+  border-left: 1px solid var(--border, var(--vscode-sideBar-border, rgba(255, 255, 255, 0.1)));
+}
+
+.outline-panel[hidden] {
+  display: none !important;
+}
+
+.outline-resizer {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: col-resize;
+  z-index: 2;
+}
+
+.outline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border, rgba(255, 255, 255, 0.08));
+  flex: 0 0 auto;
+}
+
+.outline-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary, inherit);
+}
+
+.outline-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary, inherit);
+  font-size: 16px;
+  line-height: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius, 6px);
+  cursor: pointer;
+}
+
+.outline-close:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+  color: var(--text-strong, inherit);
+}
+
+.outline-list {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 8px 6px 16px;
+}
+
+.outline-empty {
+  padding: 12px 10px;
+  font-size: 12px;
+  color: var(--text-tertiary, #888);
+}
+
+.outline-item {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-primary, inherit);
+  text-align: left;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 5px 10px;
+  border-radius: var(--radius, 6px);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.outline-item:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+}
+
+.outline-h1 { font-weight: 600; padding-left: 10px; }
+.outline-h2 { padding-left: 18px; }
+.outline-h3 { padding-left: 26px; }
+.outline-h4 { padding-left: 34px; color: var(--text-secondary, inherit); }
+.outline-h5 { padding-left: 42px; color: var(--text-secondary, inherit); }
+.outline-h6 { padding-left: 50px; color: var(--text-tertiary, inherit); }
+
+body.outline-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.outline-resizing iframe,
+body.outline-resizing .ProseMirror {
+  pointer-events: none;
+}
+
+.typora-web-source {
+  color: var(--text-primary, inherit);
+  caret-color: var(--text-primary, inherit);
+  background: transparent;
+  font-family: var(--vscode-editor-font-family, var(--font-mono, ui-monospace, monospace));
+  font-size: var(--font-mono-size, calc(var(--editor-font-size, 16px) - 2px));
+  font-weight: var(--vscode-editor-font-weight, var(--font-mono-weight, 400));
+}
+
+/* Widget chrome that still has light-only hardcoded colors in vendor CSS */
+.ProseMirror pre .cb-lang-input {
+  background: var(--bg-input, var(--bg-secondary, #f5f5f5));
+  color: var(--text-primary, inherit);
+  border-color: var(--border, #ddd);
+}
+.ProseMirror pre .cb-lang-input:focus {
+  border-color: var(--accent, #1f1f1f);
+}
+
+.table-toolbar {
+  background: var(--bg-menu, var(--bg-surface, #fff));
+  border: 1px solid var(--border, #ddd);
+  color: var(--text-primary, inherit);
+  border-radius: var(--radius, 6px);
+}
+.table-tb-btn {
+  color: var(--text-primary, inherit);
+}
+.table-tb-btn:hover {
+  background: var(--bg-hover, #f0f0f0);
+}
+.table-tb-btn.active {
+  background: color-mix(in srgb, var(--accent, #74a7fe) 22%, transparent);
+  color: var(--text-strong, inherit);
+}
+.table-tb-trash:hover {
+  background: color-mix(in srgb, var(--danger, #e06c75) 18%, transparent);
+  color: var(--danger, #c0392b);
+}
+.table-resize-popup {
+  background: var(--bg-menu, var(--bg-surface, #fff));
+  border: 1px solid var(--border, #ddd);
+  color: var(--text-primary, inherit);
+}
+.table-resize-cell {
+  border-color: var(--border, #ddd);
+  background: var(--bg-tertiary, transparent);
+}
+.table-resize-cell.hover {
+  background: color-mix(in srgb, var(--accent, #74a7fe) 28%, transparent);
+}
+
+/* Soft scrollbar */
+#main::-webkit-scrollbar,
+.outline-list::-webkit-scrollbar {
+  width: var(--scrollbar-size, 6px);
+  height: var(--scrollbar-size, 6px);
+}
+#main::-webkit-scrollbar-thumb,
+.outline-list::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb, #aaa);
+  border-radius: var(--radius-scrollbar, 6px);
+}
+#main::-webkit-scrollbar-thumb:hover,
+.outline-list::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, #6b6b6b);
+}
+#main::-webkit-scrollbar-track,
+.outline-list::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, transparent);
+}
