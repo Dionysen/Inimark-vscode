@@ -12,11 +12,37 @@ import { markdownInputRules, spaceBreaksStoredMarks } from "./input-rules.ts";
 import { normalizeInlinePlugin } from "./normalize.ts";
 import { schema } from "./schema.ts";
 
+// Primary-button drag should extend text selection, not move blocks/inline
+// slices (ProseMirror mightDrag + HTML5 dragstart). Typora-like: sweep selects.
+//
 // Open `<a>` links on Cmd/Ctrl+click. Inside contenteditable, a plain
 // click moves the caret instead of navigating — opting in to the
 // modifier preserves selection-by-click while letting users follow
 // external links. In-document `#fragment` links jump on plain click
 // (TOC / citations).
+function pointerSelectOnlyPlugin(): Plugin {
+  return new Plugin({
+    props: {
+      handleDOMEvents: {
+        mousedown(view, event) {
+          if (event.button !== 0) return false;
+          queueMicrotask(() => {
+            const md = view.input.mouseDown;
+            if (!md?.mightDrag) return;
+            md.mightDrag = false;
+            if (!md.didMove) md.select(md.startPos, true);
+          });
+          return false;
+        },
+        dragstart(_view, event) {
+          event.preventDefault();
+          return true;
+        },
+      },
+    },
+  });
+}
+
 function openLinkOnModClickPlugin(): Plugin {
   return new Plugin({
     props: {
@@ -64,6 +90,7 @@ export function defaultPlugins(options: { cursorWidget?: boolean } = {}): Plugin
     // extra decorations merge into PM's decoration pipeline naturally).
     ...collectPlugins(schema),
     syntaxHintsPlugin(),
+    pointerSelectOnlyPlugin(),
     openLinkOnModClickPlugin(),
   ];
   if (cursorWidget) plugins.push(cursorRenderPlugin());

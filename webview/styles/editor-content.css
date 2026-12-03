@@ -20,6 +20,7 @@
   color: var(--text-primary, #2c2c2c);
   word-wrap: break-word;
   letter-spacing: 0.005em;
+  -webkit-user-drag: none;
 }
 
 .ProseMirror h1,
