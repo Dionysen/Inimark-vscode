@@ -151,23 +151,30 @@ window.addEventListener('message', (event: MessageEvent) => {
   }
 });
 
-// Code wrap toggle
+// Code wrap toggle (default: wrap on)
 const state = vscode.getState() as { codeWrap?: boolean } | null;
-let codeWrap = state?.codeWrap ?? false;
+let codeWrap = state?.codeWrap ?? true;
+
+const applyCodeWrapClass = (wrap: boolean) => {
+  editorElement.classList.toggle('code-no-wrap', !wrap);
+};
 
 const toggle = document.createElement('button');
 toggle.className = 'code-wrap-toggle';
-toggle.textContent = codeWrap ? 'Wrap: On' : 'Wrap: Off';
+toggle.title = 'Toggle code block line wrap';
 document.body.appendChild(toggle);
 
-if (codeWrap) {
-  editorElement.classList.add('code-wrap');
-}
+const updateWrapToggleLabel = () => {
+  toggle.textContent = codeWrap ? 'Wrap: On' : 'Wrap: Off';
+};
+
+applyCodeWrapClass(codeWrap);
+updateWrapToggleLabel();
 
 toggle.addEventListener('click', () => {
   codeWrap = !codeWrap;
-  editorElement.classList.toggle('code-wrap', codeWrap);
-  toggle.textContent = codeWrap ? 'Wrap: On' : 'Wrap: Off';
+  applyCodeWrapClass(codeWrap);
+  updateWrapToggleLabel();
   vscode.setState({ ...((vscode.getState() as object) ?? {}), codeWrap });
 });
 

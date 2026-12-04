@@ -114,39 +114,44 @@ html, body {
   font-size: 0.9em;
 }
 
-/* Code blocks */
+/* Code blocks — wrap long lines by default */
 .ProseMirror pre {
   background: var(--vscode-textCodeBlock-background, rgba(128,128,128,0.1));
   border-radius: 6px;
   padding: 16px;
-  overflow-x: auto;
   margin: 0.75em 0;
-  white-space: pre !important;
-}
-
-.code-wrap .ProseMirror pre {
-  white-space: pre-wrap !important;
-  word-break: break-word;
   overflow-x: visible;
-}
-
-.code-wrap .ProseMirror pre code {
   white-space: pre-wrap !important;
   word-break: break-word;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .ProseMirror pre code {
-  display: inline-block;
-  min-width: 100%;
-  white-space: pre !important;
-  word-break: normal;
-  overflow-wrap: normal;
+  display: block;
+  white-space: pre-wrap !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
   background: none;
   padding: 0;
   font-size: 0.875em;
   color: inherit;
   border-radius: 0;
+}
+
+/* Toolbar "Wrap: Off" — horizontal scroll for wide lines */
+.code-no-wrap .ProseMirror pre {
+  overflow-x: auto;
+  white-space: pre !important;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.code-no-wrap .ProseMirror pre code {
+  display: inline-block;
+  min-width: 100%;
+  white-space: pre !important;
+  word-break: normal;
+  overflow-wrap: normal;
 }
 
 /* Right-side toolbar: all 4 toggle buttons connected as a single button group */
