@@ -83,8 +83,7 @@
           "type": "number",
           "default": 800,
           "minimum": 0,
-          "maximum": 2400,
-          "markdownDescription": "Maximum width of the editing column in pixels. Default `800`. Set `0` for full panel width."
+          "markdownDescription": "Maximum width of the editing column in pixels. Default `800`. Set `0` for full panel width. No upper limit."
         }
       }
     }

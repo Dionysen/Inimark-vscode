@@ -13,5 +13,5 @@ export function getEditorMaxWidth(): number {
   if (raw === 0) {
     return 0;
   }
-  return Math.min(Math.round(raw), 2400);
+  return Math.round(raw);
 }
