@@ -42,6 +42,19 @@ function resolveImageSrc(src: string, documentDirUri: string): string {
   return new URL(src, base).href;
 }
 
+const CustomLink = Link.extend({
+  renderHTML({ HTMLAttributes }) {
+    const href = HTMLAttributes.href ?? '';
+    return [
+      'a',
+      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes, {
+        'data-href': href,
+      }),
+      0,
+    ];
+  },
+});
+
 const LocalImage = Image.extend({
   name: 'localImage',
   inline() { return true; },
@@ -100,7 +113,7 @@ export function createEditor(element: HTMLElement): Editor {
       Code.extend({
         excludes: 'bold italic strike link',
       }),
-      Link.configure({
+      CustomLink.configure({
         openOnClick: false,
         HTMLAttributes: { class: 'editor-link' },
         isAllowedUri: isAllowedLinkUri,

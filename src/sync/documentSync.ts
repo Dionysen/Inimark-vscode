@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { WebviewToExtensionMessage, ExtensionToWebviewMessage } from './syncProtocol';
+import { resolveLocalFileUri } from './resolveLocalFileUri';
 
 export class DocumentSyncManager {
   private currentVersion: number = 0;
@@ -76,9 +77,10 @@ export class DocumentSyncManager {
         break;
 
       case 'openFile': {
-        const docDir = vscode.Uri.joinPath(this.document.uri, '..');
-        const fileUri = vscode.Uri.joinPath(docDir, msg.src);
-        vscode.commands.executeCommand('vscode.open', fileUri);
+        const fileUri = resolveLocalFileUri(this.document.uri, msg.src);
+        if (fileUri) {
+          vscode.commands.executeCommand('vscode.open', fileUri);
+        }
         break;
       }
     }

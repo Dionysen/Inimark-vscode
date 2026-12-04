@@ -50,8 +50,12 @@ export class SyncClient {
     document.addEventListener('click', (e) => {
       const anchor = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null;
       if (!anchor) return;
-      const href = anchor.getAttribute('href') ?? '';
-      if (!href || href.startsWith('#') || /^[a-z][a-z\d+\-.]*:/i.test(href)) return;
+      const href =
+        anchor.getAttribute('data-href') ||
+        anchor.getAttribute('href') ||
+        '';
+      if (!href || href.startsWith('#')) return;
+      if (/^(https?|mailto|ftp|javascript|data):/i.test(href)) return;
       e.preventDefault();
       this.vscode.postMessage({ type: 'openFile', src: href });
     });
