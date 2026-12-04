@@ -116,6 +116,11 @@
         "command": "inimark.setTheme.dracula",
         "title": "Dracula",
         "category": "Inimark Theme"
+      },
+      {
+        "command": "inimark.showLog",
+        "title": "Inimark: Show Build Log",
+        "category": "Inimark"
       }
     ],
     "submenus": [

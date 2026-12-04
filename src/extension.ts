@@ -5,6 +5,11 @@ import {
 } from "./editorSwitch";
 import { MarkdownEditorProvider } from "./markdownEditorProvider";
 import {
+  INIMARK_BUILD_MARKER,
+  inimarkLog,
+  revealInimarkLog,
+} from "./log.ts";
+import {
   BUILTIN_THEMES,
   DARK_THEMES,
   LIGHT_THEMES,
@@ -15,6 +20,17 @@ import {
 } from "./themes";
 
 export function activate(context: vscode.ExtensionContext): void {
+  inimarkLog(
+    `★ BUILD_MARKER=${INIMARK_BUILD_MARKER} ★ (extension activate)`,
+    { reveal: true },
+  );
+  inimarkLog(`extensionPath=${context.extensionPath}`);
+  inimarkLog(
+    `extensionMode=${vscode.ExtensionMode[context.extensionMode]} (Development=F5, Production=installed vsix)`,
+  );
+  context.subscriptions.push(
+    vscode.commands.registerCommand("inimark.showLog", revealInimarkLog),
+  );
   context.subscriptions.push(MarkdownEditorProvider.register(context));
 
   // Decode editor.js/css once so the first custom-editor open can inline

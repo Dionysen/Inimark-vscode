@@ -1,3 +1,4 @@
+import { Plugin } from "prosemirror-state";
 import { createEditor, type Editor } from "../vendor/typora-web/src/lib.ts";
 import {
   applyHighlightResult,
@@ -19,6 +20,8 @@ import "./styles/themes.css";
 import "./styles/editor-content.css";
 import "./vscode.css";
 
+declare const __INIMARK_BUILD_MARKER__: string;
+
 declare function acquireVsCodeApi(): {
   postMessage(message: unknown): void;
   getState(): unknown;
@@ -36,6 +39,7 @@ type BootPayload = {
 };
 
 type HostToWebview =
+  | { type: "editAck"; text: string }
   | ({ type: "init" } & BootPayload)
   | { type: "update"; text: string }
   | { type: "setTheme"; theme: string }
@@ -58,6 +62,13 @@ const FONT_MAX = 32;
 const FONT_STEP = 1;
 
 const vscode = acquireVsCodeApi();
+
+function markdownSame(a: string, b: string): boolean {
+  if (a === b) {
+    return true;
+  }
+  return a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
+}
 
 const app = document.getElementById("app");
 if (!app) {
@@ -105,19 +116,61 @@ function applyFontSize(px: number, persist = false): void {
   }
 }
 
+function traceWebview(msg: string): void {
+  vscode.postMessage({ type: "log", message: `[webview] ${msg}` });
+}
+
+/** Fallback when dispatchTransaction/onChange does not run (IME / focus issues). */
+function wireDomInputSync(ed: Editor): void {
+  const dom = ed.view.dom;
+  const flush = (): void => {
+    if (ed.isSourceMode()) {
+      return;
+    }
+    const md = ed.getMarkdown();
+    traceWebview(`dom-sync bytes=${md.length}`);
+    scheduleEdit(md);
+  };
+  dom.addEventListener("input", flush);
+  dom.addEventListener("compositionend", flush);
+}
+
+function createDocChangePlugin(ed: Editor): Plugin {
+  return new Plugin({
+    view() {
+      return {
+        update(view, prevState) {
+          if (view.state.doc.eq(prevState.doc)) {
+            return;
+          }
+          const md = ed.getMarkdown();
+          traceWebview(`doc-plugin bytes=${md.length}`);
+          scheduleEdit(md);
+        },
+      };
+    },
+  });
+}
+
 function scheduleEdit(md: string): void {
   if (applyingExternal) {
+    traceWebview("scheduleEdit skip: applyingExternal");
     return;
   }
-  if (md === syncedText) {
+  if (markdownSame(md, syncedText)) {
+    traceWebview(
+      `scheduleEdit skip: md matches synced (${md.length} bytes)`,
+    );
     return;
   }
   window.clearTimeout(editTimer);
   editTimer = window.setTimeout(() => {
-    if (md === syncedText) {
+    if (markdownSame(md, syncedText)) {
       return;
     }
-    syncedText = md;
+    traceWebview(
+      `edit posting bytes=${md.length} (synced was ${syncedText.length})`,
+    );
     vscode.postMessage({ type: "edit", text: md });
   }, 80);
   refreshOutline();
@@ -145,9 +198,13 @@ function ensureEditor(
   app.replaceChildren();
   editor = createEditor(app, {
     initialContent: initial,
-    onChange: (md) => scheduleEdit(md),
+    onChange: (md) => {
+      traceWebview(`onChange bytes=${md.length}`);
+      scheduleEdit(md);
+    },
     bindSourceShortcut: false,
   });
+  wireDomInputSync(editor);
 
   // Outline + highlighting after first paint — keep open path on parse/view only.
   const outlineOpts = {
@@ -167,9 +224,14 @@ function ensureEditor(
         return;
       }
       const highlightPlugin = createCodeHighlightPlugin(vscode);
+      const docChangePlugin = createDocChangePlugin(editor);
       editor.view.updateState(
         editor.view.state.reconfigure({
-          plugins: [...editor.view.state.plugins, highlightPlugin],
+          plugins: [
+            ...editor.view.state.plugins,
+            highlightPlugin,
+            docChangePlugin,
+          ],
         }),
       );
     }, 0);
@@ -195,14 +257,18 @@ function applyBoot(payload: BootPayload, focus = false): void {
 }
 
 function setMarkdownExternal(text: string): void {
+  const prevSynced = syncedText;
   syncedText = text;
   if (!editor) {
     ensureEditor(text);
     return;
   }
-  if (editor.getMarkdown() === text) {
+  if (markdownSame(editor.getMarkdown(), text)) {
     return;
   }
+  traceWebview(
+    `setMarkdownExternal reset editor (${text.length}b, was synced ${prevSynced.length}b)`,
+  );
   applyingExternal = true;
   try {
     editor.setMarkdown(text);
@@ -213,6 +279,24 @@ function setMarkdownExternal(text: string): void {
     });
   }
 }
+
+document.addEventListener(
+  "beforeinput",
+  (e) => {
+    const target = e.target as Element | null;
+    const inPm = !!target?.closest(".ProseMirror");
+    const active = document.activeElement;
+    const activePm = !!active?.closest?.(".ProseMirror");
+    traceWebview(
+      `beforeinput type=${e.inputType ?? "?"} inPM=${inPm} activeInPM=${activePm} tag=${target?.tagName ?? "?"}`,
+    );
+    if (!inPm && !activePm) {
+      traceWebview("beforeinput: focus not in ProseMirror — calling editor.focus()");
+      editor?.focus();
+    }
+  },
+  true,
+);
 
 window.addEventListener(
   "wheel",
@@ -265,6 +349,10 @@ window.addEventListener("message", (event: MessageEvent<HostToWebview>) => {
       setMediaBaseUrl(msg.mediaBaseUrl);
       break;
     case "update":
+      if (editor && markdownSame(editor.getMarkdown(), msg.text)) {
+        syncedText = msg.text;
+        break;
+      }
       setMarkdownExternal(msg.text);
       break;
     case "setTheme":
@@ -296,6 +384,9 @@ window.addEventListener("message", (event: MessageEvent<HostToWebview>) => {
       }
       break;
     }
+    case "editAck":
+      syncedText = msg.text;
+      break;
     case "refreshHighlight":
       requestHighlightRefresh(editor?.view ?? null);
       break;
@@ -311,4 +402,8 @@ if (boot) {
   });
 }
 
+vscode.postMessage({
+  type: "log",
+  message: `[inimark] ★ WEBVIEW BUILD_MARKER=${__INIMARK_BUILD_MARKER__} ★`,
+});
 vscode.postMessage({ type: "ready" });

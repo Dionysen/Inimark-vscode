@@ -1,6 +1,7 @@
 import * as vscode from "vscode";
 import { normalizeThemeId } from "./themes";
 import { getNonce } from "./util";
+import { INIMARK_BUILD_MARKER, inimarkLog } from "./log.ts";
 import {
   preloadWebviewAssets,
   type WebviewAssets,
@@ -34,7 +35,8 @@ type HostToWebview =
         spans: Array<{ start: number; end: number; color: string }>;
       }>;
     }
-  | { type: "refreshHighlight" };
+  | { type: "refreshHighlight" }
+  | { type: "editAck"; text: string };
 
 type WebviewToHost =
   | { type: "ready" }
@@ -48,6 +50,14 @@ type WebviewToHost =
       id: number;
       blocks: Array<{ pos: number; lang: string; code: string }>;
     };
+
+/** Compare markdown for sync; ignore CRLF vs LF on Windows. */
+function markdownBodyEqual(a: string, b: string): boolean {
+  if (a === b) {
+    return true;
+  }
+  return a.replace(/\r\n/g, "\n") === b.replace(/\r\n/g, "\n");
+}
 
 /**
  * Custom text editor that hosts vendored typora-web inside a webview.
@@ -179,6 +189,10 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     webviewPanel: vscode.WebviewPanel,
     _token: vscode.CancellationToken,
   ): Promise<void> {
+    inimarkLog(
+      `★ BUILD_MARKER=${INIMARK_BUILD_MARKER} ★ (custom editor open ${document.uri.fsPath})`,
+      { reveal: true },
+    );
     // Explorer single-click opens a preview tab. The next file replaces
     // that tab and disposes the webview, so every switch pays iframe +
     // service-worker startup again. Pin once the editor exists.
@@ -213,7 +227,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     try {
       assets = await preloadWebviewAssets(this.context);
     } catch (err) {
-      console.error("[inimark] failed to inline webview assets", err);
+      inimarkLog(`failed to inline webview assets: ${String(err)}`);
     }
     webviewPanel.webview.html = this.getHtml(webviewPanel.webview, document, assets);
 
@@ -229,7 +243,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       }
       this.post(webviewPanel.webview, {
         type: "update",
-        text: document.getText(),
+        text: e.document.getText(),
       });
     });
 
@@ -260,9 +274,24 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
             outlineWidth: this.getOutlineWidth(),
           });
           return;
-        case "edit":
-          await this.writeDocument(document, raw.text);
+        case "edit": {
+          inimarkLog(
+            `edit received ${document.uri.toString()} bytes=${raw.text.length}`,
+            { reveal: true },
+          );
+          const ackText = await this.writeDocument(document, raw.text);
+          if (ackText !== undefined) {
+            this.post(webviewPanel.webview, {
+              type: "editAck",
+              text: ackText,
+            });
+          } else {
+            inimarkLog(`edit not applied ${document.uri.toString()}`, {
+              reveal: true,
+            });
+          }
           return;
+        }
         case "setFontSize":
           await this.persistFontSize(raw.fontSize);
           return;
@@ -276,7 +305,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           await this.handleHighlight(webviewPanel.webview, raw.id, raw.blocks);
           return;
         case "log":
-          console.log(`[inimark] ${raw.message}`);
+          inimarkLog(raw.message, { reveal: raw.message.includes("edit post") });
           return;
       }
     });
@@ -431,22 +460,50 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     webview.postMessage(message);
   }
 
-  private async writeDocument(document: vscode.TextDocument, text: string): Promise<void> {
-    if (document.getText() === text) {
-      return;
+  /**
+   * @returns document text to ack in webview, or undefined if apply failed.
+   */
+  private async writeDocument(
+    document: vscode.TextDocument,
+    text: string,
+  ): Promise<string | undefined> {
+    const doc = await vscode.workspace.openTextDocument(document.uri);
+    const before = doc.getText();
+    if (markdownBodyEqual(before, text)) {
+      inimarkLog(
+        `edit noop (body unchanged) dirty=${doc.isDirty} ${doc.uri.toString()}`,
+      );
+      return before;
     }
+    const fullRange = new vscode.Range(
+      doc.positionAt(0),
+      doc.positionAt(before.length),
+    );
     const key = document.uri.toString();
     this.updatingFromWebview.add(key);
     try {
       const edit = new vscode.WorkspaceEdit();
-      edit.replace(
-        document.uri,
-        new vscode.Range(0, 0, document.lineCount, 0),
-        text,
+      edit.replace(doc.uri, fullRange, text);
+      const ok = await vscode.workspace.applyEdit(edit);
+      const afterDoc = await vscode.workspace.openTextDocument(document.uri);
+      const after = afterDoc.getText();
+      if (!ok) {
+        inimarkLog(`applyEdit failed ${key}`, { reveal: true });
+        return undefined;
+      }
+      inimarkLog(
+        `edit applied ${key} dirty=${afterDoc.isDirty} beforeBytes=${before.length} afterBytes=${after.length}`,
+        { reveal: true },
       );
-      await vscode.workspace.applyEdit(edit);
+      if (!afterDoc.isDirty) {
+        inimarkLog(
+          `warning: applyEdit ok but document not dirty — save dot may be missing`,
+          { reveal: true },
+        );
+      }
+      return after;
     } finally {
-      setTimeout(() => this.updatingFromWebview.delete(key), 0);
+      setTimeout(() => this.updatingFromWebview.delete(key), 150);
     }
   }
 

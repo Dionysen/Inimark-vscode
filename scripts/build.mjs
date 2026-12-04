@@ -92,7 +92,17 @@ async function cleanStaleHighlighter() {
   );
 }
 
+function applyBuildMarker() {
+  const marker = new Date().toISOString();
+  const define = { __INIMARK_BUILD_MARKER__: JSON.stringify(marker) };
+  extensionBuild.define = define;
+  webviewBuild.define = define;
+  console.log(`[build] INIMARK_BUILD_MARKER=${marker}`);
+  return marker;
+}
+
 async function buildOnce() {
+  applyBuildMarker();
   await copyStaticCss();
   await cleanStaleHighlighter();
   await Promise.all([
@@ -104,6 +114,7 @@ async function buildOnce() {
 }
 
 if (watch) {
+  applyBuildMarker();
   await copyStaticCss();
   await cleanStaleHighlighter();
   const extCtx = await esbuild.context(extensionBuild);

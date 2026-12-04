@@ -65,11 +65,22 @@ export function createEditor(
   const sourceTextarea = document.createElement("textarea");
   sourceTextarea.className = "typora-web-source";
   sourceTextarea.hidden = true;
+  // Keep the hidden source field out of the focus/IME chain while in WYSIWYG.
+  sourceTextarea.readOnly = true;
+  sourceTextarea.tabIndex = -1;
   wrap.append(editorHost, sourceTextarea);
   host.append(wrap);
 
   let view: EditorView;
   let inSource = false;
+  let lastEmittedMd = "";
+
+  function emitMarkdownIfChanged(md: string): void {
+    if (md === lastEmittedMd) return;
+    lastEmittedMd = md;
+    options.onChange?.(md);
+  }
+
 
   function buildView(initialMd: string): EditorView {
     const doc = initialMd ? parse(initialMd) : schema.nodes.doc.createAndFill()!;
@@ -86,13 +97,17 @@ export function createEditor(
     const v: EditorView = new EditorView(editorHost, {
       state,
       dispatchTransaction(tr) {
+        const prevDoc = v.state.doc;
         const next = v.state.apply(tr);
         v.updateState(next);
-        // Selection-only transactions (plain clicks, arrow keys) must not
-        // notify consumers — re-serializing and writing back is what makes
-        // a host document look "dirty" on click when round-trip is lossy.
-        if (tr.docChanged) {
-          options.onChange?.(serialize(next.doc));
+        const md = serialize(next.doc);
+        // Always notify when the doc node tree changed — do not rely only on
+        // serialized string equality (normalize / round-trip can hide edits).
+        if (!next.doc.eq(prevDoc)) {
+          lastEmittedMd = md;
+          options.onChange?.(md);
+        } else {
+          emitMarkdownIfChanged(md);
         }
       },
       handleDOMEvents: {
@@ -100,6 +115,7 @@ export function createEditor(
         blur: () => { options.onBlur?.(); return false; },
       },
     });
+    lastEmittedMd = serialize(state.doc);
     return v;
   }
 
@@ -201,6 +217,8 @@ export function createEditor(
     sourceTextarea.value = md;
     editorHost.hidden = true;
     sourceTextarea.hidden = false;
+    sourceTextarea.readOnly = false;
+    sourceTextarea.tabIndex = 0;
     autoSizeSource();
     sourceTextarea.focus();
     const clamped = Math.min(mdCursor, md.length);
@@ -223,6 +241,8 @@ export function createEditor(
       view.dispatch(view.state.tr.setSelection(sel).scrollIntoView());
     } catch {}
     sourceTextarea.hidden = true;
+    sourceTextarea.readOnly = true;
+    sourceTextarea.tabIndex = -1;
     editorHost.hidden = false;
     view.focus();
     inSource = false;
@@ -258,7 +278,7 @@ export function createEditor(
   // mode does not go through dispatchTransaction.
   sourceTextarea.addEventListener("input", () => {
     autoSizeSource();
-    options.onChange?.(sourceTextarea.value);
+    emitMarkdownIfChanged(sourceTextarea.value);
   });
 
   view = buildView(options.initialContent ?? "");
@@ -268,6 +288,7 @@ export function createEditor(
       return inSource ? sourceTextarea.value : serialize(view.state.doc);
     },
     setMarkdown(md: string): void {
+      lastEmittedMd = md;
       if (inSource) {
         sourceTextarea.value = md;
       } else {
