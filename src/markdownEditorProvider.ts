@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { randomBytes } from 'crypto';
 import { DocumentSyncManager } from './sync/documentSync';
 import { CommentHandler } from './gh/commentHandler';
+import { getEditorMaxWidth } from './layoutConfig';
 
 interface PanelAnchorState {
   lastAnchor: { anchorText: string; roughFraction: number } | null;
@@ -60,7 +61,14 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     const documentDir = vscode.Uri.joinPath(document.uri, '..');
     const documentDirUri = webview.asWebviewUri(documentDir).toString();
     const workspaceRelativePath = vscode.workspace.asRelativePath(document.uri, false);
-    const syncManager = new DocumentSyncManager(document, webview, false, documentDirUri, workspaceRelativePath);
+    const syncManager = new DocumentSyncManager(
+      document,
+      webview,
+      false,
+      documentDirUri,
+      workspaceRelativePath,
+      getEditorMaxWidth,
+    );
 
     // Create comment handler
     const cwd = vscode.workspace.getWorkspaceFolder(document.uri)?.uri.fsPath ?? '';
@@ -175,6 +183,13 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
 
   getWebviewForUri(docUri: string): vscode.Webview | null {
     return this.anchorStates.get(docUri)?.webview ?? null;
+  }
+
+  broadcastEditorLayout(): void {
+    const editorMaxWidth = getEditorMaxWidth();
+    for (const state of this.anchorStates.values()) {
+      state.webview.postMessage({ type: 'editorLayout', editorMaxWidth });
+    }
   }
 
 }

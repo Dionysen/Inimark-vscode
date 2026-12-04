@@ -12,15 +12,24 @@ export class DocumentSyncManager {
   private readonly isReadOnly: boolean;
   private readonly documentDirUri: string;
   private readonly workspaceRelativePath: string;
+  private readonly getEditorMaxWidth: () => number;
   // Serialize async message handling so edits land before subsequent undo/redo/save
   private messageQueue: Promise<void> = Promise.resolve();
 
-  constructor(document: vscode.TextDocument, webview: vscode.Webview, isReadOnly: boolean = false, documentDirUri: string = '', workspaceRelativePath: string = '') {
+  constructor(
+    document: vscode.TextDocument,
+    webview: vscode.Webview,
+    isReadOnly: boolean = false,
+    documentDirUri: string = '',
+    workspaceRelativePath: string = '',
+    getEditorMaxWidth: () => number = () => 0,
+  ) {
     this.document = document;
     this.webview = webview;
     this.isReadOnly = isReadOnly;
     this.documentDirUri = documentDirUri;
     this.workspaceRelativePath = workspaceRelativePath;
+    this.getEditorMaxWidth = getEditorMaxWidth;
   }
 
   async handleWebviewMessage(msg: WebviewToExtensionMessage): Promise<void> {
@@ -37,7 +46,14 @@ export class DocumentSyncManager {
     switch (msg.type) {
       case 'ready':
         this.originalContent = this.document.getText();
-        this.postMessage({ type: 'init', markdown: this.document.getText(), isReadOnly: this.isReadOnly, documentDirUri: this.documentDirUri, workspaceRelativePath: this.workspaceRelativePath });
+        this.postMessage({
+          type: 'init',
+          markdown: this.document.getText(),
+          isReadOnly: this.isReadOnly,
+          documentDirUri: this.documentDirUri,
+          workspaceRelativePath: this.workspaceRelativePath,
+          editorMaxWidth: this.getEditorMaxWidth(),
+        });
         break;
 
       case 'edit':

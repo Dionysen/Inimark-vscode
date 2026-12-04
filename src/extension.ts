@@ -281,7 +281,13 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	);
 
-	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd);
+	const configDisposable = vscode.workspace.onDidChangeConfiguration((e) => {
+		if (e.affectsConfiguration('liveMarkdown.editorMaxWidth')) {
+			provider.broadcastEditorLayout();
+		}
+	});
+
+	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, configDisposable);
 }
 
 export function deactivate() {}

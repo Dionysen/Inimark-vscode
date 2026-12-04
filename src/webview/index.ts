@@ -1,5 +1,6 @@
 import './styles.css';
 import { createEditor } from './editor';
+import { applyEditorMaxWidth } from './editorLayout';
 import { unescapeInlineCode } from './markdownPostProcess';
 import { SyncClient } from './syncClient';
 import { setCopyMode } from './copyToolbar';
@@ -42,6 +43,15 @@ const syncClient = new SyncClient(editor, vscode, () => {
 window.addEventListener('message', (event: MessageEvent) => {
   const data = event.data;
   if (typeof data !== 'object' || data === null || typeof data.type !== 'string') return;
+
+  if (data.type === 'editorLayout') {
+    const w = (data as { editorMaxWidth?: unknown }).editorMaxWidth;
+    if (typeof w === 'number' && Number.isFinite(w)) {
+      applyEditorMaxWidth(editorElement, Math.max(0, Math.round(w)));
+    }
+    return;
+  }
+
   if (data.type === 'debugLineInfo') {
     // Debug overlay hidden — logic retained in syncClient.updateDebugOverlay
     return;
@@ -54,6 +64,10 @@ window.addEventListener('message', (event: MessageEvent) => {
     if (typeof path === 'string') {
       workspaceRelativePath = path;
       llmToggle.workspaceRelativePath = path;
+    }
+    const maxW = (data as { editorMaxWidth?: unknown }).editorMaxWidth;
+    if (typeof maxW === 'number' && Number.isFinite(maxW)) {
+      applyEditorMaxWidth(editorElement, Math.max(0, Math.round(maxW)));
     }
   }
 

@@ -8,6 +8,12 @@ export interface InitMessage {
   isReadOnly?: boolean;
   documentDirUri?: string;
   workspaceRelativePath?: string;
+  editorMaxWidth?: number;
+}
+
+export interface EditorLayoutMessage {
+  type: 'editorLayout';
+  editorMaxWidth: number;
 }
 
 export interface ExternalUpdateMessage {
@@ -63,6 +69,7 @@ export interface SavedPendingQueueMessage {
 
 export type ExtensionToWebviewMessage =
   | InitMessage
+  | EditorLayoutMessage
   | ExternalUpdateMessage
   | ScrollToAnchorMessage
   | CommentDataMessage
