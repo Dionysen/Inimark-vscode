@@ -45,8 +45,6 @@ html, body {
   margin-top: 1.5em;
   margin-bottom: 0.5em;
   line-height: 1.2;
-  border-bottom: 1px solid var(--vscode-editorWidget-border, rgba(128,128,128,0.2));
-  padding-bottom: 0.3em;
 }
 
 .ProseMirror h2 {
