@@ -55,6 +55,12 @@
         "title": "Toggle LLM-Assist",
         "icon": "$(robot)",
         "category": "LiveMarkdown"
+      },
+      {
+        "command": "liveMarkdown.insertTable",
+        "title": "Insert Table",
+        "icon": "$(table)",
+        "category": "LiveMarkdown"
       }
     ],
     "menus": {
@@ -62,6 +68,11 @@
         {
           "command": "liveMarkdown.toggleRawMarkdown",
           "when": "resourceExtname == '.md'",
+          "group": "navigation"
+        },
+        {
+          "command": "liveMarkdown.insertTable",
+          "when": "activeCustomEditorId == 'liveMarkdown.markdownEditor'",
           "group": "navigation"
         }
       ]

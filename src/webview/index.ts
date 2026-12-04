@@ -79,6 +79,13 @@ window.addEventListener('message', (event: MessageEvent) => {
     isExternallyUpdating = true;
   }
 
+  if (data.type === 'insertTable') {
+    if (editor.isEditable) {
+      editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
+    }
+    return;
+  }
+
   // LLM-Assist: toggle command routed from the extension host
   if (dispatchLlmMessage(data, llmToggle)) return;
 

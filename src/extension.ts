@@ -265,20 +265,26 @@ export function activate(context: vscode.ExtensionContext) {
 	// LLM-Assist toggle command. Looks up the active markdown editor's webview
 	// and posts a toggle message to it. Silent no-op if there is no active
 	// LiveMarkdown editor.
+	const postToActiveLiveMarkdownWebview = (message: { type: string }) => {
+		const activeTab = vscode.window.tabGroups.activeTabGroup.activeTab;
+		if (!activeTab) return;
+		const input = activeTab.input;
+		if (!(input instanceof vscode.TabInputCustom) || input.viewType !== 'liveMarkdown.markdownEditor') {
+			return;
+		}
+		const webview = provider.getWebviewForUri(input.uri.toString());
+		if (!webview) return;
+		webview.postMessage(message);
+	};
+
 	const toggleLlmAssistCmd = vscode.commands.registerCommand(
 		'liveMarkdown.toggleLlmAssist',
-		() => {
-			const activeTab = vscode.window.tabGroups.activeTabGroup.activeTab;
-			if (!activeTab) return;
-			const input = activeTab.input;
-			if (!(input instanceof vscode.TabInputCustom) || input.viewType !== 'liveMarkdown.markdownEditor') {
-				return;
-			}
-			const docUri = input.uri.toString();
-			const webview = provider.getWebviewForUri(docUri);
-			if (!webview) return;
-			webview.postMessage({ type: 'toggleLlmAssist' });
-		}
+		() => postToActiveLiveMarkdownWebview({ type: 'toggleLlmAssist' }),
+	);
+
+	const insertTableCmd = vscode.commands.registerCommand(
+		'liveMarkdown.insertTable',
+		() => postToActiveLiveMarkdownWebview({ type: 'insertTable' }),
 	);
 
 	const configDisposable = vscode.workspace.onDidChangeConfiguration((e) => {
@@ -287,7 +293,7 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	});
 
-	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, configDisposable);
+	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, insertTableCmd, configDisposable);
 }
 
 export function deactivate() {}
