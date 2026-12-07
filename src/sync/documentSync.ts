@@ -229,13 +229,77 @@ export class DocumentSyncManager {
       return null;
     }
 
+    const origSlice = origLines.slice(origStart, origEnd + 1);
+    const patched = this.patchTableRows(origSlice, oldContent, newContent);
+    const replacement = patched ?? newContent;
+
     const result = [
       ...origLines.slice(0, origStart),
-      ...newContent,
+      ...replacement,
       ...origLines.slice(origEnd + 1),
     ];
 
     return result.join('\n');
+  }
+
+  /**
+   * When TipTap re-serialises a GFM table row (stripping column padding),
+   * re-apply only the cell-text delta onto the original row's pipe layout so
+   * a one-character cell edit does not rewrite the whole line.
+   */
+  private patchTableRows(
+    originalRows: string[],
+    baselineRows: string[],
+    editedRows: string[],
+  ): string[] | null {
+    if (
+      originalRows.length === 0 ||
+      originalRows.length !== baselineRows.length ||
+      baselineRows.length !== editedRows.length
+    ) {
+      return null;
+    }
+
+    const patched: string[] = [];
+    for (let i = 0; i < originalRows.length; i++) {
+      const row = this.patchTableRow(originalRows[i], baselineRows[i], editedRows[i]);
+      if (row === null) return null;
+      patched.push(row);
+    }
+    return patched;
+  }
+
+  private patchTableRow(original: string, baseline: string, edited: string): string | null {
+    if (!this.isGfTableRow(original) || !this.isGfTableRow(baseline) || !this.isGfTableRow(edited)) {
+      return null;
+    }
+
+    const oParts = original.split('|');
+    const bParts = baseline.split('|');
+    const eParts = edited.split('|');
+    if (oParts.length !== bParts.length || bParts.length !== eParts.length || oParts.length < 3) {
+      return null;
+    }
+
+    const result = [...oParts];
+    for (let i = 1; i < oParts.length - 1; i++) {
+      if (bParts[i] === eParts[i]) continue;
+
+      const oCell = oParts[i];
+      const eCell = eParts[i];
+      const lead = oCell.match(/^\s*/)?.[0] ?? '';
+      const trail = oCell.match(/\s*$/)?.[0] ?? '';
+      const eLead = eCell.match(/^\s*/)?.[0] ?? '';
+      const eTrail = eCell.match(/\s*$/)?.[0] ?? '';
+      const eCore = eCell.slice(eLead.length, eCell.length - eTrail.length);
+      result[i] = lead + eCore + trail;
+    }
+    return result.join('|');
+  }
+
+  private isGfTableRow(line: string): boolean {
+    const trimmed = line.trim();
+    return trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.includes('|', 1);
   }
 
   /**

@@ -237,6 +237,10 @@ Every `update` event from TipTap posts an `edit` message immediately — there i
 
 Both sides compare content with trailing whitespace trimmed. Differences that consist solely of trailing whitespace are ignored to prevent unnecessary sync cycles.
 
+## Table row formatting
+
+TipTap's markdown serializer emits compact GFM table rows (no column padding). The extension's three-way merge re-applies cell-text deltas onto the **original** row's pipe layout whenever the changed lines are GFM table rows of matching shape. Editing one cell (for example adding a trailing space inside a code span) must not rewrite sibling rows or strip the file's existing column alignment on the unchanged cells of that row.
+
 ---
 
 # Copy

@@ -575,3 +575,65 @@ describe('baseline and three-way merge', () => {
     expect(tocIdx).toBeGreaterThan(secondHrIdx);
   });
 });
+
+describe('table row patch on three-way merge', () => {
+  async function applyTableEdit(original: string, baseline: string, edited: string): Promise<string> {
+    const doc = makeDocument(original);
+    const webview = makeWebview();
+    const mgr = new DocumentSyncManager(doc as any, webview as any);
+
+    await mgr.handleWebviewMessage({ type: 'ready' });
+    await mgr.handleWebviewMessage({ type: 'baseline', markdown: baseline });
+
+    vi.clearAllMocks();
+    (vscode.WorkspaceEdit as any).mockImplementation(function () {
+      return { replace: vi.fn() };
+    });
+
+    await mgr.handleWebviewMessage({ type: 'edit', markdown: edited, version: 0 });
+    const editInstance = (vscode.WorkspaceEdit as any).mock.results[0].value;
+    return editInstance.replace.mock.calls[0][2] as string;
+  }
+
+  it('keeps Gap/Gmep rows and original Gst padding when only adding a trailing space in Gst cell', async () => {
+    const original = [
+      '### 三端样板文件',
+      '',
+      '| 端   | 样板文件相对路径（相对于exe）              |',
+      '| ---- | ------------------------------------------ |',
+      '| Gap  | `Templates\\zh_CN\\LocalDefaultTemplate.gap` |',
+      '| Gst  | `Templates\\zh_CN\\EmptyTemplate.gst`        |',
+      '| Gmep | `Templates\\DefaultTemplate.gmep`           |',
+    ].join('\n');
+
+    const baseline = [
+      '### 三端样板文件',
+      '',
+      '| 端 | 样板文件相对路径（相对于exe） |',
+      '| --- | --- |',
+      '| Gap | `Templates\\zh_CN\\LocalDefaultTemplate.gap` |',
+      '| Gst | `Templates\\zh_CN\\EmptyTemplate.gst` |',
+      '| Gmep | `Templates\\DefaultTemplate.gmep` |',
+    ].join('\n');
+
+    const edited = [
+      '### 三端样板文件',
+      '',
+      '| 端 | 样板文件相对路径（相对于exe） |',
+      '| --- | --- |',
+      '| Gap | `Templates\\zh_CN\\LocalDefaultTemplate.gap` |',
+      '| Gst | `Templates\\zh_CN\\EmptyTemplate.gst ` |',
+      '| Gmep | `Templates\\DefaultTemplate.gmep` |',
+    ].join('\n');
+
+    const applied = await applyTableEdit(original, baseline, edited);
+    const lines = applied.split('\n');
+
+    expect(lines).toContain('| Gap  | `Templates\\zh_CN\\LocalDefaultTemplate.gap` |');
+    expect(lines).toContain('| Gmep | `Templates\\DefaultTemplate.gmep`           |');
+    expect(lines).toContain('| Gst  | `Templates\\zh_CN\\EmptyTemplate.gst `        |');
+    expect(lines.some((l) => l.includes('LocalDefaultTemplate.gap'))).toBe(true);
+    // Must not rewrite Gap into a TipTap Gst row
+    expect(lines.filter((l) => l.includes('EmptyTemplate.gst')).length).toBe(1);
+  });
+});
