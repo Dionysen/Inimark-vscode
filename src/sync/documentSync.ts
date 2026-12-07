@@ -148,83 +148,165 @@ export class DocumentSyncManager {
   }
 
   private threeWayMerge(original: string, baseline: string, edited: string): string | null {
-    const baseLines = baseline.split('\n');
-    const editLines = edited.split('\n');
-    const origLines = original.split('\n');
+    // TipTap always emits LF; VS Code docs may be CRLF. Normalize before line
+    // matching so `\\r` does not destroy exact-line mapping, then restore EOL.
+    const eol = original.includes('\r\n') ? '\r\n' : '\n';
+    const baseLines = this.splitMarkdownLines(baseline);
+    const editLines = this.splitMarkdownLines(edited);
+    let origLines = this.splitMarkdownLines(original);
 
-    // Step 1: Find outer edit region (diff baseline vs edited)
-    let editStart = 0;
-    while (editStart < baseLines.length && editStart < editLines.length
-           && baseLines[editStart] === editLines[editStart]) {
-      editStart++;
-    }
-
-    let baseEnd = baseLines.length - 1;
-    let editEnd = editLines.length - 1;
-    while (baseEnd > editStart && editEnd > editStart
-           && baseLines[baseEnd] === editLines[editEnd]) {
-      baseEnd--;
-      editEnd--;
-    }
-
-    // If nothing changed between baseline and edited, return original as-is
-    if (editStart > baseEnd && editStart > editEnd) {
+    const hunks = this.computeLineHunks(baseLines, editLines);
+    if (hunks.length === 0) {
       return original;
     }
 
-    // Step 2: Inner diff — separate truly new/changed content from shifted content.
-    // When a user inserts a line, surrounding content shifts down but is unchanged.
-    // Including that shifted content would duplicate it alongside the original.
-    const baseEditRegion = baseLines.slice(editStart, baseEnd + 1);
-    const editEditRegion = editLines.slice(editStart, editEnd + 1);
-
-    let suffixLen = 0;
-    while (suffixLen < baseEditRegion.length && suffixLen < editEditRegion.length
-           && baseEditRegion[baseEditRegion.length - 1 - suffixLen] === editEditRegion[editEditRegion.length - 1 - suffixLen]) {
-      suffixLen++;
-    }
-
-    let prefixLen = 0;
-    const maxPrefix = Math.min(baseEditRegion.length, editEditRegion.length) - suffixLen;
-    while (prefixLen < maxPrefix && baseEditRegion[prefixLen] === editEditRegion[prefixLen]) {
-      prefixLen++;
-    }
-
-    const newContent = editEditRegion.slice(prefixLen, editEditRegion.length - suffixLen);
-    const oldContent = baseEditRegion.slice(prefixLen, baseEditRegion.length - suffixLen);
-
-    // Step 3: Build line mapping and find original positions
     const mapping = this.buildLineMapping(baseLines, origLines);
-    const changeBaseStart = editStart + prefixLen;
-    const changeBaseEnd = editStart + prefixLen + oldContent.length - 1;
+
+    // Apply bottom-up so earlier indices stay valid after later splices.
+    for (let h = hunks.length - 1; h >= 0; h--) {
+      const hunk = hunks[h];
+      const applied = this.applyMergeHunk(origLines, baseLines, editLines, mapping, hunk);
+      if (applied === null) return null;
+      origLines = applied;
+    }
+
+    return origLines.join(eol);
+  }
+
+  private splitMarkdownLines(text: string): string[] {
+    return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
+  }
+
+  /**
+   * Diff baseline vs edited into independent replace/insert/delete hunks.
+   * A single outer hull from the first change to the last would treat unchanged
+   * middle lines as part of the edit and rewrite them with TipTap serialization
+   * (dropping list items, compacting tables, etc.).
+   */
+  private computeLineHunks(
+    baseLines: string[],
+    editLines: string[],
+  ): Array<{ baseStart: number; baseEnd: number; editStart: number; editEnd: number }> {
+    // Same-length TipTap re-serializes (common for in-place cell edits): cluster
+    // contiguous differing lines so distant silent diffs stay separate hunks.
+    if (baseLines.length === editLines.length) {
+      const hunks: Array<{ baseStart: number; baseEnd: number; editStart: number; editEnd: number }> = [];
+      let i = 0;
+      while (i < baseLines.length) {
+        if (baseLines[i] === editLines[i]) {
+          i++;
+          continue;
+        }
+        const start = i;
+        while (i < baseLines.length && baseLines[i] !== editLines[i]) i++;
+        hunks.push({ baseStart: start, baseEnd: i - 1, editStart: start, editEnd: i - 1 });
+      }
+      return hunks;
+    }
+
+    // Different lengths: LCS-based hunks on the full arrays (markdown files are small).
+    return this.computeLcsHunks(baseLines, editLines);
+  }
+
+  private computeLcsHunks(
+    a: string[],
+    b: string[],
+  ): Array<{ baseStart: number; baseEnd: number; editStart: number; editEnd: number }> {
+    const n = a.length;
+    const m = b.length;
+    const dp: Uint32Array[] = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+
+    const hunks: Array<{ baseStart: number; baseEnd: number; editStart: number; editEnd: number }> = [];
+    let i = 0;
+    let j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) {
+        i++;
+        j++;
+        continue;
+      }
+      const baseStart = i;
+      const editStart = j;
+      while (i < n || j < m) {
+        if (i < n && j < m && a[i] === b[j]) break;
+        if (i < n && j < m && dp[i + 1][j] >= dp[i][j + 1] && dp[i + 1][j] >= dp[i + 1][j + 1]) {
+          i++;
+        } else if (i < n && j < m && dp[i][j + 1] > dp[i + 1][j]) {
+          j++;
+        } else if (i < n && (j >= m || dp[i + 1][j] >= dp[i][j + 1])) {
+          i++;
+        } else if (j < m) {
+          j++;
+        } else {
+          break;
+        }
+      }
+      hunks.push({
+        baseStart,
+        baseEnd: i - 1,
+        editStart,
+        editEnd: j - 1,
+      });
+    }
+    return hunks;
+  }
+
+  private applyMergeHunk(
+    origLines: string[],
+    baseLines: string[],
+    editLines: string[],
+    mapping: Map<number, number>,
+    hunk: { baseStart: number; baseEnd: number; editStart: number; editEnd: number },
+  ): string[] | null {
+    const oldContent =
+      hunk.baseEnd >= hunk.baseStart ? baseLines.slice(hunk.baseStart, hunk.baseEnd + 1) : [];
+    const newContent =
+      hunk.editEnd >= hunk.editStart ? editLines.slice(hunk.editStart, hunk.editEnd + 1) : [];
+
+    // TipTap sometimes adds trailing spaces on unrelated lines during serialize.
+    // Those are invisible in the WYSIWYG view but would dirty the source if applied.
+    if (
+      oldContent.length > 0 &&
+      oldContent.length === newContent.length &&
+      !oldContent.some((l) => this.isGfTableRow(l)) &&
+      oldContent.every((l, idx) => l.trimEnd() === newContent[idx].trimEnd()) &&
+      oldContent.some((l, idx) => l !== newContent[idx])
+    ) {
+      return origLines;
+    }
 
     if (oldContent.length === 0) {
-      // Pure insertion — find the insertion point in the original
-      const insertAt = this.mapToOriginal(mapping, changeBaseStart, baseLines.length, origLines.length);
+      const insertAt = this.mapToOriginal(
+        mapping,
+        hunk.baseStart,
+        baseLines.length,
+        origLines.length,
+      );
       if (insertAt < 0 || insertAt > origLines.length) return null;
-
-      const result = [
+      return [
         ...origLines.slice(0, insertAt),
         ...newContent,
         ...origLines.slice(insertAt),
       ];
-      return result.join('\n');
     }
 
-    // Replacement or deletion
-    let origStart = this.mapToOriginal(mapping, changeBaseStart, baseLines.length, origLines.length);
-    let origEnd = this.mapToOriginal(mapping, changeBaseEnd, baseLines.length, origLines.length);
-
-    if (oldContent.length === 1) {
-      const mergedBaseLine = oldContent[0];
-      while (
-        origEnd + 1 < origLines.length &&
-        origLines[origEnd + 1].trim() !== '' &&
-        mergedBaseLine.includes(origLines[origEnd + 1])
-      ) {
-        origEnd++;
-      }
-    }
+    let origStart = this.mapToOriginal(
+      mapping,
+      hunk.baseStart,
+      baseLines.length,
+      origLines.length,
+    );
+    let origEnd = this.mapToOriginal(
+      mapping,
+      hunk.baseEnd,
+      baseLines.length,
+      origLines.length,
+    );
 
     // TipTap emits unpadded GFM rows, so table lines rarely appear in the
     // exact-line mapping. Prefer matching baseline row cell cores to the
@@ -236,7 +318,13 @@ export class DocumentSyncManager {
       origEnd = tableRange.end;
     }
 
-    if (origStart < 0 || origEnd < 0 || origEnd < origStart || origStart > origLines.length || origEnd >= origLines.length) {
+    if (
+      origStart < 0 ||
+      origEnd < 0 ||
+      origEnd < origStart ||
+      origStart > origLines.length ||
+      origEnd >= origLines.length
+    ) {
       return null;
     }
 
@@ -256,13 +344,11 @@ export class DocumentSyncManager {
       }
     }
 
-    const result = [
+    return [
       ...origLines.slice(0, origStart),
       ...replacement,
       ...origLines.slice(origEnd + 1),
     ];
-
-    return result.join('\n');
   }
 
   /**

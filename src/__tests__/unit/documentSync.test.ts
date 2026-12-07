@@ -708,4 +708,53 @@ describe('table row patch on three-way merge', () => {
     expect(applied).toContain('`{gap | gst | gmep}`');
     expect(applied.split('\n').some((l) => /`\{gap\s*\|$/.test(l.trim()))).toBe(false);
   });
+
+  it('applies distant same-length hunks independently without dropping middle lines', async () => {
+    const original = [
+      '## 不要',
+      '',
+      '- keep-me',
+      '- ftp-line',
+      '',
+      '| 端   | path |',
+      '| ---- | ---- |',
+      '| Gap  | a.gap |',
+      '| Gst  | a.gst |',
+      '| Gmep | a.gmep |',
+    ].join('\n');
+
+    const baseline = [
+      '## 不要',
+      '',
+      '- keep-me',
+      '- ftp-line',
+      '',
+      '| 端 | path |',
+      '| --- | --- |',
+      '| Gap | a.gap |',
+      '| Gst | a.gst |',
+      '| Gmep | a.gmep |',
+    ].join('\n');
+
+    // TipTap silently adds trailing space on ftp-line AND user edits Gst cell text
+    const edited = [
+      '## 不要',
+      '',
+      '- keep-me',
+      '- ftp-line ',
+      '',
+      '| 端 | path |',
+      '| --- | --- |',
+      '| Gap | a.gap |',
+      '| Gst | a.gst-edited |',
+      '| Gmep | a.gmep |',
+    ].join('\n');
+
+    const applied = await applyTableEdit(original, baseline, edited);
+    expect(applied).toContain('- keep-me');
+    expect(applied).toContain('- ftp-line');
+    expect(applied).not.toMatch(/- ftp-line /);
+    expect(applied).toContain('| Gst  | a.gst-edited |');
+    expect(applied).toContain('| Gap  | a.gap |');
+  });
 });

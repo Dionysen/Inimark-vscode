@@ -243,9 +243,12 @@ TipTap's markdown serializer emits compact GFM table rows (no column padding). C
 
 The extension's three-way merge therefore:
 
-1. **Resolves table rows by cell cores** — when the changed baseline lines are GFM table rows, find the original rows whose trimmed cell texts match (ignoring column padding), so a Gst cell edit cannot land on the Gap row via line-offset drift.
-2. **Re-applies cell-text deltas onto the original pipe layout** — only the edited cells' text changes; sibling rows and the file's column alignment on unchanged cells stay put.
-3. **Refuses raw TipTap table fallback** — if cell-core patching fails, keep the original table lines instead of writing TipTap's compact/truncated rows.
+1. **Applies independent hunks** — baseline vs edited is split into separate change islands (not one outer hull from the first diff to the last). Distant TipTap noise (e.g. a trailing space on a bullet) must not pull an unrelated Gst cell edit into a span that rewrites or drops middle lines.
+2. **Normalizes EOL before matching** — TipTap emits LF while the disk file may be CRLF; lines are compared without `\r`, then joined with the document's original EOL.
+3. **Resolves table rows by cell cores** — when the changed baseline lines are GFM table rows, find the original rows whose trimmed cell texts match (ignoring column padding), so a Gst cell edit cannot land on the Gap row via line-offset drift.
+4. **Re-applies cell-text deltas onto the original pipe layout** — only the edited cells' text changes; sibling rows and the file's column alignment on unchanged cells stay put.
+5. **Refuses raw TipTap table fallback** — if cell-core patching fails, keep the original table lines instead of writing TipTap's compact/truncated rows.
+6. **Ignores non-table trailing-space-only hunks** — invisible TipTap serialize churn must not dirty the source.
 
 ### Pipes inside table cells
 
