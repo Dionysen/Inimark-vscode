@@ -10,7 +10,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - Remove the four editor toolbar toggles (`Copy: Raw/Rich`, `Wrap: On/Off`, `Review: Off/On`, `LLM-Assist: Off/On`); review and LLM Assist stay reachable from the Command Palette
 - `Ctrl+C` copies the selection with formatting, `Ctrl+Shift+C` copies it as raw Markdown
-- Right-clicking a selection inside the editor opens a two-entry copy menu (`复制（带格式）`, `复制 Raw（Markdown）`); paste and the built-in menu still work where no selection exists
+- Right-clicking anywhere inside the editor opens a rich context menu modelled on Inimark: an icon grid (undo/redo, cut/copy/paste, delete/select all, bold/italic/strike, inline code, link, quote, lists, task list, code block, find) plus `标题`, `插入`, `提示框` and `复制为` submenus with hover flyouts
+- `插入` covers image, table, horizontal rule, code block and the current timestamp; `提示框` inserts the five GitHub alert kinds
+- `复制为` offers formatted copy, raw Markdown, HTML source and paste-as-plain-text
 
 ## [0.6.0] - 2026-04-28
 

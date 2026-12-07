@@ -4,10 +4,10 @@ import { applyEditorMaxWidth } from './editorLayout';
 import { unescapeInlineCode } from './markdownPostProcess';
 import { SyncClient } from './syncClient';
 import {
-  installEditorCopyControls,
   copySelectionAsRawMarkdown,
   copySelectionWithFormatting,
 } from './copyToolbar';
+import { installEditorContextMenu } from './contextMenu';
 import { PendingCommentStore } from './pendingCommentStore';
 import { CommentToggle } from './commentToggle';
 import { CommentPanel } from './commentPanel';
@@ -34,7 +34,7 @@ if (!editorElement) {
 }
 
 const editor = createEditor(editorElement);
-installEditorCopyControls(editor, editorElement);
+installEditorContextMenu(editor, editorElement);
 const loadingOverlay = document.getElementById('loading-overlay');
 const safetyTimeout = setTimeout(() => {
   loadingOverlay?.classList.add('hidden');

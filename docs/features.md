@@ -36,7 +36,21 @@ Edits from other extensions, git operations, or concurrent tools appear instantl
 
 # Copy
 
-`Ctrl+C` (`Cmd+C`) copies the selection with its formatting, exactly like a normal rich-text editor. `Ctrl+Shift+C` (`Cmd+Shift+C`) copies the same selection as raw Markdown. Right-clicking a selection also offers both actions, plus the usual paste items when nothing is selected.
+`Ctrl+C` (`Cmd+C`) copies the selection with its formatting, exactly like a normal rich-text editor. `Ctrl+Shift+C` (`Cmd+Shift+C`) copies the same selection as raw Markdown.
+
+## Right-Click Menu
+
+Right-clicking inside the editor opens a rich context menu:
+
+| Section | Contents |
+| --- | --- |
+| Icon grid | Undo, redo, cut, copy, paste, delete, select all, bold, italic, strikethrough, inline code, link, quote, bullet/ordered/task list, code block, find |
+| Heading | H1-H6 and body paragraph |
+| Insert | Image, table, horizontal rule, code block, current timestamp |
+| Callout | NOTE, TIP, IMPORTANT, WARNING, CAUTION (GFM alerts) |
+| Copy as | Formatted, raw Markdown, HTML source, paste as plain text |
+
+Submenus open on hover. Selection-dependent entries are disabled while nothing is selected, and a right-press keeps the current selection so copy still has a target.
 
 # Theme Integration
 

@@ -127,34 +127,6 @@ export function resolveCopyRange(editor: Editor): SelectionRange | null {
   return null;
 }
 
-/**
- * Decide whether a right-click landed on (or at the edge of) a selected range.
- *
- * ProseMirror is authoritative while it still has a live selection. If the
- * click has already collapsed it, the remembered range is used and the click
- * position is verified with `posAtCoords`, so right-clicking a plain caret
- * never shows the copy menu.
- */
-export function rangeUnderPointer(editor: Editor, x: number, y: number): boolean {
-  if (liveSelectionRange(editor)) return true;
-
-  const rememberedRange = resolveCopyRange(editor);
-  if (!rememberedRange) return false;
-
-  const view = editor.view as unknown as {
-    posAtCoords?: (coords: { left: number; top: number }) => { pos: number } | null;
-  };
-  if (typeof view?.posAtCoords !== 'function') return true;
-
-  try {
-    const hit = view.posAtCoords({ left: x, top: y });
-    if (!hit) return false;
-    return hit.pos >= rememberedRange.from && hit.pos <= rememberedRange.to;
-  } catch {
-    return true;
-  }
-}
-
 /** Resolve the range and push it into the editor so copying has a target. */
 function syncCopyRange(editor: Editor): SelectionRange | null {
   const range = resolveCopyRange(editor);
@@ -175,7 +147,6 @@ function syncCopyRange(editor: Editor): SelectionRange | null {
   }
   return range;
 }
-
 
 /** Copy the current selection as raw markdown text. */
 export async function copyRawMarkdown(editor: Editor): Promise<boolean> {
@@ -259,185 +230,24 @@ export function copySelectionWithFormatting(editor: Editor): void {
   });
 }
 
-/* ------------------------------------------------------------------------- *
- * Clipboard context menu
- *
- * VS Code's `webview/context` contributions cannot be relied on here: the host
- * only shows that menu when a `when` clause matches the `data-vscode-context`
- * payload, and `preventDefaultContextMenuItems` then hides the built-in entries.
- * When the clause misses, the user gets an empty (invisible) menu. Rendering the
- * menu inside the webview keeps it deterministic and independent of host state.
- * ------------------------------------------------------------------------- */
+/** Copy the selection as an HTML source snippet (text on the clipboard). */
+export async function copyHtmlSource(editor: Editor): Promise<boolean> {
+  const range = syncCopyRange(editor);
+  if (!range) return false;
 
-const MENU_CLASS = 'editor-copy-menu';
-
-interface CopyMenuItem {
-  label: string;
-  hint: string;
-  run: () => void;
-}
-
-/** Close any open copy menu. Safe to call when none is open. */
-export function hideCopyMenu(): void {
-  document.querySelector(`.${MENU_CLASS}`)?.remove();
-}
-
-/** `Cmd` on macOS, `Ctrl` elsewhere. */
-const modKeyLabel = (): string =>
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform ?? '') ? '⌘' : 'Ctrl+';
-
-function showCopyMenu(x: number, y: number, items: CopyMenuItem[]): void {
-  hideCopyMenu();
-
-  const menu = document.createElement('div');
-  menu.className = MENU_CLASS;
-  menu.setAttribute('role', 'menu');
-
-  for (const item of items) {
-    const entry = document.createElement('button');
-    entry.type = 'button';
-    entry.className = 'editor-copy-menu-item';
-    entry.setAttribute('role', 'menuitem');
-    entry.textContent = item.label;
-
-    const hint = document.createElement('span');
-    hint.className = 'editor-copy-menu-hint';
-    hint.textContent = item.hint;
-    entry.appendChild(hint);
-
-    // Keep focus in the editor: mousedown outside ProseMirror would otherwise
-    // blur the surface and collapse the selection before click fires.
-    entry.addEventListener('mousedown', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-    });
-    entry.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      hideCopyMenu();
-      item.run();
-    });
-
-    menu.appendChild(entry);
+  let html: string;
+  try {
+    html = sliceToHtml(editor, range.from, range.to);
+  } catch {
+    return false;
   }
-
-  document.body.appendChild(menu);
-
-  // Keep the menu inside the viewport.
-  const rect = menu.getBoundingClientRect();
-  const left = Math.max(4, Math.min(x, window.innerWidth - rect.width - 8));
-  const top = Math.max(4, Math.min(y, window.innerHeight - rect.height - 8));
-  menu.style.left = `${left}px`;
-  menu.style.top = `${top}px`;
-  // Deliberately no focus(): moving focus off ProseMirror would blur the
-  // editable surface and can drop the selection the copy action needs.
+  if (!html) return false;
+  return copyTextFallback(html);
 }
 
-/**
- * Installs the copy affordances for the WYSIWYG editor:
- *   - Ctrl/Cmd+C       -> default rich copy (ProseMirror handles it)
- *   - Ctrl/Cmd+Shift+C -> copy the selection as raw markdown
- *   - right-click      -> in-webview menu with both copy actions
- *
- * The right-click menu only appears over the ProseMirror surface and only while
- * a selection is available, so the editor keeps its normal menu everywhere else.
- *
- * Returns a cleanup function.
- */
-export function installEditorCopyControls(editor: Editor, editorRoot: HTMLElement): () => void {
-  // Resolve the ProseMirror element lazily: the editor can rebuild its DOM.
-  const pmElement = (): HTMLElement =>
-    (editor.view?.dom as HTMLElement | undefined) ?? editorRoot;
-
-  /**
-   * The copy menu is only valid for a right-click directly inside the editable
-   * surface. The comment panel and search box share the outer wrapper and own
-   * their own native menu (paste into a textarea, etc.).
-   */
-  const onEditableSurface = (target: EventTarget | null): boolean => {
-    const node = target as Node | null;
-    if (!node || !pmElement().contains(node)) return false;
-    const el = node instanceof Element ? node : node.parentElement;
-    if (!el) return true;
-    return el.closest('input, textarea, select') === null;
-  };
-
-  const onContextMenu = (e: MouseEvent): void => {
-    if (!onEditableSurface(e.target)) {
-      hideCopyMenu();
-      return;
-    }
-    // A collapsed selection (or none at all) leaves the host menu untouched, so
-    // paste and the built-in cut/copy keep working from a plain caret.
-    if (!rangeUnderPointer(editor, e.clientX, e.clientY)) {
-      hideCopyMenu();
-      return;
-    }
-
-    // Suppress the host menu: the outer webview frame skips its own handling
-    // once the event is default-prevented. Propagation is left alone so
-    // ProseMirror still flushes the DOM selection into its state.
-    e.preventDefault();
-
-    showCopyMenu(e.clientX, e.clientY, [
-      {
-        label: '复制（带格式）',
-        hint: `${modKeyLabel()}C`,
-        run: () => copySelectionWithFormatting(editor),
-      },
-      {
-        label: '复制 Raw（Markdown）',
-        hint: `${modKeyLabel()}Shift+C`,
-        run: () => copySelectionAsRawMarkdown(editor),
-      },
-    ]);
-  };
-
-  const onKeyDown = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') {
-      hideCopyMenu();
-      return;
-    }
-
-    const mod = e.metaKey || e.ctrlKey;
-    if (!mod || e.altKey) return;
-    if (e.key.toLowerCase() !== 'c' || !e.shiftKey) return;
-
-    // Text fields inside the editor wrapper (comment panel, search box) keep
-    // their own clipboard behaviour.
-    if (!onEditableSurface(e.target)) return;
-    if (resolveCopyRange(editor) === null) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-    copySelectionAsRawMarkdown(editor);
-  };
-
-  const onMouseDown = (e: MouseEvent): void => {
-    const menu = document.querySelector(`.${MENU_CLASS}`);
-    if (!menu) return;
-    if (e.target instanceof Node && menu.contains(e.target)) return;
-    hideCopyMenu();
-  };
-
-  const onViewportChange = (): void => hideCopyMenu();
-
-  document.addEventListener('contextmenu', onContextMenu, true);
-  document.addEventListener('keydown', onKeyDown, true);
-  document.addEventListener('mousedown', onMouseDown, true);
-  document.addEventListener('scroll', onViewportChange, true);
-  window.addEventListener('resize', onViewportChange);
-  window.addEventListener('blur', onViewportChange);
-
-  return () => {
-    document.removeEventListener('contextmenu', onContextMenu, true);
-    document.removeEventListener('keydown', onKeyDown, true);
-    document.removeEventListener('mousedown', onMouseDown, true);
-    document.removeEventListener('scroll', onViewportChange, true);
-    window.removeEventListener('resize', onViewportChange);
-    window.removeEventListener('blur', onViewportChange);
-    hideCopyMenu();
-    const toast = document.querySelector(`.${TOAST_CLASS}`);
-    if (toast) toast.remove();
-  };
+/** Menu / keybinding entry point for the HTML-source copy. */
+export function copySelectionAsHtmlSource(editor: Editor): void {
+  void copyHtmlSource(editor).then((ok) => {
+    showCopyToast(ok ? '已复制 HTML 源码' : '没有可复制的内容');
+  });
 }

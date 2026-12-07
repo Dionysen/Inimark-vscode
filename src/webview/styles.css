@@ -136,48 +136,208 @@ html, body {
   border-radius: 0;
 }
 
-/* In-webview clipboard menu (right-click on a selection) */
-.editor-copy-menu {
+/* In-webview right-click menu (Typora/Inimark style) */
+.editor-ctx-menu,
+.editor-ctx-flyout {
   position: fixed;
   z-index: 2200;
-  min-width: 190px;
-  padding: 4px 0;
+  min-width: 180px;
+  padding: 5px;
   background: var(--vscode-menu-background, var(--vscode-editorWidget-background, #252526));
   color: var(--vscode-menu-foreground, var(--vscode-foreground));
   border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
-  border-radius: 5px;
-  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
-  font-size: 12px;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
   font-family: var(--vscode-font-family, sans-serif);
+  font-size: 13px;
   user-select: none;
 }
 
-.editor-copy-menu-item {
+.editor-ctx-menu[hidden],
+.editor-ctx-flyout[hidden] {
+  display: none;
+}
+
+.editor-ctx-flyout {
+  z-index: 2201;
+  min-width: 11.5rem;
+}
+
+.editor-ctx-icon-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  padding: 4px 12px;
+  gap: 2px;
+  padding: 0;
+}
+
+.editor-ctx-icon-wrap {
+  position: relative;
+}
+
+.editor-ctx-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--vscode-menu-foreground, var(--vscode-foreground));
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.editor-ctx-icon-btn:hover,
+.editor-ctx-icon-btn:focus-visible {
+  background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.2)));
+  color: var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground, inherit));
+  outline: none;
+}
+
+.editor-ctx-icon-btn.is-disabled,
+.editor-ctx-item.is-disabled {
+  opacity: 0.38;
+  cursor: default;
+  pointer-events: none;
+}
+
+.editor-ctx-icon-btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.editor-ctx-divider {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--vscode-menu-separatorBackground, var(--vscode-widget-border, rgba(128, 128, 128, 0.28)));
+}
+
+.editor-ctx-row {
+  position: relative;
+}
+
+.editor-ctx-row.is-open > .editor-ctx-item {
+  background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.2)));
+  color: var(--vscode-menu-selectionForeground, inherit);
+}
+
+.editor-ctx-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
+  transition: background 0.1s ease;
 }
 
-.editor-copy-menu-item:hover,
-.editor-copy-menu-item:focus-visible {
+.editor-ctx-item:hover,
+.editor-ctx-item:focus-visible {
+  background: var(--vscode-menu-selectionBackground, var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.2)));
+  color: var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground, inherit));
   outline: none;
-  background: var(--vscode-menu-selectionBackground, var(--vscode-list-activeSelectionBackground));
-  color: var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground));
 }
 
-.editor-copy-menu-hint {
-  opacity: 0.7;
+.editor-ctx-item-icon {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  color: var(--vscode-icon-foreground, var(--vscode-descriptionForeground, inherit));
+}
+
+.editor-ctx-item-icon svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.editor-ctx-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: var(--vscode-badge-background, rgba(128, 128, 128, 0.25));
+  color: var(--vscode-badge-foreground, inherit);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.editor-ctx-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.editor-ctx-item-hint {
+  margin-left: 0.75rem;
+  color: var(--vscode-descriptionForeground, inherit);
   font-size: 11px;
+  opacity: 0.8;
+}
+
+.editor-ctx-item-arrow {
+  display: inline-grid;
+  place-items: center;
+  margin-left: 0.35rem;
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.editor-ctx-item-arrow svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* One-field prompt used by "Insert > Image" */
+.editor-ctx-prompt {
+  position: fixed;
+  left: 50%;
+  top: 18%;
+  z-index: 2300;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 320px;
+  padding: 10px;
+  transform: translateX(-50%);
+  background: var(--vscode-editorWidget-background, #252526);
+  color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground));
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  font-family: var(--vscode-font-family, sans-serif);
+  font-size: 12px;
+}
+
+.editor-ctx-prompt-label {
+  color: var(--vscode-descriptionForeground, inherit);
+}
+
+.editor-ctx-prompt-input {
+  padding: 4px 6px;
+  background: var(--vscode-input-background, #3c3c3c);
+  color: var(--vscode-input-foreground, inherit);
+  border: 1px solid var(--vscode-input-border, rgba(128, 128, 128, 0.4));
+  border-radius: 3px;
+  font: inherit;
+  outline: none;
+}
+
+.editor-ctx-prompt-input:focus {
+  border-color: var(--vscode-focusBorder, rgba(0, 120, 212, 0.8));
 }
 
 /* Transient confirmation toast for raw copies */

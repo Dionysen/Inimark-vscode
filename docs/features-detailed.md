@@ -193,9 +193,31 @@ Copying follows the conventions of a normal rich-text editor:
 | `Ctrl+C` / `Cmd+C` | Selection copied with formatting (HTML plus a plain-text fallback) |
 | `Ctrl+Shift+C` / `Cmd+Shift+C` | Selection copied as raw Markdown syntax |
 
-Right-clicking a selection opens a small menu with the same two actions. With no
-selection the menu is not shown and VS Code's normal paste/cut/copy entries stay
-available, so pasting into the editor still works as before.
+# Right-Click Menu
+
+Right-clicking inside the editor replaces the host menu with an in-editor one (the
+same shape Inimark uses): a compact icon grid followed by four flyout sections.
+
+| Section | Contents |
+| --- | --- |
+| Icon grid | Undo, redo, cut, copy, paste / delete, select all, bold, italic, strikethrough / inline code, link, quote, bullet list, ordered list / task list, code block, find |
+| Heading | H1-H6, a divider, then body paragraph |
+| Insert | Image (path or URL prompt), table, horizontal rule, code block, current timestamp |
+| Callout | NOTE, TIP, IMPORTANT, WARNING, CAUTION — inserted as GFM alert blockquotes |
+| Copy as | Formatted, raw Markdown, HTML source, paste as plain text |
+
+Behaviour worth knowing:
+
+- Flyouts open on hover and close after a short delay when the pointer leaves.
+- Clicks inside the menu use `mousedown` with `preventDefault()`, so the editable
+  surface keeps focus and the selection the action operates on.
+- A right-press is taken over only when something is selected. With a plain caret
+  ProseMirror still places the caret, so paste lands where the user clicked.
+- Selection-dependent entries (cut, copy, delete, the three copy formats) are
+  disabled when the selection is empty.
+- The menu closes on `Escape`, on a click elsewhere, on scroll, and on window blur.
+- Text fields inside the editor wrapper (comment panel, find box) keep their own
+  native menu.
 
 ---
 
