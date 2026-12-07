@@ -1,6 +1,6 @@
 import { Editor } from '@tiptap/core';
 import { WebviewToExtensionMessage, ExtensionToWebviewMessage } from '../sync/syncProtocol';
-import { unescapeInlineCode } from './markdownPostProcess';
+import { prepareMarkdownForEditor, prepareMarkdownForSync } from './markdownPostProcess';
 
 interface VsCodeApi {
   postMessage(message: WebviewToExtensionMessage): void;
@@ -176,7 +176,7 @@ export class SyncClient {
         this.isExternalUpdate = true;
         this.editor
           .chain()
-          .setContent(msg.markdown)
+          .setContent(prepareMarkdownForEditor(msg.markdown))
           .command(({ tr }) => {
             tr.setMeta('addToHistory', false);
             return true;
@@ -195,7 +195,7 @@ export class SyncClient {
         this.isInitialized = true;
         // Send baseline serialisation so extension can three-way merge user edits
         {
-          const baseline = unescapeInlineCode(this.editor.storage.markdown.getMarkdown());
+          const baseline = prepareMarkdownForSync(this.editor.storage.markdown.getMarkdown());
           this.vscode.postMessage({ type: 'baseline', markdown: baseline });
         }
         if (this.pendingScrollAnchor !== null) {
@@ -325,8 +325,9 @@ export class SyncClient {
   private applyExternalUpdate(msg: ExtensionToWebviewMessage): void {
     if (msg.type !== 'externalUpdate') return;
 
-    const currentMarkdown = unescapeInlineCode(this.editor.storage.markdown.getMarkdown());
-    if (msg.markdown.trimEnd() === currentMarkdown.trimEnd()) {
+    const currentMarkdown = prepareMarkdownForSync(this.editor.storage.markdown.getMarkdown());
+    const incoming = prepareMarkdownForSync(msg.markdown);
+    if (incoming.trimEnd() === currentMarkdown.trimEnd()) {
       this.currentVersion = msg.version;
       return;
     }
@@ -340,7 +341,7 @@ export class SyncClient {
     }
     this.editor
       .chain()
-      .setContent(msg.markdown)
+      .setContent(prepareMarkdownForEditor(msg.markdown))
       .command(({ tr }) => {
         tr.setMeta('addToHistory', false);
         return true;
@@ -357,12 +358,12 @@ export class SyncClient {
 
     // Re-send baseline so the extension can resume three-way merge
     // (external changes invalidate the previous baseline)
-    const baseline = unescapeInlineCode(this.editor.storage.markdown.getMarkdown());
+    const baseline = prepareMarkdownForSync(this.editor.storage.markdown.getMarkdown());
     this.vscode.postMessage({ type: 'baseline', markdown: baseline });
   }
 
   private sendEdit(): void {
-    const markdown = unescapeInlineCode(this.editor.storage.markdown.getMarkdown());
+    const markdown = prepareMarkdownForSync(this.editor.storage.markdown.getMarkdown());
     this.currentVersion++;
     this.vscode.postMessage({ type: 'edit', markdown, version: this.currentVersion });
   }
@@ -377,7 +378,7 @@ export class SyncClient {
       if (e.key === 's') {
         e.preventDefault();
         if (!this.isReadOnly) {
-          const markdown = unescapeInlineCode(this.editor.storage.markdown.getMarkdown());
+          const markdown = prepareMarkdownForSync(this.editor.storage.markdown.getMarkdown());
           this.vscode.postMessage({ type: 'save', markdown });
         }
       }

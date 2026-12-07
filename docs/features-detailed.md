@@ -245,6 +245,11 @@ The extension's three-way merge therefore:
 
 1. **Resolves table rows by cell cores** — when the changed baseline lines are GFM table rows, find the original rows whose trimmed cell texts match (ignoring column padding), so a Gst cell edit cannot land on the Gap row via line-offset drift.
 2. **Re-applies cell-text deltas onto the original pipe layout** — only the edited cells' text changes; sibling rows and the file's column alignment on unchanged cells stay put.
+3. **Refuses raw TipTap table fallback** — if cell-core patching fails, keep the original table lines instead of writing TipTap's compact/truncated rows.
+
+### Pipes inside table cells
+
+GFM parsers split on raw `|` even inside inline code. Before `setContent`, and again when posting baseline/edit/save, the webview escapes `|` inside backtick spans on table rows (`{gap | gst | gmep}` → `{gap \| gst \| gmep}`). Without that, opening a file that has pipes in table code spans truncates those cells and later saves can smear truncated TipTap rows into neighboring lines.
 
 Editing one cell (for example adding a trailing space inside a code span) must not rewrite sibling rows or strip existing column alignment.
 

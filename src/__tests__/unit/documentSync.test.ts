@@ -676,4 +676,36 @@ describe('table row patch on three-way merge', () => {
     expect(applied.match(/EmptyTemplate\.gst/g)?.length).toBe(1);
     expect(applied.split('\n').filter((l) => l.includes('EmptyTemplate.gst')).length).toBe(1);
   });
+
+  it('keeps original table rows when TipTap truncation cannot be patched', async () => {
+    const original = [
+      '| 扫到的工程 | 动作 |',
+      '| --- | --- |',
+      '| 一个 | open-one |',
+      '| 没有 | 打开 `{gap | gst | gmep}` |',
+      '| 多个 | fail |',
+    ].join('\n');
+
+    // TipTap truncated the pipe cell and shifted content — unpatchable column shape
+    const baseline = [
+      '| 扫到的工程 | 动作 |',
+      '| --- | --- |',
+      '| 一个 | open-one |',
+      '| 没有 | 打开 `{gap |',
+      '| 多个 | fail |',
+    ].join('\n');
+
+    const edited = [
+      '| 扫到的工程 | 动作 |',
+      '| --- | --- |',
+      '| 没有 | 打开 `{gap |',
+      '| 没有 | 打开 `{gap |',
+      '| 多个 | fail |',
+    ].join('\n');
+
+    const applied = await applyTableEdit(original, baseline, edited);
+    expect(applied).toContain('| 一个 | open-one |');
+    expect(applied).toContain('`{gap | gst | gmep}`');
+    expect(applied.split('\n').some((l) => /`\{gap\s*\|$/.test(l.trim()))).toBe(false);
+  });
 });

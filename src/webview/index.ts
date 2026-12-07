@@ -1,7 +1,7 @@
 import './styles.css';
 import { createEditor } from './editor';
 import { applyEditorMaxWidth } from './editorLayout';
-import { unescapeInlineCode } from './markdownPostProcess';
+import { prepareMarkdownForSync } from './markdownPostProcess';
 import { SyncClient } from './syncClient';
 import {
   copySelectionAsRawMarkdown,
@@ -118,7 +118,7 @@ window.addEventListener('message', (event: MessageEvent) => {
 
     // Build line map for position lookups
     const md = (editor.storage as any).markdown?.parser?.md;
-    const markdown = unescapeInlineCode(editor.storage.markdown.getMarkdown());
+    const markdown = prepareMarkdownForSync(editor.storage.markdown.getMarkdown());
     const lineMap = md ? buildLineMap(editor.state.doc, markdown, md) : null;
 
     // Update indicator plugin state
@@ -174,7 +174,7 @@ window.addEventListener('message', (event: MessageEvent) => {
   if (isExternallyUpdating) {
     // Snapshot the serialised output AFTER setContent so the update handler
     // can detect real content changes vs mark-only changes.
-    lastKnownSerialized = unescapeInlineCode(editor.storage.markdown.getMarkdown());
+    lastKnownSerialized = prepareMarkdownForSync(editor.storage.markdown.getMarkdown());
     isExternallyUpdating = false;
   }
 });
@@ -466,7 +466,7 @@ editorElement?.addEventListener('click', (e: MouseEvent) => {
 // output — only overwrite rawMarkdown when text content actually changed.
 editor.on('update', () => {
   if (!isExternallyUpdating) {
-    const serialized = unescapeInlineCode(editor.storage.markdown.getMarkdown());
+    const serialized = prepareMarkdownForSync(editor.storage.markdown.getMarkdown());
     if (serialized !== lastKnownSerialized) {
       rawMarkdown = serialized;
       lastKnownSerialized = serialized;

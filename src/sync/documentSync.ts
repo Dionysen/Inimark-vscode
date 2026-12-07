@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { splitGfTableRow } from '../shared/markdownTablePipes';
 import { WebviewToExtensionMessage, ExtensionToWebviewMessage } from './syncProtocol';
 import { resolveLocalFileUri } from './resolveLocalFileUri';
 
@@ -241,7 +242,19 @@ export class DocumentSyncManager {
 
     const origSlice = origLines.slice(origStart, origEnd + 1);
     const patched = this.patchTableRows(origSlice, oldContent, newContent);
-    const replacement = patched ?? newContent;
+    let replacement = patched ?? newContent;
+
+    // TipTap table serialization is lossy (compact pipes, truncated cells when
+    // raw `|` appears in code). Never fall back to writing those rows verbatim
+    // when cell-core patching fails — keep the original table lines instead.
+    if (
+      patched === null &&
+      (oldContent.some((l) => this.isGfTableRow(l)) || newContent.some((l) => this.isGfTableRow(l)))
+    ) {
+      if (origSlice.every((l) => this.isGfTableRow(l)) && origSlice.length > 0) {
+        replacement = origSlice;
+      }
+    }
 
     const result = [
       ...origLines.slice(0, origStart),
@@ -284,16 +297,16 @@ export class DocumentSyncManager {
       return null;
     }
 
-    const oParts = original.split('|');
-    const bParts = baseline.split('|');
-    const eParts = edited.split('|');
+    const oParts = this.splitTableCells(original);
+    const bParts = this.splitTableCells(baseline);
+    const eParts = this.splitTableCells(edited);
     if (oParts.length !== bParts.length || bParts.length !== eParts.length || oParts.length < 3) {
       return null;
     }
 
     const result = [...oParts];
     for (let i = 1; i < oParts.length - 1; i++) {
-      if (bParts[i] === eParts[i]) continue;
+      if (this.cellCore(bParts[i]) === this.cellCore(eParts[i])) continue;
 
       const oCell = oParts[i];
       const eCell = eParts[i];
@@ -301,10 +314,22 @@ export class DocumentSyncManager {
       const trail = oCell.match(/\s*$/)?.[0] ?? '';
       const eLead = eCell.match(/^\s*/)?.[0] ?? '';
       const eTrail = eCell.match(/\s*$/)?.[0] ?? '';
-      const eCore = eCell.slice(eLead.length, eCell.length - eTrail.length);
+      // TipTap sync may escape `|` inside code as `\|`; disk markdown keeps raw `|`.
+      const eCore = eCell
+        .slice(eLead.length, eCell.length - eTrail.length)
+        .replace(/\\\|/g, '|');
       result[i] = lead + eCore + trail;
     }
     return result.join('|');
+  }
+
+  /** Split a GFM row into cells without treating `|` inside code spans as columns. */
+  private splitTableCells(line: string): string[] {
+    return splitGfTableRow(line);
+  }
+
+  private cellCore(cell: string): string {
+    return cell.trim().replace(/\\\|/g, '|');
   }
 
   private isGfTableRow(line: string): boolean {
@@ -314,9 +339,9 @@ export class DocumentSyncManager {
 
   private tableRowCores(line: string): string[] | null {
     if (!this.isGfTableRow(line)) return null;
-    const parts = line.split('|');
+    const parts = this.splitTableCells(line);
     if (parts.length < 3) return null;
-    return parts.slice(1, -1).map((cell) => cell.trim());
+    return parts.slice(1, -1).map((cell) => this.cellCore(cell));
   }
 
   private resolveTableRowRange(
