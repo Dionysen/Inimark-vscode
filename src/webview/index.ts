@@ -8,6 +8,7 @@ import {
   copySelectionWithFormatting,
 } from './copyToolbar';
 import { installEditorContextMenu } from './contextMenu';
+import { installTableToolbar } from './tableToolbar';
 import { PendingCommentStore } from './pendingCommentStore';
 import { CommentToggle } from './commentToggle';
 import { CommentPanel } from './commentPanel';
@@ -35,6 +36,7 @@ if (!editorElement) {
 
 const editor = createEditor(editorElement);
 installEditorContextMenu(editor, editorElement);
+installTableToolbar(editor);
 const loadingOverlay = document.getElementById('loading-overlay');
 const safetyTimeout = setTimeout(() => {
   loadingOverlay?.classList.add('hidden');

@@ -22,6 +22,8 @@ When you open a `.md` file for the first time, click the **"Toggle raw markdown"
 - **Native undo/redo** — keystrokes batch into groups with VS Code / Word timing (500 ms pause breaks a group); edits land in the document immediately so `files.autoSave` fires with no extra delay
 - **Toggle view** — switch between visual and raw markdown with `Shift+Cmd+M`
 - **Link insertion** — `Cmd+K` overlay for quick link creation
+- **Table shortcuts** — Typora-compatible keys: `Ctrl+Enter` inserts a row below, `Ctrl+Shift+Enter` above, `Ctrl+Backspace` removes a row, `Ctrl+Alt+Enter` / `Ctrl+Alt+Backspace` handle columns
+- **Table toolbar** — a grip at the table's top-left corner (shown while editing or hovering a table) opens a panel with row/column insert and delete, merge or split, header toggle, exact row/column counts and delete table; new cells receive the caret
 - **Rich context menu** — right-click inside the editor for an icon toolbar plus Heading / Insert / Callout / Copy-as submenus (`Ctrl+C` formatted, `Ctrl+Shift+C` raw Markdown)
 - **GFM alert callouts** — `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!CAUTION]` blocks with distinct colours and icons
 - **PR review comments** — view, reply, and create GitHub PR comments inline with batch draft submission (requires [`gh` CLI](https://cli.github.com))

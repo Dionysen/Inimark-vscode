@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Right-clicking anywhere inside the editor opens a rich context menu modelled on Inimark: an icon grid (undo/redo, cut/copy/paste, delete/select all, bold/italic/strike, inline code, link, quote, lists, task list, code block, find) plus `标题`, `插入`, `提示框` and `复制为` submenus with hover flyouts
 - `插入` covers image, table, horizontal rule, code block and the current timestamp; `提示框` inserts the five GitHub alert kinds
 - `复制为` offers formatted copy, raw Markdown, HTML source and paste-as-plain-text
+- Typora-compatible table shortcuts, active only while the caret is inside a table: `Ctrl/Cmd+Enter` inserts a row below, `Ctrl/Cmd+Shift+Enter` above, `Ctrl/Cmd+Backspace` deletes the row, and the `Ctrl/Cmd+Alt` variants insert/delete columns
+- New `表格` submenu in the right-click menu (insert/delete row and column, merge/split cells, toggle the header row, insert and delete the table)
+- Inserting a row or column now moves the caret into the new cells
+- Floating table handle: a grip at the top-left corner of the current table opens a panel with every table command plus row/column count steppers
 
 ## [0.6.0] - 2026-04-28
 

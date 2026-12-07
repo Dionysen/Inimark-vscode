@@ -14,6 +14,12 @@ A visual markdown editor that replaces VS Code's default text view for `.md` fil
 | Save | `Cmd+S` | `Ctrl+S` |
 | Copy with formatting | `Cmd+C` | `Ctrl+C` |
 | Copy as raw Markdown | `Shift+Cmd+C` | `Ctrl+Shift+C` |
+| Insert table row below | `Cmd+Enter` | `Ctrl+Enter` |
+| Insert table row above | `Shift+Cmd+Enter` | `Ctrl+Shift+Enter` |
+| Delete table row | `Cmd+Backspace` | `Ctrl+Backspace` |
+| Insert table column right | `Cmd+Alt+Enter` | `Ctrl+Alt+Enter` |
+| Insert table column left | `Shift+Cmd+Alt+Enter` | `Ctrl+Shift+Alt+Enter` |
+| Delete table column | `Cmd+Alt+Backspace` | `Ctrl+Alt+Backspace` |
 
 ---
 
@@ -21,13 +27,58 @@ A visual markdown editor that replaces VS Code's default text view for `.md` fil
 
 LiveMarkdown renders markdown formatting inline as you type. Headings, bold, italic, strikethrough, inline code, blockquotes, and horizontal rules all display visually without leaving the editor.
 
+## Table Editing
+
+Table commands follow Typora, so muscle memory carries over. Every shortcut only
+fires while the caret is inside a table; outside one the key keeps its normal
+meaning (`Ctrl+Enter` stays a hard break).
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Insert row below | `Cmd+Enter` | `Ctrl+Enter` |
+| Insert row above | `Shift+Cmd+Enter` | `Ctrl+Shift+Enter` |
+| Delete row | `Cmd+Backspace` | `Ctrl+Backspace` |
+| Insert column right | `Cmd+Alt+Enter` | `Ctrl+Alt+Enter` |
+| Insert column left | `Shift+Cmd+Alt+Enter` | `Ctrl+Shift+Alt+Enter` |
+| Delete column | `Cmd+Alt+Backspace` | `Ctrl+Alt+Backspace` |
+
+`Tab` / `Shift+Tab` still move between cells, and `Tab` past the last cell appends
+a row (both come from TipTap itself). Deleting the only remaining row or column
+removes the table, because a markdown table cannot exist without one.
+
+New rows and columns receive the caret immediately, so you can type into them
+without reaching for the mouse.
+
+## Table Toolbar
+
+A small grip appears at the top-left corner of the table whenever the caret is
+inside one, or while the pointer hovers one. Click it for every table command in
+one panel:
+
+| Action | Notes |
+| --- | --- |
+| Insert / delete row | Above, below, or the current row |
+| Insert / delete column | Left, right, or the current column |
+| Merge / split cells | Flattens a cell selection or splits a merged one |
+| Toggle header row | Marks the first row as `<th>` cells |
+| Row / column count | Steppers set the exact table size in one step |
+| Delete table | Removes the whole table |
+
+The panel stays open while you work, so several operations can follow each
+other. It closes on `Escape`, on a click outside, or when the caret leaves the
+table. Resizing keeps existing cell text; merged cells are flattened because a
+markdown table cannot express them.
+
+All of these are also on the right-click menu under **表格**, disabled while the
+caret is outside a table.
+
 ## GitHub Flavored Markdown
 
 Full GFM support is built in:
 
 | Element | Details |
 | --- | --- |
-| Tables | Multi-row and multi-column editing (resize handles disabled) |
+| Tables | Multi-row and multi-column editing with Typora-style row/column shortcuts (see below) |
 | Task lists | Checkboxes with nested item support — click to toggle |
 | Fenced code blocks | Language-aware syntax highlighting via `lowlight` |
 | Strikethrough | `~~text~~` renders with a line-through style |

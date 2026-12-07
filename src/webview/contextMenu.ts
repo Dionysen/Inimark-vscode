@@ -2,6 +2,18 @@ import type { Editor } from '@tiptap/core';
 import { openSearchBar } from './searchBar';
 import { showLinkDialog } from './linkDialog';
 import {
+  addColumnLeft,
+  addColumnRight,
+  addRowAbove,
+  addRowBelow,
+  deleteSelectedColumns,
+  deleteSelectedRows,
+  isInsideTable,
+  mergeOrSplitCells,
+  removeTable,
+  toggleHeaderRow,
+} from './tableShortcuts';
+import {
   copyFormattedSelection,
   copySelectionAsHtmlSource,
   copySelectionAsRawMarkdown,
@@ -97,6 +109,30 @@ const ICONS = {
     '<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/>',
     16,
   ),
+  tableRow: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="15" x2="21" y2="15"/>',
+    16,
+  ),
+  tableColumn: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/>',
+    16,
+  ),
+  tableAdd: svg(
+    '<rect x="3" y="4" width="12" height="16" rx="2"/><line x1="3" y1="10" x2="15" y2="10"/><line x1="19" y1="8" x2="19" y2="16"/><line x1="15" y1="12" x2="23" y2="12"/>',
+    16,
+  ),
+  tableDelete: svg(
+    '<rect x="3" y="4" width="12" height="16" rx="2"/><line x1="3" y1="10" x2="15" y2="10"/><line x1="15" y1="12" x2="23" y2="12"/>',
+    16,
+  ),
+  merge: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="10"/><line x1="12" y1="14" x2="12" y2="20"/>',
+    16,
+  ),
+  headerRow: svg(
+    '<rect x="3" y="4" width="18" height="16" rx="2"/><rect x="3" y="4" width="18" height="4" rx="2" fill="currentColor" stroke="none"/>',
+    16,
+  ),
   clock: svg('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', 16),
   clipboardAs: svg(
     '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/><path d="M13 13h5"/>',
@@ -161,6 +197,11 @@ function isMac(): boolean {
 /** `⌘` on macOS, `Ctrl+` elsewhere. */
 function mod(): string {
   return isMac() ? '⌘' : 'Ctrl+';
+}
+
+/** `⌥` on macOS, `Alt+` elsewhere. */
+function alt(): string {
+  return isMac() ? '⌥' : 'Alt+';
 }
 
 function formatNow(): string {
@@ -389,6 +430,82 @@ function buildFlyoutRows(editor: Editor, hasSelection: boolean): FlyoutRow[] {
     run: () => void chain().setParagraph().run(),
   });
 
+  const inTable = isInsideTable(editor);
+  const tableItems: FlyoutEntry[] = [
+    {
+      kind: 'item',
+      label: '在下方插入行',
+      hint: `${mod()}Enter`,
+      icon: ICONS.tableRow,
+      disabled: !inTable,
+      run: () => void addRowBelow(editor),
+    },
+    {
+      kind: 'item',
+      label: '在上方插入行',
+      hint: `${mod()}Shift+Enter`,
+      icon: ICONS.tableAdd,
+      disabled: !inTable,
+      run: () => void addRowAbove(editor),
+    },
+    {
+      kind: 'item',
+      label: '删除行',
+      hint: `${mod()}Backspace`,
+      icon: ICONS.tableDelete,
+      disabled: !inTable,
+      run: () => void deleteSelectedRows(editor),
+    },
+    { kind: 'divider' },
+    {
+      kind: 'item',
+      label: '在右侧插入列',
+      hint: `${mod()}${alt()}Enter`,
+      icon: ICONS.tableColumn,
+      disabled: !inTable,
+      run: () => void addColumnRight(editor),
+    },
+    {
+      kind: 'item',
+      label: '在左侧插入列',
+      hint: `${mod()}Shift+${alt()}Enter`,
+      icon: ICONS.tableAdd,
+      disabled: !inTable,
+      run: () => void addColumnLeft(editor),
+    },
+    {
+      kind: 'item',
+      label: '删除列',
+      hint: `${mod()}${alt()}Backspace`,
+      icon: ICONS.tableDelete,
+      disabled: !inTable,
+      run: () => void deleteSelectedColumns(editor),
+    },
+    { kind: 'divider' },
+    {
+      kind: 'item',
+      label: '合并 / 拆分单元格',
+      icon: ICONS.merge,
+      disabled: !inTable,
+      run: () => void mergeOrSplitCells(editor),
+    },
+    {
+      kind: 'item',
+      label: '切换首行表头',
+      icon: ICONS.headerRow,
+      disabled: !inTable,
+      run: () => void toggleHeaderRow(editor),
+    },
+    { kind: 'divider' },
+    {
+      kind: 'item',
+      label: '删除表格',
+      icon: ICONS.trash,
+      disabled: !inTable,
+      run: () => void removeTable(editor),
+    },
+  ];
+
   return [
     { label: '标题', icon: ICONS.heading, items: headingItems },
     {
@@ -422,6 +539,11 @@ function buildFlyoutRows(editor: Editor, hasSelection: boolean): FlyoutRow[] {
           run: () => void chain().insertContent(formatNow()).run(),
         },
       ],
+    },
+    {
+      label: '表格',
+      icon: ICONS.table,
+      items: tableItems,
     },
     {
       label: '提示框',

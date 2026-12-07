@@ -6,6 +6,9 @@ A visual markdown editor that replaces VS Code's default text view for `.md` fil
 
 - Inline rendering of headings, bold, italic, strikethrough, and inline code as you type
 - Full GitHub Flavored Markdown support — tables, task lists (nested), fenced code blocks, blockquotes
+- Typora-style table editing — `Ctrl+Enter` inserts a row below, `Ctrl+Shift+Enter` above, `Ctrl+Backspace` deletes the row (`Ctrl+Alt+Enter` / `Ctrl+Alt+Backspace` for columns)
+- Table handle in the top-left corner of every table opens a panel with row / column insert and delete, merge, header toggle, exact row / column counts, and delete-table
+- New rows and columns take the caret automatically so you can keep typing
 - Syntax highlighting inside code blocks via `lowlight`
 - GFM alert callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) with visual styling
 

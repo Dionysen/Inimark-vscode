@@ -18,6 +18,7 @@ import { SearchBarExtension } from './searchBar';
 import { GfmAlertExtension } from './gfmAlert';
 import { SlashMenuExtension } from './slashMenu';
 import { LlmCommentMark } from './llmCommentMark';
+import { TableShortcutsExtension } from './tableShortcuts';
 
 const lowlight = createLowlight(common);
 
@@ -126,6 +127,7 @@ export function createEditor(element: HTMLElement): Editor {
         transformCopiedText: false,
       }),
       Table.configure({ resizable: false }),
+      TableShortcutsExtension,
       TableRow,
       TableCell,
       TableHeader,

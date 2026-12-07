@@ -268,6 +268,47 @@ describe('installEditorContextMenu', () => {
     ctrl.destroy();
   });
 
+  it('offers a Table submenu with row and column actions', () => {
+    const { editor, pm } = makeMockEditor();
+    const ctrl = installEditorContextMenu(editor, document.getElementById('editor')!);
+
+    rightClick(pm);
+    const tableRow = Array.from(menu()!.querySelectorAll('.editor-ctx-row')).find((row) =>
+      row.textContent?.includes('表格'),
+    ) as HTMLElement;
+    tableRow.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+
+    const labels = Array.from(flyout()!.querySelectorAll('.editor-ctx-item-label')).map(
+      (el) => el.textContent ?? '',
+    );
+    expect(labels).toContain('在下方插入行');
+    expect(labels).toContain('在上方插入行');
+    expect(labels).toContain('删除行');
+    expect(labels).toContain('在右侧插入列');
+    expect(labels).toContain('在左侧插入列');
+    expect(labels).toContain('删除列');
+    expect(labels).toContain('删除表格');
+
+    ctrl.destroy();
+  });
+
+  it('disables the table row actions when the caret is outside a table', () => {
+    const { editor, pm } = makeMockEditor();
+    const ctrl = installEditorContextMenu(editor, document.getElementById('editor')!);
+
+    rightClick(pm);
+    const tableRow = Array.from(menu()!.querySelectorAll('.editor-ctx-row')).find((row) =>
+      row.textContent?.includes('表格'),
+    ) as HTMLElement;
+    tableRow.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+
+    const buttons = Array.from(flyout()!.querySelectorAll('.editor-ctx-item')) as HTMLButtonElement[];
+    const rowAction = buttons.find((b) => b.textContent?.includes('在下方插入行'))!;
+    expect(rowAction.disabled).toBe(true);
+
+    ctrl.destroy();
+  });
+
   it('copies raw markdown from the Copy-as flyout', async () => {
     const { editor, pm } = makeMockEditor();
     const ctrl = installEditorContextMenu(editor, document.getElementById('editor')!);
