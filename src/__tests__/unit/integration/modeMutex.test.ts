@@ -24,15 +24,10 @@ describe('Phase 7: mode mutex round-trip', () => {
     expect(banner!.textContent).toContain('Review mode is active');
     expect(banner!.style.display).not.toBe('none');
 
-    // Toggle button label should still say "Off".
-    const toggleBtn = document.querySelector('.llm-toggle') as HTMLButtonElement;
-    expect(toggleBtn.textContent).toBe('LLM-Assist: Off');
-
-    // Step 2 — review mode off. Flip the stub, retry, expect activation.
+  // Step 2 — review mode off. Flip the stub, retry, expect activation.
     h.commentToggleMock.isActive.mockReturnValue(false);
 
     h.llmToggle.toggle();
     expect(h.llmToggle.isActive()).toBe(true);
-    expect(toggleBtn.textContent).toBe('LLM-Assist: On');
   });
 });

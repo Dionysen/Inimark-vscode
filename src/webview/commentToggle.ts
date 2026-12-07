@@ -20,7 +20,6 @@ export class CommentToggle {
   private onDeactivateCallback: (() => void) | null = null;
 
   // DOM elements
-  private toggleBtn: HTMLButtonElement;
   private reviewBarEl: HTMLDivElement;
   private prBadgeEl: HTMLSpanElement;
   private refreshBtn: HTMLButtonElement;
@@ -38,13 +37,6 @@ export class CommentToggle {
     this.editor = editor;
     this.vscode = vscode;
     this.store = store;
-
-    // Row 1: toggle button (always visible)
-    this.toggleBtn = document.createElement('button');
-    this.toggleBtn.className = 'review-toggle';
-    this.toggleBtn.textContent = 'Review: Off';
-    this.toggleBtn.addEventListener('click', () => this.onToggleClick());
-    document.body.appendChild(this.toggleBtn);
 
     // Row 2 container (hidden when review OFF)
     this.reviewBarEl = document.createElement('div');
@@ -126,21 +118,6 @@ export class CommentToggle {
     }
   }
 
-  private onToggleClick(): void {
-    if (this.reviewActive) {
-      // Toggle OFF
-      this.reviewActive = false;
-      this.vscode.postMessage({ type: 'commentToggle', enabled: false });
-      this.editor.setEditable(true, false);
-      this.cleanup();
-      if (this.onDeactivateCallback) this.onDeactivateCallback();
-    } else {
-      // Toggle ON — request from extension
-      this.toggleBtn.classList.add('loading');
-      this.vscode.postMessage({ type: 'commentToggle', enabled: true });
-    }
-  }
-
   private onRefreshClick(): void {
     this.refreshBtn.classList.add('loading');
     this.vscode.postMessage({ type: 'commentRefresh' });
@@ -165,10 +142,6 @@ export class CommentToggle {
 
     this.prUrl = msg.prUrl;
     this.lastFetchedAt = msg.lastFetchedAt;
-
-    // Update toggle button
-    this.toggleBtn.classList.remove('loading');
-    this.toggleBtn.textContent = 'Review: On';
 
     // Set editor read-only
     this.editor.setEditable(false, false);
@@ -204,7 +177,6 @@ export class CommentToggle {
 
   /** Called when extension sends commentError */
   handleError(msg: CommentErrorMessage): void {
-    this.toggleBtn.classList.remove('loading');
     this.showError(msg.message);
   }
 
@@ -224,6 +196,15 @@ export class CommentToggle {
 
   isActive(): boolean {
     return this.reviewActive;
+  }
+
+  deactivateReview(): void {
+    if (!this.reviewActive) return;
+    this.reviewActive = false;
+    this.vscode.postMessage({ type: 'commentToggle', enabled: false });
+    this.editor.setEditable(true, false);
+    this.cleanup();
+    if (this.onDeactivateCallback) this.onDeactivateCallback();
   }
 
   onDeactivate(callback: () => void): void {
@@ -279,8 +260,6 @@ export class CommentToggle {
 
   private cleanup(): void {
     this.stopStalenessTimer();
-    this.toggleBtn.textContent = 'Review: Off';
-    this.toggleBtn.classList.remove('loading', 'error');
     this.reviewBarEl.style.display = 'none';
     this.actionsRow.style.display = 'none';
     this.prUrl = null;

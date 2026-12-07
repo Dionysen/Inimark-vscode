@@ -3,7 +3,11 @@ import { createEditor } from './editor';
 import { applyEditorMaxWidth } from './editorLayout';
 import { unescapeInlineCode } from './markdownPostProcess';
 import { SyncClient } from './syncClient';
-import { setCopyMode } from './copyToolbar';
+import {
+  installEditorCopyControls,
+  copySelectionAsRawMarkdown,
+  copySelectionWithFormatting,
+} from './copyToolbar';
 import { PendingCommentStore } from './pendingCommentStore';
 import { CommentToggle } from './commentToggle';
 import { CommentPanel } from './commentPanel';
@@ -30,6 +34,7 @@ if (!editorElement) {
 }
 
 const editor = createEditor(editorElement);
+installEditorCopyControls(editor, editorElement);
 const loadingOverlay = document.getElementById('loading-overlay');
 const safetyTimeout = setTimeout(() => {
   loadingOverlay?.classList.add('hidden');
@@ -77,6 +82,18 @@ window.addEventListener('message', (event: MessageEvent) => {
   if (data.type === 'init' || data.type === 'externalUpdate') {
     rawMarkdown = (data as { markdown?: string }).markdown ?? '';
     isExternallyUpdating = true;
+  }
+
+  // Copy requests routed from the extension host: the right-click menu entries
+  // and the Ctrl+Shift+C keybinding both arrive this way.
+  if (data.type === 'copyRawSelection') {
+    copySelectionAsRawMarkdown(editor);
+    return;
+  }
+
+  if (data.type === 'copyFormattedSelection') {
+    copySelectionWithFormatting(editor);
+    return;
   }
 
   if (data.type === 'insertTable') {
@@ -158,50 +175,6 @@ window.addEventListener('message', (event: MessageEvent) => {
   }
 });
 
-// Code wrap toggle (default: wrap on)
-const state = vscode.getState() as { codeWrap?: boolean } | null;
-let codeWrap = state?.codeWrap ?? true;
-
-const applyCodeWrapClass = (wrap: boolean) => {
-  editorElement.classList.toggle('code-no-wrap', !wrap);
-};
-
-const toggle = document.createElement('button');
-toggle.className = 'code-wrap-toggle';
-toggle.title = 'Toggle code block line wrap';
-document.body.appendChild(toggle);
-
-const updateWrapToggleLabel = () => {
-  toggle.textContent = codeWrap ? 'Wrap: On' : 'Wrap: Off';
-};
-
-applyCodeWrapClass(codeWrap);
-updateWrapToggleLabel();
-
-toggle.addEventListener('click', () => {
-  codeWrap = !codeWrap;
-  applyCodeWrapClass(codeWrap);
-  updateWrapToggleLabel();
-  vscode.setState({ ...((vscode.getState() as object) ?? {}), codeWrap });
-});
-
-// Copy mode toggle
-let copyModeRaw = true;
-setCopyMode(copyModeRaw);
-
-const copyToggle = document.createElement('button');
-copyToggle.className = 'copy-mode-toggle';
-copyToggle.textContent = copyModeRaw ? 'Copy: Raw' : 'Copy: Rich';
-copyToggle.title = copyModeRaw ? 'Copy mode: Raw Markdown' : 'Copy mode: Rendered';
-document.body.appendChild(copyToggle);
-
-copyToggle.addEventListener('click', () => {
-  copyModeRaw = !copyModeRaw;
-  setCopyMode(copyModeRaw);
-  copyToggle.textContent = copyModeRaw ? 'Copy: Raw' : 'Copy: Rich';
-  copyToggle.title = copyModeRaw ? 'Copy mode: Raw Markdown' : 'Copy mode: Rendered';
-});
-
 // Comment system
 const pendingStore = new PendingCommentStore(vscode);
 const commentToggle = new CommentToggle(editor, vscode, pendingStore);
@@ -263,16 +236,6 @@ const llmToggle = new LlmToggle(
   () => llmLineMap,
   () => rawMarkdown,
 );
-
-// Assemble the right-side toolbar as a connected button group.
-// Buttons are collected after all constructors have appended them to body.
-const toolbarRight = document.createElement('div');
-toolbarRight.id = 'toolbar-right';
-['.llm-toggle', '.review-toggle', '.copy-mode-toggle', '.code-wrap-toggle'].forEach(sel => {
-  const el = document.querySelector(sel);
-  if (el) toolbarRight.appendChild(el);
-});
-document.body.appendChild(toolbarRight);
 
 llmStore.onChange(() => {
   if (!llmToggle.isActive()) return;

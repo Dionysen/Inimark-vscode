@@ -65,36 +65,19 @@ describe('CommentToggle', () => {
     document.body.innerHTML = '';
   });
 
-  it('constructor creates 4 DOM elements (toggle, refresh, submit, staleness)', () => {
+  it('constructor creates review bar controls (refresh, submit, staleness)', () => {
     const vscode = makeVscode();
     const editor = makeEditor();
     const store = makeStore();
     toggle = new CommentToggle(editor, vscode, store);
 
-    const toggleBtn = document.querySelector('.review-toggle');
-    const refreshBtn = document.querySelector('.review-refresh');
-    const submitBtn = document.querySelector('.review-submit');
-    const stalenessEl = document.querySelector('.review-staleness');
-
-    expect(toggleBtn).not.toBeNull();
-    expect(refreshBtn).not.toBeNull();
-    expect(submitBtn).not.toBeNull();
-    expect(stalenessEl).not.toBeNull();
+    expect(document.querySelector('.review-toggle')).toBeNull();
+    expect(document.querySelector('.review-refresh')).not.toBeNull();
+    expect(document.querySelector('.review-submit')).not.toBeNull();
+    expect(document.querySelector('.review-staleness')).not.toBeNull();
   });
 
-  it('toggle click sends commentToggle { enabled: true }', () => {
-    const vscode = makeVscode();
-    const editor = makeEditor();
-    const store = makeStore();
-    toggle = new CommentToggle(editor, vscode, store);
-
-    const toggleBtn = document.querySelector('.review-toggle') as HTMLButtonElement;
-    toggleBtn.click();
-
-    expect(vscode.postMessage).toHaveBeenCalledWith({ type: 'commentToggle', enabled: true });
-  });
-
-  it('handleCommentData updates button text to "Review: On"', () => {
+  it('handleCommentData shows PR badge and activates review', () => {
     const vscode = makeVscode();
     const editor = makeEditor();
     const store = makeStore();
@@ -102,8 +85,7 @@ describe('CommentToggle', () => {
 
     toggle.handleCommentData(makeCommentDataMsg({ prNumber: 123 }));
 
-    const toggleBtn = document.querySelector('.review-toggle') as HTMLButtonElement;
-    expect(toggleBtn.textContent).toBe('Review: On');
+    expect(toggle.isActive()).toBe(true);
     const prBadge = document.querySelector('.review-pr-badge') as HTMLSpanElement;
     expect(prBadge.textContent).toBe('PR #123');
   });
@@ -256,23 +238,20 @@ describe('CommentToggle', () => {
     vi.useRealTimers();
   });
 
-  it('toggle OFF sends commentToggle { enabled: false }, sets editor editable, hides UI', () => {
+  it('deactivateReview sends commentToggle { enabled: false }, sets editor editable, hides UI', () => {
     const vscode = makeVscode();
     const editor = makeEditor();
     const store = makeStore();
     toggle = new CommentToggle(editor, vscode, store);
 
-    // First activate
     toggle.handleCommentData(makeCommentDataMsg());
     vscode.postMessage.mockClear();
 
-    // Now toggle OFF
-    const toggleBtn = document.querySelector('.review-toggle') as HTMLButtonElement;
-    toggleBtn.click();
+    toggle.deactivateReview();
 
     expect(vscode.postMessage).toHaveBeenCalledWith({ type: 'commentToggle', enabled: false });
     expect(editor.setEditable).toHaveBeenCalledWith(true, false);
-    expect(toggleBtn.textContent).toBe('Review: Off');
+    expect(toggle.isActive()).toBe(false);
 
     const reviewBar = document.querySelector('.review-bar') as HTMLDivElement;
     expect(reviewBar.style.display).toBe('none');

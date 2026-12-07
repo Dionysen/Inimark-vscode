@@ -16,7 +16,6 @@ import { Markdown } from 'tiptap-markdown';
 import { LinkDialogExtension } from './linkDialog';
 import { SearchBarExtension } from './searchBar';
 import { GfmAlertExtension } from './gfmAlert';
-import { CopyToolbarExtension } from './copyToolbar';
 import { SlashMenuExtension } from './slashMenu';
 import { LlmCommentMark } from './llmCommentMark';
 
@@ -136,7 +135,6 @@ export function createEditor(element: HTMLElement): Editor {
       LinkDialogExtension,
       SearchBarExtension,
       GfmAlertExtension,
-      CopyToolbarExtension,
       SlashMenuExtension,
       LocalImage,
       LlmCommentMark,

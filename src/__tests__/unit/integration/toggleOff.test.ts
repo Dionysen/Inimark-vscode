@@ -53,9 +53,7 @@ describe('Phase 7: toggle-off wipe round-trip', () => {
     // No data-llm-comment-id survives in the rendered doc.
     expect(h.editor.getHTML()).not.toContain('data-llm-comment-id');
 
-    // Toggle button resets and action row hides.
-    const toggleBtn = document.querySelector('.llm-toggle') as HTMLButtonElement;
-    expect(toggleBtn.textContent).toBe('LLM-Assist: Off');
+    expect(h.llmToggle.isActive()).toBe(false);
     const bar = document.querySelector('.llm-bar') as HTMLDivElement;
     expect(bar.style.display).toBe('none');
   });

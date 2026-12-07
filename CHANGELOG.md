@@ -4,6 +4,14 @@ All notable changes to the LiveMarkdown extension are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+# Changed
+
+- Remove the four editor toolbar toggles (`Copy: Raw/Rich`, `Wrap: On/Off`, `Review: Off/On`, `LLM-Assist: Off/On`); review and LLM Assist stay reachable from the Command Palette
+- `Ctrl+C` copies the selection with formatting, `Ctrl+Shift+C` copies it as raw Markdown
+- Right-clicking a selection inside the editor opens a two-entry copy menu (`复制（带格式）`, `复制 Raw（Markdown）`); paste and the built-in menu still work where no selection exists
+
 ## [0.6.0] - 2026-04-28
 
 # Features

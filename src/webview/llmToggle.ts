@@ -40,7 +40,6 @@ export class LlmToggle {
   private errorBannerTimeout: ReturnType<typeof setTimeout> | null = null;
 
   // DOM
-  private toggleBtn: HTMLButtonElement;
   private barEl: HTMLDivElement;
   private actionsRow: HTMLDivElement;
   private copyAllBtn: HTMLButtonElement;
@@ -69,13 +68,6 @@ export class LlmToggle {
     this.rebuildLineMap = rebuildLineMap;
     this.getLineMap = getLineMap;
     this.getRawMarkdown = getRawMarkdown;
-
-    // Row 1: title-bar toggle (always visible)
-    this.toggleBtn = document.createElement('button');
-    this.toggleBtn.className = 'llm-toggle';
-    this.toggleBtn.textContent = 'LLM-Assist: Off';
-    this.toggleBtn.addEventListener('click', () => this.toggle());
-    document.body.appendChild(this.toggleBtn);
 
     // Row 2: action row (hidden until a comment exists)
     this.barEl = document.createElement('div');
@@ -143,8 +135,6 @@ export class LlmToggle {
     };
     this.editor.on('update', this.docUpdateListener);
 
-    this.toggleBtn.textContent = 'LLM-Assist: On';
-    this.toggleBtn.classList.add('active');
     this.selectionAnchor.setActive(true);
     // barEl visibility is governed by updateActionRow (N === 0 → hidden).
     this.updateActionRow();
@@ -161,8 +151,6 @@ export class LlmToggle {
       this.docUpdateListener = null;
     }
 
-    this.toggleBtn.textContent = 'LLM-Assist: Off';
-    this.toggleBtn.classList.remove('active');
     this.selectionAnchor.setActive(false);
     this.barEl.style.display = 'none';
     // Clear any lingering copy-label timer
@@ -253,7 +241,6 @@ export class LlmToggle {
       clearTimeout(this.errorBannerTimeout);
       this.errorBannerTimeout = null;
     }
-    this.toggleBtn.remove();
     this.barEl.remove();
     this.errorBannerEl.remove();
   }

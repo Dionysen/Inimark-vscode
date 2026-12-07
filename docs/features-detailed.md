@@ -12,6 +12,8 @@ A visual markdown editor that replaces VS Code's default text view for `.md` fil
 | Undo | `Cmd+Z` | `Ctrl+Z` |
 | Redo | `Shift+Cmd+Z` | `Shift+Ctrl+Z` |
 | Save | `Cmd+S` | `Ctrl+S` |
+| Copy with formatting | `Cmd+C` | `Ctrl+C` |
+| Copy as raw Markdown | `Shift+Cmd+C` | `Ctrl+Shift+C` |
 
 ---
 
@@ -182,29 +184,18 @@ Both sides compare content with trailing whitespace trimmed. Differences that co
 
 ---
 
-# Copy Mode
+# Copy
 
-A toggle button in the bottom-left corner of the editor switches between two clipboard modes:
+Copying follows the conventions of a normal rich-text editor:
 
-| Mode | Label | Behaviour |
-| --- | --- | --- |
-| Raw (default) | `Copy: Raw` | Copies the selection as markdown syntax (plain text) |
-| Rich | `Copy: Rich` | Copies the selection as rendered HTML (browser default) |
-
-In Raw mode, the extension intercepts the DOM `copy` event, serialises the selected content back to markdown, and places it on the clipboard as plain text.
-
----
-
-# Code Block Wrapping
-
-The "Wrap: On/Off" button in the bottom-left corner toggles how long lines inside code blocks are displayed:
-
-| State | Behaviour |
+| Shortcut | Result |
 | --- | --- |
-| Off (default) | Long lines scroll horizontally (`white-space: pre`) |
-| On | Long lines wrap to the next line (`white-space: pre-wrap`) with word breaking enabled |
+| `Ctrl+C` / `Cmd+C` | Selection copied with formatting (HTML plus a plain-text fallback) |
+| `Ctrl+Shift+C` / `Cmd+Shift+C` | Selection copied as raw Markdown syntax |
 
-The setting persists across tab switches via VS Code's webview state API.
+Right-clicking a selection opens a small menu with the same two actions. With no
+selection the menu is not shown and VS Code's normal paste/cut/copy entries stay
+available, so pasting into the editor still works as before.
 
 ---
 
@@ -229,64 +220,20 @@ Syntax highlighting classes inside code blocks (`.hljs-keyword`, `.hljs-string`,
 
 ---
 
-# Read-Only Support
-
-Documents opened from non-writable sources (e.g., git diff views, git blob URIs) are displayed in read-only mode.
-
-- The editor is set to non-editable — all input is disabled.
-- A **"Read-only" banner** appears at the top centre of the viewport.
-- Keyboard shortcuts for undo, redo, and save are silently ignored.
-- The document-change listener is not registered, so no sync overhead is incurred.
-
-Detection is based on the document URI scheme: only `file:` and `untitled:` are treated as writable.
-
----
-
-# Loading Overlay
-
-A spinner overlay covers the editor during initialisation. It is removed when the first `init` message arrives from the extension. A safety timeout of 8 seconds ensures the overlay is hidden even if initialisation stalls.
-
-The spinner uses the `--vscode-progressBar-background` colour and fades out over 300 ms.
-
----
-
-# Content Security Policy
-
-The webview enforces a strict CSP:
-
-```
-default-src 'none';
-style-src {webview-csp-source} 'unsafe-inline';
-script-src 'nonce-{random}';
-font-src {webview-csp-source};
-```
-
-- **Scripts** are gated by a unique nonce (16 random bytes, hex-encoded) generated per webview instance.
-- `unsafe-inline` **for styles** is required because TipTap and ProseMirror inject inline styles dynamically.
-- **No external resources** are loaded — all assets are bundled.
-
----
-
-# Panel Re-sync
-
-When a webview panel becomes visible after being hidden (e.g., switching tabs), the extension re-sends the full document content with `version: 0`, forcing the webview to reload the latest state. This handles cases where external edits occurred while the panel was in the background.
-
----
-
 # PR Review Comments
 
 Review GitHub pull request comments inline without leaving VS Code. Requires the [GitHub CLI (`gh`)](https://cli.github.com) to be installed and authenticated.
 
 ## Enabling Review Mode
 
-Click **Review: Off** in the toolbar to toggle review mode on. The extension:
+Run **Toggle Review** from the Command Palette to turn review mode on. The extension:
 
 1. Checks for uncommitted or unpushed changes — blocks review if the file is dirty
 2. Detects the open PR for the current branch via `gh pr view`
 3. Fetches the PR diff and review comments in parallel
 4. Highlights changed lines with a green background and displays existing comments
 
-The editor becomes read-only while review mode is active. Click **Review: On** to toggle off and resume editing.
+The editor becomes read-only while review mode is active. Run **Toggle Review** again to leave review mode and resume editing.
 
 ## Review Toolbar
 
@@ -358,7 +305,7 @@ An opt-in annotation mode for preparing structured feedback to paste into an LLM
 
 ## Enabling LLM Assist
 
-Click **LLM-Assist: Off** in the toolbar or open the Command Palette and run **Toggle LLM-Assist**. The button label changes to **LLM-Assist: On** while active.
+Open the Command Palette and run **Toggle LLM-Assist** to turn the mode on or off.
 
 LLM Assist and PR Review mode are mutually exclusive — activating one while the other is active shows a transient error banner.
 

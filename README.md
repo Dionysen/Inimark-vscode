@@ -22,7 +22,7 @@ When you open a `.md` file for the first time, click the **"Toggle raw markdown"
 - **Native undo/redo** — keystrokes batch into groups with VS Code / Word timing (500 ms pause breaks a group); edits land in the document immediately so `files.autoSave` fires with no extra delay
 - **Toggle view** — switch between visual and raw markdown with `Shift+Cmd+M`
 - **Link insertion** — `Cmd+K` overlay for quick link creation
-- **Copy mode toggle** — copy as raw Markdown or rendered rich text
+- **Copy as you like** — `Ctrl+C` copies with formatting, `Ctrl+Shift+C` copies raw Markdown; both are also on the right-click menu
 - **GFM alert callouts** — `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!CAUTION]` blocks with distinct colours and icons
 - **PR review comments** — view, reply, and create GitHub PR comments inline with batch draft submission (requires [`gh` CLI](https://cli.github.com))
 - **LLM Assist mode** — annotate blocks or text selections with structured comments, then copy a machine-readable payload (file path, quoted source lines, and feedback) for pasting into an LLM chat

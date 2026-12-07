@@ -61,6 +61,16 @@
         "title": "Insert Table",
         "icon": "$(table)",
         "category": "LiveMarkdown"
+      },
+      {
+        "command": "liveMarkdown.copyRawMarkdown",
+        "title": "复制 Raw（Markdown）",
+        "category": "LiveMarkdown"
+      },
+      {
+        "command": "liveMarkdown.copyFormatted",
+        "title": "复制（带格式）",
+        "category": "LiveMarkdown"
       }
     ],
     "menus": {
@@ -85,6 +95,12 @@
         "win": "ctrl+shift+m",
         "linux": "ctrl+shift+m",
         "when": "resourceExtname == '.md'"
+      },
+      {
+        "command": "liveMarkdown.copyRawMarkdown",
+        "key": "ctrl+shift+c",
+        "mac": "cmd+shift+c",
+        "when": "activeCustomEditorId == 'liveMarkdown.markdownEditor'"
       }
     ],
     "configuration": {

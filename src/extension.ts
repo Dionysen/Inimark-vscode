@@ -282,6 +282,17 @@ export function activate(context: vscode.ExtensionContext) {
 		() => postToActiveLiveMarkdownWebview({ type: 'toggleLlmAssist' }),
 	);
 
+	// Copy commands. The right-click menu is rendered inside the webview itself
+	// (see webview/copyToolbar.ts), so these commands only serve the
+	// Ctrl+Shift+C keybinding contributed in package.json.
+	const copyRawCmd = vscode.commands.registerCommand(
+		'liveMarkdown.copyRawMarkdown',
+		() => postToActiveLiveMarkdownWebview({ type: 'copyRawSelection' }),
+	);
+	const copyFormattedCmd = vscode.commands.registerCommand(
+		'liveMarkdown.copyFormatted',
+		() => postToActiveLiveMarkdownWebview({ type: 'copyFormattedSelection' }),
+	);
 	const insertTableCmd = vscode.commands.registerCommand(
 		'liveMarkdown.insertTable',
 		() => postToActiveLiveMarkdownWebview({ type: 'insertTable' }),
@@ -293,7 +304,7 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	});
 
-	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, insertTableCmd, configDisposable);
+	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, insertTableCmd, copyRawCmd, copyFormattedCmd, configDisposable);
 }
 
 export function deactivate() {}

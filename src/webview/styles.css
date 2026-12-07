@@ -136,93 +136,66 @@ html, body {
   border-radius: 0;
 }
 
-/* Toolbar "Wrap: Off" — horizontal scroll for wide lines */
-.code-no-wrap .ProseMirror pre {
-  overflow-x: auto;
-  white-space: pre !important;
-  word-break: normal;
-  overflow-wrap: normal;
-}
-
-.code-no-wrap .ProseMirror pre code {
-  display: inline-block;
-  min-width: 100%;
-  white-space: pre !important;
-  word-break: normal;
-  overflow-wrap: normal;
-}
-
-/* Right-side toolbar: all 4 toggle buttons connected as a single button group */
-#toolbar-right {
+/* In-webview clipboard menu (right-click on a selection) */
+.editor-copy-menu {
   position: fixed;
-  top: 8px;
-  right: 12px;
-  z-index: 100;
+  z-index: 2200;
+  min-width: 190px;
+  padding: 4px 0;
+  background: var(--vscode-menu-background, var(--vscode-editorWidget-background, #252526));
+  color: var(--vscode-menu-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
+  border-radius: 5px;
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.36));
+  font-size: 12px;
+  font-family: var(--vscode-font-family, sans-serif);
+  user-select: none;
+}
+
+.editor-copy-menu-item {
   display: flex;
-  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.3));
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-/* Override individual fixed positioning when buttons sit inside the container */
-#toolbar-right button {
-  position: static;
-  top: auto;
-  right: auto;
-  z-index: auto;
-  border: none;
-  border-radius: 0;
-}
-
-/* Vertical divider between adjacent buttons */
-#toolbar-right button + button {
-  border-left: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.3));
-}
-
-/* Code wrap toggle */
-.code-wrap-toggle {
-  position: fixed;
-  top: 8px;
-  right: 12px;
-  z-index: 100;
-  background: var(--vscode-button-secondaryBackground, rgba(128,128,128,0.2));
-  color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground));
-  border: 1px solid var(--vscode-widget-border, rgba(128,128,128,0.3));
-  border-radius: 4px;
-  padding: 3px 8px;
-  font-size: 11px;
-  font-family: var(--vscode-font-family, sans-serif);
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 4px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  opacity: 0.6;
-  transition: opacity 0.15s;
+  white-space: nowrap;
 }
 
-.code-wrap-toggle:hover {
-  opacity: 1;
-  background: var(--vscode-button-secondaryHoverBackground, rgba(128,128,128,0.35));
+.editor-copy-menu-item:hover,
+.editor-copy-menu-item:focus-visible {
+  outline: none;
+  background: var(--vscode-menu-selectionBackground, var(--vscode-list-activeSelectionBackground));
+  color: var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground));
 }
 
-/* Copy mode toggle */
-.copy-mode-toggle {
-  position: fixed;
-  top: 8px;
-  right: 80px;
-  z-index: 100;
-  background: var(--vscode-button-secondaryBackground, rgba(128,128,128,0.2));
-  color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground));
-  border: 1px solid var(--vscode-widget-border, rgba(128,128,128,0.3));
-  border-radius: 4px;
-  padding: 3px 8px;
+.editor-copy-menu-hint {
+  opacity: 0.7;
   font-size: 11px;
-  font-family: var(--vscode-font-family, sans-serif);
-  cursor: pointer;
-  opacity: 0.6;
-  transition: opacity 0.15s;
 }
 
-.copy-mode-toggle:hover {
-  opacity: 1;
-  background: var(--vscode-button-secondaryHoverBackground, rgba(128,128,128,0.35));
+/* Transient confirmation toast for raw copies */
+.editor-copy-toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2100;
+  padding: 6px 12px;
+  background: var(--vscode-editorWidget-background, #252526);
+  color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground));
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.4));
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  font-size: 12px;
+  font-family: var(--vscode-font-family, sans-serif);
+  pointer-events: none;
 }
 
 /* Blockquotes */
@@ -620,32 +593,7 @@ html, body {
 
 /* === PR Comment Review Mode === */
 
-/* Review toggle button (fixed position on row 1) */
-.review-toggle {
-  position: fixed;
-  z-index: 100;
-  padding: 3px 8px;
-  font-size: 11px;
-  font-family: var(--vscode-font-family, sans-serif);
-  border: 1px solid var(--vscode-widget-border, rgba(128,128,128,0.3));
-  border-radius: 4px;
-  cursor: pointer;
-  background: var(--vscode-button-secondaryBackground, rgba(128,128,128,0.2));
-  color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground));
-  opacity: 0.6;
-  transition: opacity 0.15s;
-}
-
-/* Row 1: Review toggle sits just before Copy: Raw */
-.review-toggle { top: 8px; right: 152px; }
-
-.review-toggle:hover {
-  opacity: 1;
-  background: var(--vscode-button-secondaryHoverBackground, rgba(128,128,128,0.35));
-}
-
-.review-toggle.loading { opacity: 0.6; pointer-events: none; }
-.review-toggle.error { border-color: var(--vscode-testing-iconFailed); }
+/* The Review toggle button was removed; only the review bar remains. */
 
 /* Row 2: review bar (PR badge + refresh + staleness + submit) */
 .review-bar {
@@ -1199,32 +1147,7 @@ html, body {
   transform: scale(1.15);
 }
 
-/* Title-bar toggle button — matches .review-toggle / .copy-mode-toggle styling. */
-.llm-toggle {
-  position: fixed;
-  top: 8px;
-  right: 226px;
-  z-index: 100;
-  padding: 3px 8px;
-  background: var(--vscode-button-secondaryBackground, rgba(128, 128, 128, 0.2));
-  color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground));
-  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.3));
-  border-radius: 4px;
-  font-size: 11px;
-  font-family: var(--vscode-font-family, sans-serif);
-  cursor: pointer;
-  opacity: 0.6;
-  transition: opacity 0.15s;
-}
-
-.llm-toggle:hover {
-  opacity: 1;
-  background: var(--vscode-button-secondaryHoverBackground, rgba(128, 128, 128, 0.35));
-}
-
-.llm-toggle.active {
-  opacity: 1;
-}
+/* The LLM-Assist title-bar toggle was removed; the action row remains. */
 
 /* Row 2: Copy all + Clear all action row. */
 .llm-bar {

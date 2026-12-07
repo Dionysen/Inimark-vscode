@@ -34,13 +34,9 @@ TipTap owns undo/redo with a 500 ms new-group delay — consecutive keystrokes b
 
 Edits from other extensions, git operations, or concurrent tools appear instantly. A version counter prevents echo loops and drops stale messages. Incoming external updates are applied without touching the local undo stack, so Cmd+Z always reflects only your own edits.
 
-# Copy Mode
+# Copy
 
-Toggle between **Raw** (markdown syntax) and **Rich** (rendered HTML) copy via the bottom-left "Copy: Raw/Rich" button.
-
-# Code Block Wrapping
-
-Toggle long-line wrapping in code blocks with the "Wrap: On/Off" button (bottom-left). State persists across sessions.
+`Ctrl+C` (`Cmd+C`) copies the selection with its formatting, exactly like a normal rich-text editor. `Ctrl+Shift+C` (`Cmd+Shift+C`) copies the same selection as raw Markdown. Right-clicking a selection also offers both actions, plus the usual paste items when nothing is selected.
 
 # Theme Integration
 
@@ -62,7 +58,7 @@ Review GitHub pull request comments directly in the editor — no need to switch
 
 Annotate any block or text selection with structured comments, then copy a machine-readable payload for pasting into an LLM chat.
 
-- **Toggle** — click "LLM-Assist: Off" in the toolbar or use the Command Palette (`Toggle LLM-Assist`). Mutually exclusive with PR Review mode.
+- **Toggle** — run **Toggle LLM-Assist** from the Command Palette. Mutually exclusive with PR Review mode.
 - **Block comments** — hover over any paragraph, heading, list item, task item, code block, or table to reveal a "+" gutter button. Click to open the comment panel anchored to that block.
 - **Selection comments** — select any text range to reveal a floating "+ Comment" button. Click to apply an inline mark and open the comment panel linked to the exact selection.
 - **Threaded replies** — each comment supports inline replies. Navigate between threads with prev/next buttons.

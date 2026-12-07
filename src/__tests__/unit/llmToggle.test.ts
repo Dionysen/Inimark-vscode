@@ -107,9 +107,6 @@ function build(opts: { reviewActive?: boolean } = {}): Harness {
 function queryBar(): HTMLDivElement {
   return document.querySelector('.llm-bar') as HTMLDivElement;
 }
-function queryToggleBtn(): HTMLButtonElement {
-  return document.querySelector('.llm-toggle') as HTMLButtonElement;
-}
 function queryCopyAllBtn(): HTMLButtonElement {
   return document.querySelector('.llm-copy-all') as HTMLButtonElement;
 }
@@ -138,9 +135,10 @@ afterEach(() => {
 // ---------- tests ----------
 
 describe('LlmToggle', () => {
-  it('T1: initial state — "LLM-Assist: Off" and bar hidden', () => {
-    build();
-    expect(queryToggleBtn().textContent).toBe('LLM-Assist: Off');
+  it('T1: initial state — inactive and bar hidden', () => {
+    const h = build();
+    expect(h.toggle.isActive()).toBe(false);
+    expect(document.querySelector('.llm-toggle')).toBeNull();
     expect(queryBar().style.display).toBe('none');
   });
 
@@ -152,7 +150,7 @@ describe('LlmToggle', () => {
     expect(banner).not.toBeNull();
     expect(banner.textContent).toBe('Review mode is active — toggle it off first');
     expect(banner.style.display).not.toBe('none');
-    expect(queryToggleBtn().textContent).toBe('LLM-Assist: Off');
+    expect(h.toggle.isActive()).toBe(false);
 
     const activateCall = h.updateIndicator.mock.calls.find(
       (c: unknown[]) => (c[0] as { llmAssistActive?: boolean }).llmAssistActive === true,
@@ -170,7 +168,7 @@ describe('LlmToggle', () => {
       llmComments: [],
     });
     expect(h.editor.on).toHaveBeenCalledWith('update', expect.any(Function));
-    expect(queryToggleBtn().textContent).toBe('LLM-Assist: On');
+    expect(h.toggle.isActive()).toBe(true);
     expect(h.selectionAnchor.setActive).toHaveBeenCalledWith(true);
   });
 
@@ -298,10 +296,8 @@ describe('LlmToggle', () => {
     h.toggle.toggle();
     h.store.add(makeComment({ id: 'a' }));
 
-    // sanity — we're now active
-    expect(queryToggleBtn().textContent).toBe('LLM-Assist: On');
+    expect(h.toggle.isActive()).toBe(true);
 
-    // Clear prior call history so we only see the deactivate-time call.
     h.updateIndicator.mockClear();
 
     h.toggle.toggle();
@@ -313,7 +309,7 @@ describe('LlmToggle', () => {
       llmComments: [],
     });
     expect(h.editor.off).toHaveBeenCalledWith('update', expect.any(Function));
-    expect(queryToggleBtn().textContent).toBe('LLM-Assist: Off');
+    expect(h.toggle.isActive()).toBe(false);
     expect(queryBar().style.display).toBe('none');
     expect(h.selectionAnchor.setActive).toHaveBeenLastCalledWith(false);
   });
