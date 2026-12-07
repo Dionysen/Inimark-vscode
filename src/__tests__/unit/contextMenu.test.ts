@@ -189,6 +189,37 @@ describe('installEditorContextMenu', () => {
     ctrl.destroy();
   });
 
+  it('runs undo and redo from the icon grid with distinct glyphs', () => {
+    const { editor, pm, chainObj } = makeMockEditor();
+    const undo = vi.fn(() => chainObj);
+    const redo = vi.fn(() => chainObj);
+    chainObj.undo = undo;
+    chainObj.redo = redo;
+
+    const ctrl = installEditorContextMenu(editor, document.getElementById('editor')!);
+    rightClick(pm);
+
+    const undoBtn = menu()!.querySelector('button[aria-label="撤销"]') as HTMLElement;
+    const redoBtn = menu()!.querySelector('button[aria-label="重做"]') as HTMLElement;
+
+    // The two glyphs are mirror images, never the same innerHTML.
+    expect(undoBtn.innerHTML).not.toBe(redoBtn.innerHTML);
+
+    undoBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    expect(undo).toHaveBeenCalledTimes(1);
+    expect(redo).not.toHaveBeenCalled();
+
+    // Choosing an entry closes the menu, so reopen before the redo click.
+    rightClick(pm);
+    (menu()!.querySelector('button[aria-label="重做"]') as HTMLElement).dispatchEvent(
+      new MouseEvent('mousedown', { bubbles: true, cancelable: true }),
+    );
+    expect(redo).toHaveBeenCalledTimes(1);
+    expect(undo).toHaveBeenCalledTimes(1);
+
+    ctrl.destroy();
+  });
+
   it('runs bold from the icon grid', () => {
     const { editor, pm, chainObj } = makeMockEditor();
     const toggleBold = vi.fn(() => chainObj);
