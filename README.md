@@ -18,6 +18,7 @@ When you open a `.md` file for the first time, click the **"Toggle raw markdown"
 
 - **WYSIWYG editing** — rich-text editing for `.md` files, no split pane needed
 - **GFM support** — tables, task lists, strikethrough, and fenced code blocks with syntax highlighting
+- **Code block language** — when a code block is focused, a bottom-right language field with autocomplete sets the fence language (`js`, `ts`, `python`, …)
 - **Full theme integration** — adapts to light, dark, and high-contrast VS Code themes
 - **Native undo/redo** — keystrokes batch into groups with VS Code / Word timing (500 ms pause breaks a group); edits land in the document immediately so `files.autoSave` fires with no extra delay
 - **Toggle view** — switch between visual and raw markdown with `Shift+Cmd+M`

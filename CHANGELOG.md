@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - New `表格` submenu in the right-click menu (insert/delete row and column, merge/split cells, toggle the header row, insert and delete the table)
 - Inserting a row or column now moves the caret into the new cells
 - Floating table handle: a grip at the top-left corner of the current table opens a panel with every table command plus row/column count steppers
+- Code-block language field: while a code block is focused, a bottom-right input with autocomplete sets the fence language
 
 ## [0.6.0] - 2026-04-28
 

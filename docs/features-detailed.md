@@ -113,6 +113,10 @@ Fenced code blocks with a language identifier (e.g., ```` ```typescript ````) di
 
 Trailing newlines inside code blocks are preserved during round-trip serialisation to prevent content loss.
 
+## Code Block Language Field
+
+While the caret is inside a code block, a small language input appears at its bottom-right corner. Type a language id (or a short alias such as `js` / `ts` / `py`) to set the fence language; an autocomplete list of common languages opens as you type. Arrow keys move through suggestions, `Enter`/`Tab` accepts, and `Escape` cancels. Clearing the field removes the language identifier from the fence.
+
 ---
 
 # Toggle Visual / Raw Markdown

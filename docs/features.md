@@ -10,6 +10,7 @@ A visual markdown editor that replaces VS Code's default text view for `.md` fil
 - Table handle in the top-left corner of every table opens a panel with row / column insert and delete, merge, header toggle, exact row / column counts, and delete-table
 - New rows and columns take the caret automatically so you can keep typing
 - Syntax highlighting inside code blocks via `lowlight`
+- Code-block language field (bottom-right while focused) with autocomplete for common languages and aliases
 - GFM alert callouts (`[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`) with visual styling
 
 # Toggle Visual / Raw Markdown
