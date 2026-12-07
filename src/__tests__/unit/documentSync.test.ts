@@ -35,7 +35,14 @@ describe('handleWebviewMessage', () => {
     const mgr = new DocumentSyncManager(doc as any, webview as any);
     await mgr.handleWebviewMessage({ type: 'ready' });
     expect(webview.postMessage).toHaveBeenCalledWith({
-      type: 'init', markdown: '# Hello', isReadOnly: false, documentDirUri: '', workspaceRelativePath: '', editorMaxWidth: 0,
+      type: 'init',
+      markdown: '# Hello',
+      isReadOnly: false,
+      documentDirUri: '',
+      workspaceRelativePath: '',
+      editorMaxWidth: 0,
+      outlineVisible: false,
+      outlineWidth: 220,
     });
   });
 

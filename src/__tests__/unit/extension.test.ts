@@ -31,6 +31,7 @@ vi.mock('vscode', () => {
       getWorkspaceFolder: vi.fn(),
       applyEdit: vi.fn(),
       onDidChangeTextDocument: vi.fn(() => ({ dispose: vi.fn() })),
+      onDidChangeConfiguration: vi.fn(() => ({ dispose: vi.fn() })),
     },
     commands: {
       registerCommand: vi.fn((name: string, handler: (...args: any[]) => any) => ({
@@ -75,6 +76,7 @@ describe('activate — LLM-Assist command registration', () => {
     const calls = (vscode.commands.registerCommand as any).mock.calls;
     const names = calls.map((c: any) => c[0]);
     expect(names).toContain('inimark.toggleLlmAssist');
+    expect(names).toContain('inimark.toggleOutline');
 
     const llmResult = (vscode.commands.registerCommand as any).mock.results.find(
       (r: any) => r.value.__name === 'inimark.toggleLlmAssist',

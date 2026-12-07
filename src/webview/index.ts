@@ -10,6 +10,7 @@ import {
 import { installEditorContextMenu } from './contextMenu';
 import { installTableToolbar } from './tableToolbar';
 import { installCodeBlockLanguageInput } from './codeBlockLanguage';
+import { OutlinePanel } from './outlinePanel';
 import { PendingCommentStore } from './pendingCommentStore';
 import { CommentToggle } from './commentToggle';
 import { CommentPanel } from './commentPanel';
@@ -39,6 +40,7 @@ const editor = createEditor(editorElement);
 installEditorContextMenu(editor, editorElement);
 installTableToolbar(editor);
 installCodeBlockLanguageInput(editor);
+const outlinePanel = new OutlinePanel(editor, vscode);
 const loadingOverlay = document.getElementById('loading-overlay');
 const safetyTimeout = setTimeout(() => {
   loadingOverlay?.classList.add('hidden');
@@ -78,6 +80,12 @@ window.addEventListener('message', (event: MessageEvent) => {
     if (typeof maxW === 'number' && Number.isFinite(maxW)) {
       applyEditorMaxWidth(editorElement, Math.max(0, Math.round(maxW)));
     }
+    const outlineVisible = (data as { outlineVisible?: unknown }).outlineVisible;
+    const outlineWidth = (data as { outlineWidth?: unknown }).outlineWidth;
+    outlinePanel.applyPrefs({
+      visible: typeof outlineVisible === 'boolean' ? outlineVisible : undefined,
+      width: typeof outlineWidth === 'number' ? outlineWidth : undefined,
+    });
   }
 
   // Capture raw markdown from the extension side BEFORE syncClient.handleMessage
@@ -104,6 +112,11 @@ window.addEventListener('message', (event: MessageEvent) => {
     if (editor.isEditable) {
       editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run();
     }
+    return;
+  }
+
+  if (data.type === 'toggleOutline') {
+    outlinePanel.toggle();
     return;
   }
 

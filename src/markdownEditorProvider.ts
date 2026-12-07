@@ -3,6 +3,7 @@ import { randomBytes } from 'crypto';
 import { DocumentSyncManager } from './sync/documentSync';
 import { CommentHandler } from './gh/commentHandler';
 import { getEditorMaxWidth } from './layoutConfig';
+import { getOutlinePrefs, setOutlinePrefs } from './outlineConfig';
 
 interface PanelAnchorState {
   lastAnchor: { anchorText: string; roughFraction: number } | null;
@@ -68,6 +69,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       documentDirUri,
       workspaceRelativePath,
       getEditorMaxWidth,
+      () => getOutlinePrefs(this.context),
     );
 
     // Create comment handler
@@ -82,6 +84,16 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         if (!Number.isFinite(fraction)) return;
         const state = this.anchorStates.get(docKey);
         if (state) state.lastAnchor = { anchorText: msg.anchorText, roughFraction: Math.max(0, Math.min(1, fraction)) };
+        return;
+      }
+
+      if (msg.type === 'outlineStateUpdate') {
+        const visible = Boolean(msg.visible);
+        const width = Number(msg.width);
+        void setOutlinePrefs(this.context, {
+          visible,
+          width: Number.isFinite(width) ? width : undefined,
+        });
         return;
       }
 
@@ -213,7 +225,17 @@ function getWebviewContent(
 </head>
 <body>
   <div id="loading-overlay"><div class="loading-spinner"></div></div>
-  <div id="editor"></div>
+  <div id="work-area">
+    <div id="editor-scroll">
+      <div id="editor"></div>
+    </div>
+    <aside id="outline-panel" class="outline-panel" hidden aria-hidden="true">
+      <div class="outline-resize" data-outline-resize></div>
+      <div class="outline-header">Outline</div>
+      <div class="outline-empty" hidden>No headings</div>
+      <div class="outline-list" role="list"></div>
+    </aside>
+  </div>
   <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>
 </html>`;

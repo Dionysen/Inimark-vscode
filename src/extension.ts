@@ -297,6 +297,10 @@ export function activate(context: vscode.ExtensionContext) {
 		'inimark.insertTable',
 		() => postToActiveInimarkWebview({ type: 'insertTable' }),
 	);
+	const toggleOutlineCmd = vscode.commands.registerCommand(
+		'inimark.toggleOutline',
+		() => postToActiveInimarkWebview({ type: 'toggleOutline' }),
+	);
 
 	const configDisposable = vscode.workspace.onDidChangeConfiguration((e) => {
 		if (e.affectsConfiguration('inimark.editorMaxWidth')) {
@@ -304,7 +308,7 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	});
 
-	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, insertTableCmd, copyRawCmd, copyFormattedCmd, configDisposable);
+	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, insertTableCmd, toggleOutlineCmd, copyRawCmd, copyFormattedCmd, configDisposable);
 }
 
 export function deactivate() {}

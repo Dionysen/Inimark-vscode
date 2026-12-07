@@ -63,6 +63,12 @@
         "category": "Inimark"
       },
       {
+        "command": "inimark.toggleOutline",
+        "title": "Toggle Outline",
+        "icon": "$(list-tree)",
+        "category": "Inimark"
+      },
+      {
         "command": "inimark.copyRawMarkdown",
         "title": "复制 Raw（Markdown）",
         "category": "Inimark"
@@ -84,6 +90,11 @@
           "command": "inimark.insertTable",
           "when": "activeCustomEditorId == 'inimark.markdownEditor'",
           "group": "navigation"
+        },
+        {
+          "command": "inimark.toggleOutline",
+          "when": "activeCustomEditorId == 'inimark.markdownEditor'",
+          "group": "navigation"
         }
       ]
     },
@@ -100,6 +111,12 @@
         "command": "inimark.copyRawMarkdown",
         "key": "ctrl+shift+c",
         "mac": "cmd+shift+c",
+        "when": "activeCustomEditorId == 'inimark.markdownEditor'"
+      },
+      {
+        "command": "inimark.toggleOutline",
+        "key": "ctrl+shift+o",
+        "mac": "cmd+shift+o",
         "when": "activeCustomEditorId == 'inimark.markdownEditor'"
       }
     ],

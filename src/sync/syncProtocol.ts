@@ -9,6 +9,12 @@ export interface InitMessage {
   documentDirUri?: string;
   workspaceRelativePath?: string;
   editorMaxWidth?: number;
+  outlineVisible?: boolean;
+  outlineWidth?: number;
+}
+
+export interface ToggleOutlineMessage {
+  type: 'toggleOutline';
 }
 
 export interface EditorLayoutMessage {
@@ -76,7 +82,8 @@ export type ExtensionToWebviewMessage =
   | ReviewSubmitResultMessage
   | CommentErrorMessage
   | LineMappingResultMessage
-  | SavedPendingQueueMessage;
+  | SavedPendingQueueMessage
+  | ToggleOutlineMessage;
 
 // Webview → Extension messages
 
@@ -141,6 +148,12 @@ export interface SavePendingQueueMessage {
   pending: PendingComment[];
 }
 
+export interface OutlineStateUpdateMessage {
+  type: 'outlineStateUpdate';
+  visible: boolean;
+  width: number;
+}
+
 export type WebviewToExtensionMessage =
   | ReadyMessage
   | EditMessage
@@ -153,4 +166,5 @@ export type WebviewToExtensionMessage =
   | CommentOpenPrMessage
   | ValidateLineMessage
   | SubmitReviewMessage
-  | SavePendingQueueMessage;
+  | SavePendingQueueMessage
+  | OutlineStateUpdateMessage;

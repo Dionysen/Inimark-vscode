@@ -1,0 +1,26 @@
+---
+id: goal-inimark
+type: goal-and-requirements
+status: draft
+title: Inimark product goal
+---
+
+## Goal
+
+Inimark replaces VS Code’s default Markdown experience with a live WYSIWYG editor so authors can read and write structured Markdown without leaving the visual surface.
+
+## Audience
+
+Developers and writers editing `.md` files inside VS Code / Cursor who want Typora-like editing without a separate app.
+
+## Capabilities
+
+- Live WYSIWYG editing of Markdown via a custom editor webview.
+- Toggle between visual and raw Markdown.
+- GFM tables, task lists, code fences, callouts, and theme-aware chrome.
+- In-editor **document outline**: a right-hand sidebar listing H1–H6, opened from the editor title bar / `Ctrl/Cmd+Shift+O`, jumping to and selecting the chosen heading.
+
+## Non-goals
+
+- Replacing VS Code’s native Outline / Secondary Side Bar views.
+- Syncing Inimark’s outline with the built-in Outline tree.

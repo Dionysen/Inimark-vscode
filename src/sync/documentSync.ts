@@ -15,6 +15,7 @@ export class DocumentSyncManager {
   private readonly documentDirUri: string;
   private readonly workspaceRelativePath: string;
   private readonly getEditorMaxWidth: () => number;
+  private readonly getOutlinePrefs: () => { visible: boolean; width: number };
   // Serialize async message handling so edits land before subsequent undo/redo/save
   private messageQueue: Promise<void> = Promise.resolve();
 
@@ -25,6 +26,7 @@ export class DocumentSyncManager {
     documentDirUri: string = '',
     workspaceRelativePath: string = '',
     getEditorMaxWidth: () => number = () => 0,
+    getOutlinePrefs: () => { visible: boolean; width: number } = () => ({ visible: false, width: 220 }),
   ) {
     this.document = document;
     this.webview = webview;
@@ -32,6 +34,7 @@ export class DocumentSyncManager {
     this.documentDirUri = documentDirUri;
     this.workspaceRelativePath = workspaceRelativePath;
     this.getEditorMaxWidth = getEditorMaxWidth;
+    this.getOutlinePrefs = getOutlinePrefs;
   }
 
   async handleWebviewMessage(msg: WebviewToExtensionMessage): Promise<void> {
@@ -46,8 +49,9 @@ export class DocumentSyncManager {
 
   private async processMessage(msg: WebviewToExtensionMessage): Promise<void> {
     switch (msg.type) {
-      case 'ready':
+      case 'ready': {
         this.originalContent = this.document.getText();
+        const outline = this.getOutlinePrefs();
         this.postMessage({
           type: 'init',
           markdown: this.document.getText(),
@@ -55,8 +59,11 @@ export class DocumentSyncManager {
           documentDirUri: this.documentDirUri,
           workspaceRelativePath: this.workspaceRelativePath,
           editorMaxWidth: this.getEditorMaxWidth(),
+          outlineVisible: outline.visible,
+          outlineWidth: outline.width,
         });
         break;
+      }
 
       case 'edit':
         if (this.isReadOnly) return;
