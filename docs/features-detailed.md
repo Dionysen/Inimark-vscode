@@ -239,7 +239,14 @@ Both sides compare content with trailing whitespace trimmed. Differences that co
 
 ## Table row formatting
 
-TipTap's markdown serializer emits compact GFM table rows (no column padding). The extension's three-way merge re-applies cell-text deltas onto the **original** row's pipe layout whenever the changed lines are GFM table rows of matching shape. Editing one cell (for example adding a trailing space inside a code span) must not rewrite sibling rows or strip the file's existing column alignment on the unchanged cells of that row.
+TipTap's markdown serializer emits compact GFM table rows (no column padding). Compact rows rarely match the file's padded rows byte-for-byte, so they often fall outside the exact-line mapping and would otherwise be placed by offset interpolation.
+
+The extension's three-way merge therefore:
+
+1. **Resolves table rows by cell cores** — when the changed baseline lines are GFM table rows, find the original rows whose trimmed cell texts match (ignoring column padding), so a Gst cell edit cannot land on the Gap row via line-offset drift.
+2. **Re-applies cell-text deltas onto the original pipe layout** — only the edited cells' text changes; sibling rows and the file's column alignment on unchanged cells stay put.
+
+Editing one cell (for example adding a trailing space inside a code span) must not rewrite sibling rows or strip existing column alignment.
 
 ---
 

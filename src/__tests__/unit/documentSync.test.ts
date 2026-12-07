@@ -636,4 +636,44 @@ describe('table row patch on three-way merge', () => {
     // Must not rewrite Gap into a TipTap Gst row
     expect(lines.filter((l) => l.includes('EmptyTemplate.gst')).length).toBe(1);
   });
+
+  it('remaps Gst edit onto original Gst when an extra blank shifts offset interpolation', async () => {
+    const original = [
+      '### 三端样板文件',
+      '',
+      '| 端   | 样板文件相对路径（相对于exe）              |',
+      '| ---- | ------------------------------------------ |',
+      '| Gap  | `Templates\\zh_CN\\LocalDefaultTemplate.gap` |',
+      '| Gst  | `Templates\\zh_CN\\EmptyTemplate.gst`        |',
+      '| Gmep | `Templates\\DefaultTemplate.gmep`           |',
+    ].join('\n');
+
+    const baseline = [
+      '### 三端样板文件',
+      '',
+      '',
+      '| 端 | 样板文件相对路径（相对于exe） |',
+      '| --- | --- |',
+      '| Gap | `Templates\\zh_CN\\LocalDefaultTemplate.gap` |',
+      '| Gst | `Templates\\zh_CN\\EmptyTemplate.gst` |',
+      '| Gmep | `Templates\\DefaultTemplate.gmep` |',
+    ].join('\n');
+
+    const edited = [
+      '### 三端样板文件',
+      '',
+      '',
+      '| 端 | 样板文件相对路径（相对于exe） |',
+      '| --- | --- |',
+      '| Gap | `Templates\\zh_CN\\LocalDefaultTemplate.gap` |',
+      '| Gst | `Templates\\zh_CN\\EmptyTemplate.gst ` |',
+      '| Gmep | `Templates\\DefaultTemplate.gmep` |',
+    ].join('\n');
+
+    const applied = await applyTableEdit(original, baseline, edited);
+    expect(applied).toContain('| Gap  | `Templates\\zh_CN\\LocalDefaultTemplate.gap` |');
+    expect(applied).toContain('| Gst  | `Templates\\zh_CN\\EmptyTemplate.gst `        |');
+    expect(applied.match(/EmptyTemplate\.gst/g)?.length).toBe(1);
+    expect(applied.split('\n').filter((l) => l.includes('EmptyTemplate.gst')).length).toBe(1);
+  });
 });

@@ -211,7 +211,7 @@ export class DocumentSyncManager {
     }
 
     // Replacement or deletion
-    const origStart = this.mapToOriginal(mapping, changeBaseStart, baseLines.length, origLines.length);
+    let origStart = this.mapToOriginal(mapping, changeBaseStart, baseLines.length, origLines.length);
     let origEnd = this.mapToOriginal(mapping, changeBaseEnd, baseLines.length, origLines.length);
 
     if (oldContent.length === 1) {
@@ -223,6 +223,16 @@ export class DocumentSyncManager {
       ) {
         origEnd++;
       }
+    }
+
+    // TipTap emits unpadded GFM rows, so table lines rarely appear in the
+    // exact-line mapping. Prefer matching baseline row cell cores to the
+    // original table so a Gst edit cannot land on the Gap row via offset
+    // interpolation.
+    const tableRange = this.resolveTableRowRange(oldContent, origLines, origStart);
+    if (tableRange) {
+      origStart = tableRange.start;
+      origEnd = tableRange.end;
     }
 
     if (origStart < 0 || origEnd < 0 || origEnd < origStart || origStart > origLines.length || origEnd >= origLines.length) {
@@ -300,6 +310,53 @@ export class DocumentSyncManager {
   private isGfTableRow(line: string): boolean {
     const trimmed = line.trim();
     return trimmed.startsWith('|') && trimmed.endsWith('|') && trimmed.includes('|', 1);
+  }
+
+  private tableRowCores(line: string): string[] | null {
+    if (!this.isGfTableRow(line)) return null;
+    const parts = line.split('|');
+    if (parts.length < 3) return null;
+    return parts.slice(1, -1).map((cell) => cell.trim());
+  }
+
+  private resolveTableRowRange(
+    baselineRows: string[],
+    origLines: string[],
+    hintStart: number,
+  ): { start: number; end: number } | null {
+    if (baselineRows.length === 0 || !baselineRows.every((row) => this.isGfTableRow(row))) {
+      return null;
+    }
+
+    const firstCores = this.tableRowCores(baselineRows[0]);
+    if (!firstCores) return null;
+
+    const window = 40;
+    const from = Math.max(0, hintStart - window);
+    const to = Math.min(origLines.length - 1, hintStart + window);
+    let matchStart = -1;
+    let bestDist = Infinity;
+    for (let i = from; i <= to; i++) {
+      const cores = this.tableRowCores(origLines[i]);
+      if (!cores || cores.length !== firstCores.length) continue;
+      if (cores.every((c, idx) => c === firstCores[idx])) {
+        const dist = Math.abs(i - hintStart);
+        if (dist < bestDist) {
+          bestDist = dist;
+          matchStart = i;
+        }
+      }
+    }
+    if (matchStart < 0) return null;
+
+    for (let k = 1; k < baselineRows.length; k++) {
+      const expect = this.tableRowCores(baselineRows[k]);
+      const actual = this.tableRowCores(origLines[matchStart + k] ?? '');
+      if (!expect || !actual || expect.length !== actual.length) return null;
+      if (!expect.every((c, idx) => c === actual[idx])) return null;
+    }
+
+    return { start: matchStart, end: matchStart + baselineRows.length - 1 };
   }
 
   /**
