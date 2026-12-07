@@ -114,7 +114,7 @@ async handleWebviewMessage(msg: WebviewToExtensionMessage): Promise<void> {
   this.messageQueue = this.messageQueue
     .then(() => this.processMessage(msg))
     .catch((err) => {
-      console.error('[LiveMarkdown] messageQueue error:', err instanceof Error ? err.message : err);
+      console.error('[Inimark] messageQueue error:', err instanceof Error ? err.message : err);
     });
   return this.messageQueue;
 }

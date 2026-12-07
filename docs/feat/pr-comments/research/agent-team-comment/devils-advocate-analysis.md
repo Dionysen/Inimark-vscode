@@ -4,7 +4,7 @@ Devil's Advocate Analysis - PR Comments Feature
 
 Before dissecting the spec, we need to confront the core value proposition. GitHub's PR review UI is mature, full-featured, and accessible from any browser. VS Code already has the GitHub Pull Requests extension (maintained by GitHub themselves) that provides inline commenting on diffs.
 
-**What does LiveMarkdown's PR comments feature offer that these don't?**
+**What does Inimark's PR comments feature offer that these don't?**
 
 The answer is: viewing comments overlaid on WYSIWYG-rendered markdown, not raw markdown or diff view. That is a genuinely narrow use case. You'd need to be:
 1. Reviewing a PR that touches markdown files

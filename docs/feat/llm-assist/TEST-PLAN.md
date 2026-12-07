@@ -283,7 +283,7 @@ The visible behaviour — the `+` actually appearing above a real text selection
 - The computed `workspaceRelativePath` reaches the webview in the `init` message.
 - The webview caches `workspaceRelativePath` on `LlmToggle` from the `init` handler in `index.ts`.
 - `LlmToggle` falls back to the basename of the document URI when `workspaceRelativePath` is undefined (older message handler / mixed deploy).
-- `liveMarkdown.toggleLlmAssist` is registered in `extension.ts` `activate` and is disposed via `context.subscriptions`.
+- `inimark.toggleLlmAssist` is registered in `extension.ts` `activate` and is disposed via `context.subscriptions`.
 - The command handler resolves the active webview via the new `getWebviewForUri` accessor and posts `{type:'toggleLlmAssist'}`.
 
 ### Test cases
@@ -294,7 +294,7 @@ The visible behaviour — the `+` actually appearing above a real text selection
 | I2 | Init message carries path | mock the webview, open a doc with workspaceRelativePath `'a/b.md'` | the `init` message posted to the webview has `workspaceRelativePath: 'a/b.md'` | Automated | `npm test -- documentSync.test.ts` (extend existing) |
 | I3 | Webview caches path | dispatch `init` message with `workspaceRelativePath: 'x.md'` | `LlmToggle.workspaceRelativePath === 'x.md'` | Automated | `npm test -- llmToggle.test.ts` |
 | I4 | Fallback to basename | dispatch `init` with `workspaceRelativePath: undefined`, document URI `'/abs/path/foo.md'` | toggle's effective path is `'foo.md'` | Automated | same |
-| I5 | Command registered | call `activate(mockContext)` | `vscode.commands.registerCommand` called with `'liveMarkdown.toggleLlmAssist'`; the disposable is pushed to `context.subscriptions` | Automated | `npm test -- extension.test.ts` |
+| I5 | Command registered | call `activate(mockContext)` | `vscode.commands.registerCommand` called with `'inimark.toggleLlmAssist'`; the disposable is pushed to `context.subscriptions` | Automated | `npm test -- extension.test.ts` |
 | I6 | Command posts toggle | invoke the registered handler | `getWebviewForUri(activeUri)` resolved; webview `postMessage` called with `{type:'toggleLlmAssist'}` | Automated | same |
 
 ### Edge cases

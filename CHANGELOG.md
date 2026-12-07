@@ -1,6 +1,6 @@
 Changelog
 
-All notable changes to the LiveMarkdown extension are documented in this file.
+All notable changes to the Inimark extension are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
@@ -121,12 +121,12 @@ Initial release.
 - Extension icon, licence, and install script
 - Full theme integration via `var(--vscode-*)` CSS variables
 
-[0.6.0]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/compare/v0.5.1...v0.6.0
-[0.5.1]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/compare/v0.5.0...v0.5.1
-[0.5.0]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/compare/v0.4.2...v0.5.0
-[0.4.2]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/compare/v0.4.1...v0.4.2
-[0.4.1]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/compare/v0.4.0...v0.4.1
-[0.4.0]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/compare/v0.0.3...v0.4.0
-[0.0.3]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/compare/v0.0.2...v0.0.3
-[0.0.2]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/compare/v0.0.1...v0.0.2
-[0.0.1]: https://github.com/1abhishekpandey/live-markdown-previewer-extension/releases/tag/v0.0.1
+[0.6.0]: https://github.com/Dionysen/Inimark-vscode/compare/v0.5.1...v0.6.0
+[0.5.1]: https://github.com/Dionysen/Inimark-vscode/compare/v0.5.0...v0.5.1
+[0.5.0]: https://github.com/Dionysen/Inimark-vscode/compare/v0.4.2...v0.5.0
+[0.4.2]: https://github.com/Dionysen/Inimark-vscode/compare/v0.4.1...v0.4.2
+[0.4.1]: https://github.com/Dionysen/Inimark-vscode/compare/v0.4.0...v0.4.1
+[0.4.0]: https://github.com/Dionysen/Inimark-vscode/compare/v0.0.3...v0.4.0
+[0.0.3]: https://github.com/Dionysen/Inimark-vscode/compare/v0.0.2...v0.0.3
+[0.0.2]: https://github.com/Dionysen/Inimark-vscode/compare/v0.0.1...v0.0.2
+[0.0.1]: https://github.com/Dionysen/Inimark-vscode/releases/tag/v0.0.1

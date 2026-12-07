@@ -1,4 +1,4 @@
-# LiveMarkdown — Detailed Feature Guide
+# Inimark — Detailed Feature Guide
 
 A visual markdown editor that replaces VS Code's default text view for `.md` files. This document covers every feature in depth — behaviour, keyboard shortcuts, edge cases, and design rationale.
 
@@ -25,7 +25,7 @@ A visual markdown editor that replaces VS Code's default text view for `.md` fil
 
 # Rich-Text Editing
 
-LiveMarkdown renders markdown formatting inline as you type. Headings, bold, italic, strikethrough, inline code, blockquotes, and horizontal rules all display visually without leaving the editor.
+Inimark renders markdown formatting inline as you type. Headings, bold, italic, strikethrough, inline code, blockquotes, and horizontal rules all display visually without leaving the editor.
 
 ## Table Editing
 

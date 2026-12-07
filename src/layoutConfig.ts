@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 export const DEFAULT_EDITOR_MAX_WIDTH = 800;
 
 export function getEditorMaxWidth(): number {
-  const raw = vscode.workspace.getConfiguration('liveMarkdown').get<number>(
+  const raw = vscode.workspace.getConfiguration('inimark').get<number>(
     'editorMaxWidth',
     DEFAULT_EDITOR_MAX_WIDTH,
   );

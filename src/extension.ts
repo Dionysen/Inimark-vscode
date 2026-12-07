@@ -75,7 +75,7 @@ export function activate(context: vscode.ExtensionContext) {
 	const provider = new MarkdownEditorProvider(context);
 
 	const disposable = vscode.window.registerCustomEditorProvider(
-		'liveMarkdown.markdownEditor',
+		'inimark.markdownEditor',
 		provider,
 		{ webviewOptions: { retainContextWhenHidden: true } }
 	);
@@ -91,7 +91,7 @@ export function activate(context: vscode.ExtensionContext) {
 			await vscode.commands.executeCommand(
 				'vscode.openWith',
 				uri,
-				'liveMarkdown.markdownEditor'
+				'inimark.markdownEditor'
 			);
 		} finally {
 			isAutoSwitching = false;
@@ -153,7 +153,7 @@ export function activate(context: vscode.ExtensionContext) {
 	let activeScrollFailsafeTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const toggleCmd = vscode.commands.registerCommand(
-		'liveMarkdown.toggleRawMarkdown',
+		'inimark.toggleRawMarkdown',
 		async () => {
 			const activeTab = vscode.window.tabGroups.activeTabGroup.activeTab;
 			if (!activeTab) return;
@@ -161,7 +161,7 @@ export function activate(context: vscode.ExtensionContext) {
 			const input = activeTab.input;
 
 			if (input instanceof vscode.TabInputCustom
-				&& input.viewType === 'liveMarkdown.markdownEditor') {
+				&& input.viewType === 'inimark.markdownEditor') {
 				// WYSIWYG → Raw
 				const uri = input.uri;
 				const docUri = uri.toString();
@@ -256,7 +256,7 @@ export function activate(context: vscode.ExtensionContext) {
 				rawModeUris.delete(docUri);
 				await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
 				await vscode.commands.executeCommand(
-					'vscode.openWith', uri, 'liveMarkdown.markdownEditor'
+					'vscode.openWith', uri, 'inimark.markdownEditor'
 				);
 			}
 		}
@@ -264,12 +264,12 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// LLM-Assist toggle command. Looks up the active markdown editor's webview
 	// and posts a toggle message to it. Silent no-op if there is no active
-	// LiveMarkdown editor.
-	const postToActiveLiveMarkdownWebview = (message: { type: string }) => {
+	// Inimark editor.
+	const postToActiveInimarkWebview = (message: { type: string }) => {
 		const activeTab = vscode.window.tabGroups.activeTabGroup.activeTab;
 		if (!activeTab) return;
 		const input = activeTab.input;
-		if (!(input instanceof vscode.TabInputCustom) || input.viewType !== 'liveMarkdown.markdownEditor') {
+		if (!(input instanceof vscode.TabInputCustom) || input.viewType !== 'inimark.markdownEditor') {
 			return;
 		}
 		const webview = provider.getWebviewForUri(input.uri.toString());
@@ -278,28 +278,28 @@ export function activate(context: vscode.ExtensionContext) {
 	};
 
 	const toggleLlmAssistCmd = vscode.commands.registerCommand(
-		'liveMarkdown.toggleLlmAssist',
-		() => postToActiveLiveMarkdownWebview({ type: 'toggleLlmAssist' }),
+		'inimark.toggleLlmAssist',
+		() => postToActiveInimarkWebview({ type: 'toggleLlmAssist' }),
 	);
 
 	// Copy commands. The right-click menu is rendered inside the webview itself
 	// (see webview/copyToolbar.ts), so these commands only serve the
 	// Ctrl+Shift+C keybinding contributed in package.json.
 	const copyRawCmd = vscode.commands.registerCommand(
-		'liveMarkdown.copyRawMarkdown',
-		() => postToActiveLiveMarkdownWebview({ type: 'copyRawSelection' }),
+		'inimark.copyRawMarkdown',
+		() => postToActiveInimarkWebview({ type: 'copyRawSelection' }),
 	);
 	const copyFormattedCmd = vscode.commands.registerCommand(
-		'liveMarkdown.copyFormatted',
-		() => postToActiveLiveMarkdownWebview({ type: 'copyFormattedSelection' }),
+		'inimark.copyFormatted',
+		() => postToActiveInimarkWebview({ type: 'copyFormattedSelection' }),
 	);
 	const insertTableCmd = vscode.commands.registerCommand(
-		'liveMarkdown.insertTable',
-		() => postToActiveLiveMarkdownWebview({ type: 'insertTable' }),
+		'inimark.insertTable',
+		() => postToActiveInimarkWebview({ type: 'insertTable' }),
 	);
 
 	const configDisposable = vscode.workspace.onDidChangeConfiguration((e) => {
-		if (e.affectsConfiguration('liveMarkdown.editorMaxWidth')) {
+		if (e.affectsConfiguration('inimark.editorMaxWidth')) {
 			provider.broadcastEditorLayout();
 		}
 	});

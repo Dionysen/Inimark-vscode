@@ -93,7 +93,7 @@ Detected on any 401/403 during post or refresh, mapped to Category 2 message.
 - Lead with what happened, then what the user can do
 - Include the PR number where relevant
 - Sanitise gh stderr (strip paths, tokens) before showing
-- Never show raw stack traces - log to the "LiveMarkdown" output channel
+- Never show raw stack traces - log to the "Inimark" output channel
 - Rate limit: show reset time if available ("Rate limit resets in N minutes") instead of generic "try again later"
 
 # Degraded Mode (Diff Fetch Failure)

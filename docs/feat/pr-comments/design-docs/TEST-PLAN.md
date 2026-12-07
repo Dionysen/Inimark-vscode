@@ -410,7 +410,7 @@ Submit queued comments (phases 1-7: writes to output channel, not GitHub).
 
 ### Expected Result
 
-- Output channel (View → Output → LiveMarkdown) shows:
+- Output channel (View → Output → Inimark) shows:
   ```
   Submit Review (3 comments to PR #123)
     [new] path/to/file.md:15 — "First comment"

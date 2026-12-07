@@ -2,7 +2,7 @@ PR Comments Integration - High-Level Design
 
 # Overview
 
-Inline GitHub PR review comments inside the LiveMarkdown WYSIWYG preview. View, reply, and create review comments without leaving VS Code. All GitHub communication goes through the `gh` CLI - no tokens or OAuth in the extension.
+Inline GitHub PR review comments inside the Inimark WYSIWYG preview. View, reply, and create review comments without leaving VS Code. All GitHub communication goes through the `gh` CLI - no tokens or OAuth in the extension.
 
 # Principles
 

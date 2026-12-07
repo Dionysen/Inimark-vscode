@@ -8,7 +8,7 @@ Native VS Code Explorer shortcuts stopped working on `.md` files:
 2. `Cmd+Delete` on a selected `.md` file did nothing — no trash.
 3. The only way to rename was the slow double-click gesture on the file name.
 
-Every other file type (`.txt`, `.json`, `.ts`, …) worked correctly. The regression was specific to markdown files that LiveMarkdown's custom editor claims.
+Every other file type (`.txt`, `.json`, `.ts`, …) worked correctly. The regression was specific to markdown files that Inimark's custom editor claims.
 
 The expectation: file-level Explorer shortcuts should behave identically for `.md` files and every other file type, because those shortcuts are owned by the Explorer view, not the editor.
 
@@ -19,14 +19,14 @@ The custom editor is registered with `priority: "option"` in `package.json`, so 
 ```ts
 await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
 await vscode.commands.executeCommand(
-  'vscode.openWith', uri, 'liveMarkdown.markdownEditor'
+  'vscode.openWith', uri, 'inimark.markdownEditor'
 );
 ```
 
 This hijack fired on a single-click preview from the Explorer. Single-click preview is how VS Code lets users browse files without committing a tab — crucially, it keeps DOM focus in the Explorer so keyboard shortcuts like `Enter` = rename and `Cmd+Delete` = trash still work. The hijack broke this in two steps:
 
 1. `workbench.action.closeActiveEditor` closed the raw preview tab and moved focus into the editor group area, away from the Explorer.
-2. `vscode.openWith(..., 'liveMarkdown.markdownEditor')` then opened the WYSIWYG tab, which defaulted to taking focus.
+2. `vscode.openWith(..., 'inimark.markdownEditor')` then opened the WYSIWYG tab, which defaulted to taking focus.
 
 By the time the user's `Enter` or `Cmd+Delete` keystroke landed, focus was no longer in the Explorer, so the shortcut missed its target. Passing `{ preserveFocus: true }` to `openWith` did not help — `closeActiveEditor` had already moved focus before `openWith` ran, so there was no Explorer focus left to preserve.
 
@@ -53,7 +53,7 @@ const swapToWysiwyg = async (uri: vscode.Uri) => {
     await vscode.commands.executeCommand(
       'vscode.openWith',
       uri,
-      'liveMarkdown.markdownEditor'
+      'inimark.markdownEditor'
     );
   } finally {
     isAutoSwitching = false;

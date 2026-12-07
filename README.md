@@ -1,8 +1,8 @@
-# LiveMarkdown
+# Inimark
 
-[![VS Code](https://img.shields.io/visual-studio-marketplace/v/1AbhishekPandey.live-markdown?label=VS%20Code&color=blue)](https://marketplace.visualstudio.com/items?itemName=1AbhishekPandey.live-markdown)
-[![Cursor](https://img.shields.io/open-vsx/v/1AbhishekPandey/live-markdown?label=Cursor&color=purple)](https://open-vsx.org/extension/1AbhishekPandey/live-markdown)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/1abhishekpandey/live-markdown-previewer-extension/blob/main/LICENSE)
+[![VS Code](https://img.shields.io/visual-studio-marketplace/v/Dionysen.inimark-vscode?label=VS%20Code&color=blue)](https://marketplace.visualstudio.com/items?itemName=Dionysen.inimark-vscode)
+[![Cursor](https://img.shields.io/open-vsx/v/Dionysen/inimark-vscode?label=Cursor&color=purple)](https://open-vsx.org/extension/Dionysen/inimark-vscode)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Dionysen/Inimark-vscode/blob/main/LICENSE)
 
 A VS Code extension that replaces the default markdown preview with a live **WYSIWYG** editor. Edit markdown files visually — headings, links, tables, task lists, and code blocks render inline as you type.
 
@@ -10,7 +10,7 @@ Built with [TipTap](https://tiptap.dev) and the VS Code `CustomTextEditorProvide
 
 ## Install
 
-Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=1AbhishekPandey.live-markdown), or search for **LiveMarkdown** in the Extensions sidebar (`Cmd+Shift+X`).
+Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Dionysen.inimark-vscode), or search for **Inimark** in the Extensions sidebar (`Cmd+Shift+X`).
 
 When you open a `.md` file for the first time, click the **"Toggle raw markdown"** button in the top-right editor toolbar (or press `Shift+Cmd+M` / `Ctrl+Shift+M`) to switch to the visual preview mode.
 
@@ -38,14 +38,14 @@ The extension replaces VS Code's default text view for `.md` files. No split pan
 Under the hood, the extension runs in two contexts connected via `postMessage`: the extension host manages document sync with VS Code's workspace API, while the webview runs a TipTap editor that dispatches edits synchronously and forwards explicit save commands back.
 
 For more details, see:
-- [Why LiveMarkdown?](https://github.com/1abhishekpandey/live-markdown-previewer-extension/blob/main/docs/motivation.md) — the problem with VS Code's built-in preview and how this solves it
-- [Features](https://github.com/1abhishekpandey/live-markdown-previewer-extension/blob/main/docs/features.md) — quick feature overview
-- [Detailed feature guide](https://github.com/1abhishekpandey/live-markdown-previewer-extension/blob/main/docs/features-detailed.md) — in-depth behaviour, shortcuts, edge cases, and design rationale
-- [Known issues](https://github.com/1abhishekpandey/live-markdown-previewer-extension/blob/main/docs/known-issues.md) — current limitations and workarounds
+- [Why Inimark?](https://github.com/Dionysen/Inimark-vscode/blob/main/docs/motivation.md) — the problem with VS Code's built-in preview and how this solves it
+- [Features](https://github.com/Dionysen/Inimark-vscode/blob/main/docs/features.md) — quick feature overview
+- [Detailed feature guide](https://github.com/Dionysen/Inimark-vscode/blob/main/docs/features-detailed.md) — in-depth behaviour, shortcuts, edge cases, and design rationale
+- [Known issues](https://github.com/Dionysen/Inimark-vscode/blob/main/docs/known-issues.md) — current limitations and workarounds
 
 ## Licence
 
-[MIT](https://github.com/1abhishekpandey/live-markdown-previewer-extension/blob/main/LICENSE)
+[MIT](https://github.com/Dionysen/Inimark-vscode/blob/main/LICENSE)
 
 ---
 

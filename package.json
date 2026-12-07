@@ -1,7 +1,7 @@
 {
-  "publisher": "1AbhishekPandey",
-  "name": "live-markdown",
-  "displayName": "LiveMarkdown",
+  "publisher": "Dionysen",
+  "name": "inimark-vscode",
+  "displayName": "Inimark",
   "description": "Live WYSIWYG markdown editor for VS Code",
   "version": "0.6.0",
   "license": "MIT",
@@ -26,15 +26,15 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/1abhishekpandey/live-markdown-previewer-extension.git"
+    "url": "https://github.com/Dionysen/Inimark-vscode.git"
   },
   "main": "./dist/extension.js",
   "activationEvents": [],
   "contributes": {
     "customEditors": [
       {
-        "viewType": "liveMarkdown.markdownEditor",
-        "displayName": "LiveMarkdown",
+        "viewType": "inimark.markdownEditor",
+        "displayName": "Inimark",
         "selector": [
           {
             "filenamePattern": "*.md"
@@ -45,51 +45,51 @@
     ],
     "commands": [
       {
-        "command": "liveMarkdown.toggleRawMarkdown",
+        "command": "inimark.toggleRawMarkdown",
         "title": "Toggle Raw Markdown",
         "icon": "$(code)",
-        "category": "LiveMarkdown"
+        "category": "Inimark"
       },
       {
-        "command": "liveMarkdown.toggleLlmAssist",
+        "command": "inimark.toggleLlmAssist",
         "title": "Toggle LLM-Assist",
         "icon": "$(robot)",
-        "category": "LiveMarkdown"
+        "category": "Inimark"
       },
       {
-        "command": "liveMarkdown.insertTable",
+        "command": "inimark.insertTable",
         "title": "Insert Table",
         "icon": "$(table)",
-        "category": "LiveMarkdown"
+        "category": "Inimark"
       },
       {
-        "command": "liveMarkdown.copyRawMarkdown",
+        "command": "inimark.copyRawMarkdown",
         "title": "复制 Raw（Markdown）",
-        "category": "LiveMarkdown"
+        "category": "Inimark"
       },
       {
-        "command": "liveMarkdown.copyFormatted",
+        "command": "inimark.copyFormatted",
         "title": "复制（带格式）",
-        "category": "LiveMarkdown"
+        "category": "Inimark"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "liveMarkdown.toggleRawMarkdown",
+          "command": "inimark.toggleRawMarkdown",
           "when": "resourceExtname == '.md'",
           "group": "navigation"
         },
         {
-          "command": "liveMarkdown.insertTable",
-          "when": "activeCustomEditorId == 'liveMarkdown.markdownEditor'",
+          "command": "inimark.insertTable",
+          "when": "activeCustomEditorId == 'inimark.markdownEditor'",
           "group": "navigation"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "liveMarkdown.toggleRawMarkdown",
+        "command": "inimark.toggleRawMarkdown",
         "key": "shift+cmd+m",
         "mac": "shift+cmd+m",
         "win": "ctrl+shift+m",
@@ -97,16 +97,16 @@
         "when": "resourceExtname == '.md'"
       },
       {
-        "command": "liveMarkdown.copyRawMarkdown",
+        "command": "inimark.copyRawMarkdown",
         "key": "ctrl+shift+c",
         "mac": "cmd+shift+c",
-        "when": "activeCustomEditorId == 'liveMarkdown.markdownEditor'"
+        "when": "activeCustomEditorId == 'inimark.markdownEditor'"
       }
     ],
     "configuration": {
-      "title": "LiveMarkdown",
+      "title": "Inimark",
       "properties": {
-        "liveMarkdown.editorMaxWidth": {
+        "inimark.editorMaxWidth": {
           "type": "number",
           "default": 800,
           "minimum": 0,
@@ -120,7 +120,7 @@
     "watch": "node esbuild.js --watch",
     "bundle": "node esbuild.js --production",
     "package": "npm run bundle && npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links",
-    "vscode:install": "npm run package && VERSION=$(node -p \"require('./package.json').version\") && VSIX=\"live-markdown-${VERSION}.vsix\" && rm -rf ~/.vscode/extensions/1abhishekpandey.live-markdown-* && mkdir -p ~/.vscode/extensions/1abhishekpandey.live-markdown-${VERSION} && unzip -o ${VSIX} -d /tmp/live-markdown-vsix && cp -r /tmp/live-markdown-vsix/extension/. ~/.vscode/extensions/1abhishekpandey.live-markdown-${VERSION}/ && rm -rf /tmp/live-markdown-vsix && echo \"Installed ${VERSION} — reload VS Code: Cmd+Shift+P → Developer: Reload Window\"",
+    "vscode:install": "npm run package && VERSION=$(node -p \"require('./package.json').version\") && VSIX=\"inimark-vscode-${VERSION}.vsix\" && rm -rf ~/.vscode/extensions/dionysen.inimark-vscode-* && mkdir -p ~/.vscode/extensions/dionysen.inimark-vscode-${VERSION} && unzip -o ${VSIX} -d /tmp/inimark-vscode-vsix && cp -r /tmp/inimark-vscode-vsix/extension/. ~/.vscode/extensions/dionysen.inimark-vscode-${VERSION}/ && rm -rf /tmp/inimark-vscode-vsix && echo \"Installed ${VERSION} — reload VS Code: Cmd+Shift+P → Developer: Reload Window\"",
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

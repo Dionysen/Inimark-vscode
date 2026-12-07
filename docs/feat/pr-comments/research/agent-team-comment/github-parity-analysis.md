@@ -4,7 +4,7 @@ GitHub Parity Analysis - PR Comments Feature
 
 The spec achieves strong parity with GitHub's PR review model for a V1 scope. The batch/immediate split correctly mirrors GitHub's "Start a review" vs "Add single comment" distinction. However, there are several behavioural divergences and expectation gaps that users familiar with GitHub will notice.
 
-This analysis is framed around user mental models, not feature checklists. The goal is not to replicate GitHub's UI — LiveMarkdown is a WYSIWYG editor, a fundamentally different context from GitHub's diff-based review view. Instead, this analysis identifies where the spec creates expectations (through terminology, UI patterns, or workflows) that it then violates relative to GitHub's behaviour. Where the spec diverges from GitHub, the divergence should be intentional and visible, not accidental.
+This analysis is framed around user mental models, not feature checklists. The goal is not to replicate GitHub's UI — Inimark is a WYSIWYG editor, a fundamentally different context from GitHub's diff-based review view. Instead, this analysis identifies where the spec creates expectations (through terminology, UI patterns, or workflows) that it then violates relative to GitHub's behaviour. Where the spec diverges from GitHub, the divergence should be intentional and visible, not accidental.
 
 # Feature Parity Assessment
 
@@ -182,7 +182,7 @@ The spec defaults Batch to ON. On GitHub, the default first action is "Add singl
 # Changes After Debate
 
 ## Reframed analysis from "feature parity" to "expectation gaps" (devil-advocate)
-The devil's advocate challenged the premise that GitHub parity is the right benchmark, arguing that LiveMarkdown is a different context (WYSIWYG editor vs diff-based review UI). Valid critique. The analysis now focuses on user mental models — where the spec creates expectations through terminology and UI patterns that it then violates — rather than cataloguing every GitHub feature as "missing". The executive summary was rewritten to reflect this framing.
+The devil's advocate challenged the premise that GitHub parity is the right benchmark, arguing that Inimark is a different context (WYSIWYG editor vs diff-based review UI). Valid critique. The analysis now focuses on user mental models — where the spec creates expectations through terminology and UI patterns that it then violates — rather than cataloguing every GitHub feature as "missing". The executive summary was rewritten to reflect this framing.
 
 ## Restructured "Missing Features" into three buckets (devil-advocate)
 The original "Missing GitHub Features Users Will Expect" section listed 10 features, which the devil's advocate correctly identified as "scope creep dressed as analysis". Restructured into: (a) gaps that affect the in-extension experience, (b) gaps that affect how the extension's output appears on GitHub, and (c) features that belong in GitHub's UI only. Most items moved to bucket (c) with explicit acknowledgement that they should not be built.

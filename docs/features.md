@@ -1,4 +1,4 @@
-# LiveMarkdown — Features
+# Inimark — Features
 
 A visual markdown editor that replaces VS Code's default text view for `.md` files.
 

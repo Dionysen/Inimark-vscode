@@ -299,7 +299,7 @@ Both buttons' labels are re-rendered on every `store.onChange` via the same patt
    - Call `editor.commands.unsetLlmCommentById('*')` equivalent: actually, implement this as a dedicated `editor.commands.clearAllLlmComments()` that walks the doc once and removes every `llmComment` mark in a single transaction.
    - Flip `llmAssistActive = false`; detach the update listener.
    - Hide the second row; reset the title-bar button text.
-3. VS Code command `liveMarkdown.toggleLlmAssist`: the command (registered in `extension.ts`) sends a `postMessage({ type: 'toggleLlmAssist' })` to the active webview. `index.ts` routes this message to `LlmToggle.toggle()`. No new protocol type is needed on the webview→extension path.
+3. VS Code command `inimark.toggleLlmAssist`: the command (registered in `extension.ts`) sends a `postMessage({ type: 'toggleLlmAssist' })` to the active webview. `index.ts` routes this message to `LlmToggle.toggle()`. No new protocol type is needed on the webview→extension path.
 
 ## Copy all click
 
@@ -416,7 +416,7 @@ No other protocol types change. No new webview→extension message is added.
 
 ## Webview → webview toggle message
 
-The VS Code command `liveMarkdown.toggleLlmAssist` sends a plain `postMessage({ type: 'toggleLlmAssist' })` to the webview panel. This message is NOT added to `WebviewToExtensionMessage` or `ExtensionToWebviewMessage` because it is a side-channel control message that never participates in document sync. It is handled in `index.ts` alongside `commentData` etc. with a small type check.
+The VS Code command `inimark.toggleLlmAssist` sends a plain `postMessage({ type: 'toggleLlmAssist' })` to the webview panel. This message is NOT added to `WebviewToExtensionMessage` or `ExtensionToWebviewMessage` because it is a side-channel control message that never participates in document sync. It is handled in `index.ts` alongside `commentData` etc. with a small type check.
 
 # Integration & Lifecycle
 
@@ -433,7 +433,7 @@ The VS Code command `liveMarkdown.toggleLlmAssist` sends a plain `postMessage({ 
 | `src/webview/editor.ts` | Modify — register `LlmCommentMark` extension in the `createEditor` extension list, alongside `Link`, `Markdown`, etc. | Modify |
 | `src/webview/index.ts` | Modify — instantiate `LlmCommentStore`, `LlmToggle`, `LlmSelectionAnchor`; wire the toggle message handler | Modify |
 | `src/sync/syncProtocol.ts` | Modify — add `workspaceRelativePath?: string` to `InitMessage` | Modify |
-| `src/extension.ts` | Modify — register `liveMarkdown.toggleLlmAssist` command | Modify |
+| `src/extension.ts` | Modify — register `inimark.toggleLlmAssist` command | Modify |
 | `src/markdownEditorProvider.ts` | Modify — pass `workspaceRelativePath` into the init message that `DocumentSyncManager` emits | Modify |
 | `src/sync/documentSync.ts` | Modify — populate the new init field from the computed relative path | Modify |
 | `package.json` | Modify — add the command contribution and keybinding (none for V1 per HLD) | Modify |
@@ -455,7 +455,7 @@ The Review-mode init sequence is untouched. Both toggles coexist on the page but
 
 In `src/extension.ts`, alongside the existing `toggleCmd` registration:
 
-1. Register `liveMarkdown.toggleLlmAssist` via `vscode.commands.registerCommand`. The handler walks the active tab, grabs the webview panel via `MarkdownEditorProvider`, and posts `{ type: 'toggleLlmAssist' }`.
+1. Register `inimark.toggleLlmAssist` via `vscode.commands.registerCommand`. The handler walks the active tab, grabs the webview panel via `MarkdownEditorProvider`, and posts `{ type: 'toggleLlmAssist' }`.
 2. `MarkdownEditorProvider` gains a small accessor: `getWebviewForUri(docUri: string): Webview | undefined` (a read of `anchorStates.get(docUri)?.webview`). Used by the command handler above.
 3. In `MarkdownEditorProvider.resolveCustomTextEditor`, compute `workspaceRelativePath = vscode.workspace.asRelativePath(document.uri, false)` and pass it to `DocumentSyncManager`, which in turn includes it in the `init` message it emits.
 
@@ -590,7 +590,7 @@ Tab close / reload / extension disable:
 
 ## `vscode.commands.registerCommand(commandId, handler)`
 
-- **Status:** Verified (`src/extension.ts:155` registers `liveMarkdown.toggleRawMarkdown` via the same API).
+- **Status:** Verified (`src/extension.ts:155` registers `inimark.toggleRawMarkdown` via the same API).
 - **Call site:** `src/extension.ts` `activate`.
 - **Input:** command id string and a handler function.
 - **Output:** a `Disposable` the caller pushes to `context.subscriptions`.
@@ -611,7 +611,7 @@ Tab close / reload / extension disable:
 | `src/sync/syncProtocol.ts` | Modify | Add optional `workspaceRelativePath` to `InitMessage` |
 | `src/sync/documentSync.ts` | Modify | Populate `workspaceRelativePath` in the `init` message emission |
 | `src/markdownEditorProvider.ts` | Modify | Compute `workspaceRelativePath` from `vscode.workspace.asRelativePath`; expose `getWebviewForUri` for the command handler |
-| `src/extension.ts` | Modify | Register `liveMarkdown.toggleLlmAssist` command; route to active webview via `getWebviewForUri` |
+| `src/extension.ts` | Modify | Register `inimark.toggleLlmAssist` command; route to active webview via `getWebviewForUri` |
 | `package.json` | Modify | Add command contribution (no keybinding per HLD V1) |
 | `src/__tests__/unit/llmCommentStore.test.ts` | New | Unit tests: payload formatting, `getForLine` filter, ordering rules |
 | `src/__tests__/unit/llmCommentMark.test.ts` | New | Smoke test: a doc with `llmComment` marks serialises identically to a doc without them (serialiser regression guard) |

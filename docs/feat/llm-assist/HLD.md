@@ -36,7 +36,7 @@ LLM-Assist is an in-editor mode that lets the author of a markdown document poin
 
 # Architecture
 
-LLM-Assist runs entirely inside the webview. The extension host is not involved except for the `liveMarkdown.toggleLlmAssist` command binding — the clipboard write goes directly through `navigator.clipboard.writeText` in the webview (Spike 3 verified the CSP permits it; no `postMessage` round-trip needed).
+LLM-Assist runs entirely inside the webview. The extension host is not involved except for the `inimark.toggleLlmAssist` command binding — the clipboard write goes directly through `navigator.clipboard.writeText` in the webview (Spike 3 verified the CSP permits it; no `postMessage` round-trip needed).
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
@@ -69,7 +69,7 @@ LLM-Assist runs entirely inside the webview. The extension host is not involved 
 
 Components:
 
-- **LlmToggle** — a title-bar button that flips `llmAssistActive` and (when on) reveals the `LlmCommentBar`. Mirrors `commentToggle.ts`. Registers the `liveMarkdown.toggleLlmAssist` VS Code command.
+- **LlmToggle** — a title-bar button that flips `llmAssistActive` and (when on) reveals the `LlmCommentBar`. Mirrors `commentToggle.ts`. Registers the `inimark.toggleLlmAssist` VS Code command.
 - **LlmCommentBar** — the second-row action strip containing `Copy all (N)` and `Clear all (N)`. Hidden entirely when the mode is off. When the mode is on but no comments exist, the action row is `display: none` so the chrome stays minimal. Mirrors `commentToggle.ts:238-250`.
 - **LlmCommentStore** — the in-memory store of `LlmComment` records. Exposes `add`, `remove`, `clear`, `getAll`, `getCount`, `onChange`. Shape mirrors `PendingCommentStore` but drops the `postMessage({type: 'savePendingQueue'})` call on every mutation — this is the key divergence that makes the store ephemeral instead of persistent.
 - **LlmGutterPlugin** — a new ProseMirror plugin that decorates every **commentable** block node with a hover-sensitive widget: renders `+` on hover when the node has no line-level comment, renders the total comment count `N` (line-level + text-level combined) once any comment exists on it. Extends the pattern in `commentIndicator.ts` by walking `lineMap.posToLineRange` (the same source-line→position map the existing Review mode uses) and filtering to the commentable node-type set: `paragraph`, `heading`, `list_item`, `task_item`, `code_block`, `table`. Containers (`blockquote`, `bullet_list`, `ordered_list`, `task_list`, `table_row`, `table_cell`, `table_header`) and `horizontal_rule` are skipped so the `+` sits on the leaf-commentable unit without double-counting. A naïve `doc.forEach` walk over top-level children is **wrong** — it misses every list item, nested paragraph, and table row; confirmed during Spike 2b visual check.
@@ -208,7 +208,7 @@ Details on how `LlmCommentStore.toPayload()` walks the store and emits this form
 
 A comment's lifetime is bounded by the session. The session ends — and all comments and highlights are wiped — on any of:
 
-- Toggling LLM-Assist off via the title-bar button or the `liveMarkdown.toggleLlmAssist` command.
+- Toggling LLM-Assist off via the title-bar button or the `inimark.toggleLlmAssist` command.
 - Closing the editor tab.
 - Disabling the Live Markdown extension.
 - Restarting VS Code.

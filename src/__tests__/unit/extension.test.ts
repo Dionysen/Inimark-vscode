@@ -68,16 +68,16 @@ describe('activate — LLM-Assist command registration', () => {
     (vscode.window.tabGroups.activeTabGroup as any).activeTab = null;
   });
 
-  it('I5: registers liveMarkdown.toggleLlmAssist and pushes the disposable to context.subscriptions', () => {
+  it('I5: registers inimark.toggleLlmAssist and pushes the disposable to context.subscriptions', () => {
     const ctx = makeContext();
     activate(ctx);
 
     const calls = (vscode.commands.registerCommand as any).mock.calls;
     const names = calls.map((c: any) => c[0]);
-    expect(names).toContain('liveMarkdown.toggleLlmAssist');
+    expect(names).toContain('inimark.toggleLlmAssist');
 
     const llmResult = (vscode.commands.registerCommand as any).mock.results.find(
-      (r: any) => r.value.__name === 'liveMarkdown.toggleLlmAssist',
+      (r: any) => r.value.__name === 'inimark.toggleLlmAssist',
     );
     expect(llmResult).toBeDefined();
     expect(ctx.subscriptions).toContain(llmResult!.value);
@@ -88,7 +88,7 @@ describe('activate — LLM-Assist command registration', () => {
     activate(ctx);
 
     const registered = (vscode.commands.registerCommand as any).mock.results.find(
-      (r: any) => r.value.__name === 'liveMarkdown.toggleLlmAssist',
+      (r: any) => r.value.__name === 'inimark.toggleLlmAssist',
     );
     expect(registered).toBeDefined();
     const handler = registered!.value.__handler;
@@ -100,7 +100,7 @@ describe('activate — LLM-Assist command registration', () => {
     (vscode.window.tabGroups.activeTabGroup as any).activeTab = {
       input: new (vscode as any).TabInputCustom(
         { toString: () => 'file:///ws/x.md' },
-        'liveMarkdown.markdownEditor',
+        'inimark.markdownEditor',
       ),
     };
 
@@ -115,7 +115,7 @@ describe('activate — LLM-Assist command registration', () => {
     activate(ctx);
 
     const registered = (vscode.commands.registerCommand as any).mock.results.find(
-      (r: any) => r.value.__name === 'liveMarkdown.toggleLlmAssist',
+      (r: any) => r.value.__name === 'inimark.toggleLlmAssist',
     );
     const handler = registered!.value.__handler;
 
@@ -124,12 +124,12 @@ describe('activate — LLM-Assist command registration', () => {
     expect(() => handler()).not.toThrow();
   });
 
-  it('I6c: handler silently ignores tabs whose viewType is not liveMarkdown', () => {
+  it('I6c: handler silently ignores tabs whose viewType is not inimark', () => {
     const ctx = makeContext();
     activate(ctx);
 
     const registered = (vscode.commands.registerCommand as any).mock.results.find(
-      (r: any) => r.value.__name === 'liveMarkdown.toggleLlmAssist',
+      (r: any) => r.value.__name === 'inimark.toggleLlmAssist',
     );
     const handler = registered!.value.__handler;
 
@@ -152,7 +152,7 @@ describe('activate — LLM-Assist command registration', () => {
     activate(ctx);
 
     const registered = (vscode.commands.registerCommand as any).mock.results.find(
-      (r: any) => r.value.__name === 'liveMarkdown.toggleLlmAssist',
+      (r: any) => r.value.__name === 'inimark.toggleLlmAssist',
     );
     const handler = registered!.value.__handler;
 
@@ -162,7 +162,7 @@ describe('activate — LLM-Assist command registration', () => {
     (vscode.window.tabGroups.activeTabGroup as any).activeTab = {
       input: new (vscode as any).TabInputCustom(
         { toString: () => 'file:///ws/x.md' },
-        'liveMarkdown.markdownEditor',
+        'inimark.markdownEditor',
       ),
     };
 

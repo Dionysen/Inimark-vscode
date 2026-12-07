@@ -13,7 +13,7 @@ LLM-Assist brings GitHub's inline-review UX to the Live Markdown WYSIWYG editor 
 # Entry point — "LLM-Assist" toggle
 
 - A single toggle named **LLM-Assist** controls whether the mode is active.
-- Exposed as an editor title-bar button and as a VS Code command `liveMarkdown.toggleLlmAssist`.
+- Exposed as an editor title-bar button and as a VS Code command `inimark.toggleLlmAssist`.
 - Default: **off**. When off the editor behaves exactly as today.
 - Distinct from the existing "Review" toggle (which is for GitHub review). LLM-Assist never talks to any server.
 - Toggling LLM-Assist off **clears all in-memory comments and highlights**. Toggling back on starts a fresh review session from a clean slate.

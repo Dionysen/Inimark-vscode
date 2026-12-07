@@ -239,12 +239,12 @@ Phase 2 and Phase 3 can run in parallel after Phase 1 lands. Phase 4 depends on 
 
 ## Phase 6: Toggle, action row, Copy all, VS Code command
 **Depends on**: Phase 1 (store + init path), Phase 2 (mark), Phase 3 (gutter plugin), Phase 4 (panel), Phase 5 (selection anchor)
-**PR scope**: The title-bar `LlmToggle`, the `Copy all (N)` / `Clear all (N)` action row, the `liveMarkdown.toggleLlmAssist` VS Code command and its routing to the active webview, and the webview mount wiring that instantiates everything and registers the click handlers on `data-llm-comment-id` spans and `.llm-line-commented` nodes.
+**PR scope**: The title-bar `LlmToggle`, the `Copy all (N)` / `Clear all (N)` action row, the `inimark.toggleLlmAssist` VS Code command and its routing to the active webview, and the webview mount wiring that instantiates everything and registers the click handlers on `data-llm-comment-id` spans and `.llm-line-commented` nodes.
 **Files**:
 - `src/webview/llmToggle.ts` (new)
 - `src/webview/styles.css` (modify — `.llm-toggle`, `.llm-bar`, `.llm-actions-row`, and the click-target styles for commented lines)
 - `src/webview/index.ts` (modify — mount store, toggle, selection anchor; route `toggleLlmAssist` message; cache `workspaceRelativePath`; register DOM click handlers)
-- `src/extension.ts` (modify — register `liveMarkdown.toggleLlmAssist` command, route to active webview via `getWebviewForUri`)
+- `src/extension.ts` (modify — register `inimark.toggleLlmAssist` command, route to active webview via `getWebviewForUri`)
 - `package.json` (modify — command contribution, no keybinding per HLD V1)
 - `src/__tests__/unit/llmToggle.test.ts` (new)
 - `src/__tests__/unit/index.message.test.ts` (new — verifies `toggleLlmAssist` postMessage routes to `LlmToggle.toggle()`)
@@ -272,10 +272,10 @@ Phase 2 and Phase 3 can run in parallel after Phase 1 lands. Phase 4 depends on 
 - [x] Task 6.7: In `src/webview/index.ts`, after the existing Review-mode wiring: instantiate `const llmStore = new LlmCommentStore()`, then `const llmToggle = new LlmToggle(editor, vscode, llmStore, commentPanel, commentToggle)`, then `const llmSelection = new LlmSelectionAnchor(editor, llmStore, commentPanel)`. On `init` message → cache `workspaceRelativePath` on `llmToggle`. On `toggleLlmAssist` message → call `llmToggle.toggle()`. Add DOM click listeners: `[data-llm-comment-id]` → read id from `closest`, `store.get(id)` → `commentPanel.openLlmText(id, spanEl)` (silent return if `get` yields undefined). `.llm-line-commented` → read `data-llm-line`, call `commentPanel.openLlmLine(line1, lineEl)`.
   - Executor: LLM
   - Verification: `npm test -- index.message.test.ts` — T12 (dispatch `{type:'toggleLlmAssist'}` calls `llmToggle.toggle()` once). Also a DOM-click happy-dom test: clicking a `data-llm-comment-id` span calls `panel.openLlmText`; clicking a `.llm-line-commented` node calls `panel.openLlmLine` with the parsed line number.
-- [x] Task 6.8: In `src/extension.ts` `activate`, register `liveMarkdown.toggleLlmAssist` via `vscode.commands.registerCommand`. The handler uses the new `getWebviewForUri` accessor (added in Phase 1) to find the active webview and posts `{ type: 'toggleLlmAssist' }`. Silent no-op if no active markdown editor. Push the `Disposable` to `context.subscriptions`.
+- [x] Task 6.8: In `src/extension.ts` `activate`, register `inimark.toggleLlmAssist` via `vscode.commands.registerCommand`. The handler uses the new `getWebviewForUri` accessor (added in Phase 1) to find the active webview and posts `{ type: 'toggleLlmAssist' }`. Silent no-op if no active markdown editor. Push the `Disposable` to `context.subscriptions`.
   - Executor: LLM
   - Verification: `npm test -- extension.test.ts` — I5 (command registered during `activate`; disposable pushed), I6 (handler calls `getWebviewForUri` and posts the message).
-- [x] Task 6.9: `package.json` — add the command contribution for `liveMarkdown.toggleLlmAssist` (title: `Live Markdown: Toggle LLM-Assist`). No keybinding per HLD V1.
+- [x] Task 6.9: `package.json` — add the command contribution for `inimark.toggleLlmAssist` (title: `Live Markdown: Toggle LLM-Assist`). No keybinding per HLD V1.
   - Executor: LLM
   - Verification: `npm run build`, `npm run vscode:install`, reload VS Code; command appears in the Command Palette.
 - [x] Task 6.10: Add `.llm-toggle`, `.llm-bar`, `.llm-actions-row`, and the click-cursor style for `.llm-line-commented` to `styles.css`. Theme-aware via `var(--vscode-*)`.

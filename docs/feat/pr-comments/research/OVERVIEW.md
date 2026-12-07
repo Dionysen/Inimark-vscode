@@ -2,7 +2,7 @@ PR Comments Integration
 
 # Overview
 
-Add inline GitHub PR review comments to the LiveMarkdown WYSIWYG preview. Users can view, reply to, and create new review comments directly from the editor - without leaving VS Code.
+Add inline GitHub PR review comments to the Inimark WYSIWYG preview. Users can view, reply to, and create new review comments directly from the editor - without leaving VS Code.
 
 # User Flow
 

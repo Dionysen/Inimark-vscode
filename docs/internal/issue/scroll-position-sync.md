@@ -2,7 +2,7 @@ Scroll Position Sync on Raw/Preview Toggle — Investigation & Status
 
 # Background
 
-The extension provides a toggle command (`liveMarkdown.toggleRawMarkdown`, default `Cmd+Shift+M`)
+The extension provides a toggle command (`inimark.toggleRawMarkdown`, default `Cmd+Shift+M`)
 that switches a `.md` file between the built-in text editor (raw mode) and the custom TipTap
 webview (preview mode). The toggle is implemented via
 `workbench.action.toggleEditorType`.

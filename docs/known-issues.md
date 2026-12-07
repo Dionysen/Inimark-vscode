@@ -1,6 +1,6 @@
 # Known Issues
 
-LiveMarkdown works well for daily use, but there are rough edges worth knowing about.
+Inimark works well for daily use, but there are rough edges worth knowing about.
 
 # Single-click preview tabs show raw markdown
 
@@ -20,4 +20,4 @@ Pressing Enter without typing any text creates an empty paragraph in TipTap, but
 
 Tools that read `window.activeTextEditor.selections` — Claude Code's "N lines selected" indicator, GitLens hovers, and similar — can't see text selected inside the WYSIWYG editor. This is a VS Code design decision: when a webview or custom editor is focused, `activeTextEditor` is deliberately `undefined` ([vscode#101682](https://github.com/microsoft/vscode/issues/101682)), and there is no API to expose a custom editor's selection back to the rest of VS Code without opening the same file in a second, visible text editor.
 
-If you need another extension to act on the current selection, toggle raw mode on that tab (`LiveMarkdown: Toggle Raw Markdown View`) and the native text editor will report the selection normally.
+If you need another extension to act on the current selection, toggle raw mode on that tab (`Inimark: Toggle Raw Markdown View`) and the native text editor will report the selection normally.

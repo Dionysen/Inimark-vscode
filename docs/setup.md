@@ -11,7 +11,7 @@ Two ways to run the extension locally.
    npm run build
    ```
 2. Open the repo in VS Code and press **F5**. A second *Extension Development Host* window opens with the extension active.
-3. Open any `.md` file — LiveMarkdown is the default editor.
+3. Open any `.md` file — Inimark is the default editor.
 
 Changes require a rebuild (`npm run build`) and an **F5** relaunch to take effect. Use `npm run watch` to rebuild automatically on save.
 
@@ -26,12 +26,12 @@ npm run vscode:install
 
 Then reload VS Code: `Cmd+Shift+P` → **Developer: Reload Window**
 
-Any `.md` file now opens with LiveMarkdown as the default editor.
+Any `.md` file now opens with Inimark as the default editor.
 
 ### What the script does
 
 1. `npm run package` — production build (minified, no sourcemaps)
-2. `npx @vscode/vsce package` — bundles into `live-markdown-<version>.vsix`
+2. `npx @vscode/vsce package` — bundles into `inimark-vscode-<version>.vsix`
 3. Installs via the real VS Code CLI binary (the shell `code` alias on macOS wraps `open` and doesn't support `--install-extension`)
 
 > **Note:** VS Code does not expose a reload command via the CLI, so a manual reload is always required after install: `Cmd+Shift+P` → **Developer: Reload Window**

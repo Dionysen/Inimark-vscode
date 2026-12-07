@@ -215,7 +215,7 @@ Run: `npm test -- src/__tests__/spikes/llmGutterPlugin.spike.test.ts`
 
 After the LLM-executable part passes, visually confirm the hover affordance works in the actual webview:
 
-1. `cd /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension`
+1. `cd /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode`
 2. Temporarily add this CSS to `src/webview/styles.css`:
 
    ```css
@@ -276,19 +276,19 @@ Run these commands:
 
 ```bash
 # Existing clipboard usage in the webview
-grep -rn "navigator.clipboard" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension/src/webview
+grep -rn "navigator.clipboard" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode/src/webview
 
 # CSP in the generated webview HTML
-grep -n "Content-Security-Policy\|clipboard-write" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension/src/markdownEditorProvider.ts
+grep -n "Content-Security-Policy\|clipboard-write" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode/src/markdownEditorProvider.ts
 ```
 
 Part B: check for existing extension-host clipboard usage and any `postMessage` handler that could carry a `copyToClipboard` payload.
 
 ```bash
-grep -rn "env.clipboard\|vscode.env.clipboard" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension/src
+grep -rn "env.clipboard\|vscode.env.clipboard" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode/src
 
 # Existing postMessage message types for inspiration on where to add a new one
-grep -n "type:" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension/src/sync/syncProtocol.ts
+grep -n "type:" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode/src/sync/syncProtocol.ts
 ```
 
 Part C (decision): based on A and B, choose one of three outcomes:
@@ -324,14 +324,14 @@ This assumption is validated when the grep output lets us pick a specific clipbo
 Read `src/webview/commentPanel.ts` end-to-end and answer three questions:
 
 ```bash
-wc -l /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension/src/webview/commentPanel.ts
+wc -l /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode/src/webview/commentPanel.ts
 # Confirmed: 425 lines
 
 # Find the thread-rendering boundaries
-grep -n "author\|timestamp\|relativeTime\|outdated\|draft\|pending\|reply" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension/src/webview/commentPanel.ts
+grep -n "author\|timestamp\|relativeTime\|outdated\|draft\|pending\|reply" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode/src/webview/commentPanel.ts
 
 # Find the positioning / close-handler boundaries
-grep -n "getBoundingClientRect\|addEventListener\|Escape\|click" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension/src/webview/commentPanel.ts
+grep -n "getBoundingClientRect\|addEventListener\|Escape\|click" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode/src/webview/commentPanel.ts
 ```
 
 Then answer on paper:
@@ -369,7 +369,7 @@ This assumption is validated when the structural assessment shows thread-UI rend
 Read `src/webview/linkDialog.ts` (125 lines) end-to-end and check whether its positioning logic is:
 
 ```bash
-grep -n "getBoundingClientRect\|getSelection\|offsetTop\|offsetLeft\|top\|left" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/live-markdown-previewer-extension/src/webview/linkDialog.ts
+grep -n "getBoundingClientRect\|getSelection\|offsetTop\|offsetLeft\|top\|left" /Users/abhishekpandey/Documents/Abhishek/personal/Ideas/Inimark-vscode/src/webview/linkDialog.ts
 ```
 
 Then answer:

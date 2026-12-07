@@ -576,7 +576,7 @@ All gh CLI calls are wrapped in try/catch. Errors are classified and sent to the
    - `"token-expired"` → send `CommentErrorMessage` with re-auth message
    - `"permission-denied"` or `"pr-closed"` → send `CommentErrorMessage` with terminal message
    - `"stale-sha"`, `"rate-limited"`, `"unknown"` → send `ReviewSubmitResultMessage` with `success: false`
-4. Log full error details (including stderr) to the "LiveMarkdown" output channel
+4. Log full error details (including stderr) to the "Inimark" output channel
 5. Sanitise error messages before sending to webview: strip file paths and tokens from gh stderr
 
 ---
@@ -1034,7 +1034,7 @@ Before including gh stderr in user-facing messages:
 1. Strip absolute file paths (replace with relative or remove)
 2. Strip tokens (replace anything matching `gho_*` or `ghp_*` patterns with `[token]`)
 3. Trim to first 200 characters
-4. Log the full unsanitised stderr to the "LiveMarkdown" output channel
+4. Log the full unsanitised stderr to the "Inimark" output channel
 
 ---
 

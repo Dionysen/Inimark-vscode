@@ -1,4 +1,4 @@
-# Why LiveMarkdown?
+# Why Inimark?
 
 VS Code handles markdown well — but the default experience has friction that adds up over time.
 
@@ -10,9 +10,9 @@ VS Code handles markdown well — but the default experience has friction that a
 
 **Read-only preview** — Even when the preview is open, it is read-only. You cannot click into it and start editing like you would in Notion. Editing still happens in the raw source pane.
 
-# What LiveMarkdown does differently
+# What Inimark does differently
 
-LiveMarkdown replaces the default text view entirely. When you open a `.md` file, you see rendered content — headings, links, tables, code blocks, task lists — all formatted inline. Click anywhere and start typing. Changes are reflected live with no extra steps.
+Inimark replaces the default text view entirely. When you open a `.md` file, you see rendered content — headings, links, tables, code blocks, task lists — all formatted inline. Click anywhere and start typing. Changes are reflected live with no extra steps.
 
 - **No split pane** — the editor and preview are the same surface.
 - **No shortcut to remember** — rendered view is the default. Raw markdown is one toggle away (`Shift+Cmd+M`) when you need it.
@@ -21,4 +21,4 @@ LiveMarkdown replaces the default text view entirely. When you open a `.md` file
 
 # Why now?
 
-Markdown has become the standard format for LLM prompts, project documentation, and knowledge bases. As these workflows grow, constantly switching between raw source and preview mode becomes a daily friction point. LiveMarkdown closes that gap inside the editor you already use.
+Markdown has become the standard format for LLM prompts, project documentation, and knowledge bases. As these workflows grow, constantly switching between raw source and preview mode becomes a daily friction point. Inimark closes that gap inside the editor you already use.

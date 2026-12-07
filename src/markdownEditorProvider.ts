@@ -90,13 +90,13 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         case 'commentToggle':
           commentHandler.handleCommentToggle(msg).catch((err: unknown) => {
             const message = err instanceof Error ? err.message : 'Unknown error';
-            console.error('[LiveMarkdown] Comment toggle error:', message);
+            console.error('[Inimark] Comment toggle error:', message);
           });
           return;
         case 'commentRefresh':
           commentHandler.handleCommentRefresh().catch((err: unknown) => {
             const message = err instanceof Error ? err.message : 'Unknown error';
-            console.error('[LiveMarkdown] Comment refresh error:', message);
+            console.error('[Inimark] Comment refresh error:', message);
           });
           return;
         case 'commentOpenPr':
@@ -108,7 +108,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         case 'submitReview':
           commentHandler.handleSubmitReview(msg).catch((err: unknown) => {
             const message = err instanceof Error ? err.message : 'Unknown error';
-            console.error('[LiveMarkdown] Submit review error:', message);
+            console.error('[Inimark] Submit review error:', message);
           });
           return;
         case 'savePendingQueue':
@@ -126,7 +126,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         }
       }).catch((err) => {
         const message = err instanceof Error ? err.message : 'Unknown error';
-        console.error('[LiveMarkdown] Error handling webview message:', message);
+        console.error('[Inimark] Error handling webview message:', message);
       });
     });
 
@@ -209,7 +209,7 @@ function getWebviewContent(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${cspSource}; img-src ${cspSource};">
   <link href="${styleUri}" rel="stylesheet">
-  <title>LiveMarkdown</title>
+  <title>Inimark</title>
 </head>
 <body>
   <div id="loading-overlay"><div class="loading-spinner"></div></div>
