@@ -225,13 +225,17 @@ function getWebviewContent(
 </head>
 <body>
   <div id="loading-overlay"><div class="loading-spinner"></div></div>
-  <div id="editor"></div>
-  <aside id="outline-panel" class="outline-panel" hidden aria-hidden="true">
-    <div class="outline-resize" data-outline-resize></div>
-    <div class="outline-header">Outline</div>
-    <div class="outline-empty" hidden>No headings</div>
-    <div class="outline-list" role="list"></div>
-  </aside>
+  <div id="work-area">
+    <div id="editor-scroll">
+      <div id="editor"></div>
+    </div>
+    <aside id="outline-panel" class="outline-panel" hidden aria-hidden="true">
+      <div class="outline-resize" data-outline-resize></div>
+      <div class="outline-header">Outline</div>
+      <div class="outline-empty" hidden>No headings</div>
+      <div class="outline-list" role="list"></div>
+    </aside>
+  </div>
   <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>
 </html>`;

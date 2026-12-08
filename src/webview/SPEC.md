@@ -17,11 +17,11 @@ Owns the TipTap editor surface and in-webview chrome that is local to the open d
 
 ## Decisions
 
-### Document outline is a floating webview panel
+### Document outline is a bordered right column in the webview
 
-The outline is a **fixed, bordered floating panel** over the editor (top/right/bottom inset), not a docked column and not a `WebviewView`. It does not shrink the editor layout. It lists every H1–H6 from the TipTap doc, updates on editor `update`, shows `No headings` when empty, and on click selects the heading text then `scrollIntoView`.
+The outline sits in a flex row beside `#editor-scroll` (not a `WebviewView`, not an overlay). It keeps a floating look — inset margin, border, radius, shadow — but **occupies horizontal space** so body text is never covered. It lists every H1–H6 from the TipTap doc, updates on editor `update`, shows `No headings` when empty, and on click selects the heading text then `scrollIntoView`.
 
-**Why:** the outline only serves the active WYSIWYG document; walking ProseMirror keeps it in lockstep with what the user sees. Floating avoids fighting the workbench title/breadcrumb chrome and keeps reading width stable.
+**Why:** the outline only serves the active WYSIWYG document; walking ProseMirror keeps it in lockstep with what the user sees. Occupying width keeps reading uninterrupted while the chrome still reads as a panel, not a flush sidebar.
 
 ### Outline open state and width are global silent prefs
 
