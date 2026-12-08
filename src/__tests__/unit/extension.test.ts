@@ -77,6 +77,7 @@ describe('activate — LLM-Assist command registration', () => {
     const names = calls.map((c: any) => c[0]);
     expect(names).toContain('inimark.toggleLlmAssist');
     expect(names).toContain('inimark.toggleOutline');
+    expect(names).toContain('inimark.toggleMarkdownStylePanel');
 
     const llmResult = (vscode.commands.registerCommand as any).mock.results.find(
       (r: any) => r.value.__name === 'inimark.toggleLlmAssist',

@@ -4,6 +4,7 @@ import { DocumentSyncManager } from './sync/documentSync';
 import { CommentHandler } from './gh/commentHandler';
 import { getEditorMaxWidth } from './layoutConfig';
 import { getOutlinePrefs, setOutlinePrefs } from './outlineConfig';
+import { getMarkdownStylePrefs, setMarkdownStylePrefs } from './markdownStyleConfig';
 
 interface PanelAnchorState {
   lastAnchor: { anchorText: string; roughFraction: number } | null;
@@ -70,6 +71,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       workspaceRelativePath,
       getEditorMaxWidth,
       () => getOutlinePrefs(this.context),
+      () => getMarkdownStylePrefs(this.context),
     );
 
     // Create comment handler
@@ -97,6 +99,15 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           width: Number.isFinite(width) ? width : undefined,
           showLevels,
           expandToLevel: Number.isFinite(expandToLevel) ? expandToLevel : undefined,
+        });
+        return;
+      }
+
+      if (msg.type === 'markdownStyleUpdate') {
+        void setMarkdownStylePrefs(this.context, {
+          colors: (msg.colors && typeof msg.colors === 'object' ? msg.colors : {}) as Record<string, string>,
+          opacities: (msg.opacities && typeof msg.opacities === 'object' ? msg.opacities : {}) as Record<string, number>,
+          radii: (msg.radii && typeof msg.radii === 'object' ? msg.radii : {}) as Record<string, number>,
         });
         return;
       }
@@ -229,6 +240,16 @@ function getWebviewContent(
 </head>
 <body>
   <div id="loading-overlay"><div class="loading-spinner"></div></div>
+  <aside id="md-style-panel" class="md-style-panel" hidden aria-hidden="true">
+    <div class="md-style-header">
+      <span class="md-style-title">Markdown style</span>
+      <div class="md-style-header-actions">
+        <button type="button" class="md-style-reset" data-md-style-reset title="Reset to defaults">Reset</button>
+        <button type="button" class="md-style-close" data-md-style-close title="Close" aria-label="Close">×</button>
+      </div>
+    </div>
+    <div class="md-style-body" data-md-style-body></div>
+  </aside>
   <div id="work-area">
     <div id="editor-scroll">
       <div id="editor"></div>

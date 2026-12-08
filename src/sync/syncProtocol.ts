@@ -13,6 +13,15 @@ export interface InitMessage {
   outlineWidth?: number;
   outlineShowLevels?: boolean;
   outlineExpandToLevel?: number;
+  markdownStyle?: {
+    colors?: Record<string, string>;
+    opacities?: Record<string, number>;
+    radii?: Record<string, number>;
+  };
+}
+
+export interface ToggleMarkdownStylePanelMessage {
+  type: 'toggleMarkdownStylePanel';
 }
 
 export interface ToggleOutlineMessage {
@@ -85,7 +94,8 @@ export type ExtensionToWebviewMessage =
   | CommentErrorMessage
   | LineMappingResultMessage
   | SavedPendingQueueMessage
-  | ToggleOutlineMessage;
+  | ToggleOutlineMessage
+  | ToggleMarkdownStylePanelMessage;
 
 // Webview → Extension messages
 
@@ -158,6 +168,13 @@ export interface OutlineStateUpdateMessage {
   expandToLevel: number;
 }
 
+export interface MarkdownStyleUpdateMessage {
+  type: 'markdownStyleUpdate';
+  colors: Record<string, string>;
+  opacities: Record<string, number>;
+  radii: Record<string, number>;
+}
+
 export type WebviewToExtensionMessage =
   | ReadyMessage
   | EditMessage
@@ -171,4 +188,5 @@ export type WebviewToExtensionMessage =
   | ValidateLineMessage
   | SubmitReviewMessage
   | SavePendingQueueMessage
-  | OutlineStateUpdateMessage;
+  | OutlineStateUpdateMessage
+  | MarkdownStyleUpdateMessage;

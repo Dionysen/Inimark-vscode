@@ -45,6 +45,7 @@ describe('handleWebviewMessage', () => {
       outlineWidth: 220,
       outlineShowLevels: false,
       outlineExpandToLevel: 6,
+      markdownStyle: { colors: {}, opacities: {}, radii: {} },
     });
   });
 

@@ -8,9 +8,9 @@ parent: goal-inimark
 
 ## Responsibility
 
-Owns the TipTap editor surface and in-webview chrome that is local to the open document: context menus, table toolbar, search, comment/LLM overlays, and the **document outline** sidebar.
+Owns the TipTap editor surface and in-webview chrome that is local to the open document: context menus, table toolbar, search, comment/LLM overlays, the **document outline** sidebar, and the **Markdown style** panel.
 
-Markdown chrome (inline code / fenced blocks) uses local `--md-*` CSS variables mapped to `--vscode-*` tokens so spacing/radius can change without hard-coding theme colors.
+Markdown chrome uses local `--md-*` CSS variables mapped to `--vscode-*` tokens so spacing/radius/colors can change without hard-coding theme colors.
 
 ## Boundary
 
@@ -39,7 +39,17 @@ The Outline title row includes: toggle H1–H6 badges, expand/collapse all, and 
 
 `inimark.toggleOutline` appears in `editor/title` and is bound to `Ctrl/Cmd+Shift+O` only when `activeCustomEditorId == 'inimark.markdownEditor'` (overrides Go to Symbol inside Inimark).
 
+### Markdown style panel maps theme tokens, not hex
+
+`inimark.toggleMarkdownStylePanel` opens an in-webview panel. Users assign curated VS Code theme token names (e.g. `editor.foreground`) to Markdown slots — inline code, code block, link, shared heading color, blockquote, YAML front matter — plus per-color opacity (0–100%) and numeric corner radii. Opacity uses `color-mix` on the chosen token so theme switches stay correct; it applies only when a token is selected. Built-in defaults seed a curated token + opacity + radius look (code/quote chrome); Reset restores that. Prefs live in `globalState` (`inimark.markdownStyle`) and are applied as `--md-*` overrides. Storing tokens (not hex) keeps colors correct when the workbench theme changes.
+
+### YAML front matter is a dedicated block
+
+Opening `---` … `---` is lifted into a `yamlFrontMatter` TipTap node (read-only in WYSIWYG) so it can take the same chrome variables; serialization writes the fence back.
+
 ## Known limitations
 
 - Outline entries are not filterable/searchable.
-- Width / outline prefs are not synced through Settings Sync as named settings (globalState only).
+- Width / outline / markdown-style prefs are not synced through Settings Sync as named settings (globalState only).
+- Front matter content is not edited in WYSIWYG (use Toggle Raw).
+- Syntax-highlight token colors and GFM alert per-type colors are not user-mappable in the style panel.

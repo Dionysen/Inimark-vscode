@@ -19,6 +19,7 @@ Developers and writers editing `.md` files inside VS Code / Cursor who want Typo
 - Toggle between visual and raw Markdown.
 - GFM tables, task lists, code fences, callouts, and theme-aware chrome.
 - In-editor **document outline**: a bordered right panel (floating look, occupies width) listing H1–H6, opened from the editor title bar / `Ctrl/Cmd+Shift+O`, jumping to and selecting the chosen heading.
+- In-editor **Markdown style** panel: pick colors from the current VS Code theme token list for common Markdown chrome (code, quote, links, headings, front matter) and adjust corner radii; preferences are global and theme-adaptive (token names, not hex).
 
 ## Non-goals
 

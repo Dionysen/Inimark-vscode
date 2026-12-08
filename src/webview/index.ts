@@ -11,6 +11,7 @@ import { installEditorContextMenu } from './contextMenu';
 import { installTableToolbar } from './tableToolbar';
 import { installCodeBlockLanguageInput } from './codeBlockLanguage';
 import { OutlinePanel } from './outlinePanel';
+import { MarkdownStylePanel } from './markdownStylePanel';
 import { PendingCommentStore } from './pendingCommentStore';
 import { CommentToggle } from './commentToggle';
 import { CommentPanel } from './commentPanel';
@@ -41,6 +42,7 @@ installEditorContextMenu(editor, editorElement);
 installTableToolbar(editor);
 installCodeBlockLanguageInput(editor);
 const outlinePanel = new OutlinePanel(editor, vscode);
+const markdownStylePanel = new MarkdownStylePanel(vscode);
 const loadingOverlay = document.getElementById('loading-overlay');
 const safetyTimeout = setTimeout(() => {
   loadingOverlay?.classList.add('hidden');
@@ -90,6 +92,10 @@ window.addEventListener('message', (event: MessageEvent) => {
       showLevels: typeof outlineShowLevels === 'boolean' ? outlineShowLevels : undefined,
       expandToLevel: typeof outlineExpandToLevel === 'number' ? outlineExpandToLevel : undefined,
     });
+    const markdownStyle = (data as { markdownStyle?: unknown }).markdownStyle;
+    if (markdownStyle) {
+      markdownStylePanel.applyPrefs(markdownStyle);
+    }
   }
 
   // Capture raw markdown from the extension side BEFORE syncClient.handleMessage
@@ -121,6 +127,11 @@ window.addEventListener('message', (event: MessageEvent) => {
 
   if (data.type === 'toggleOutline') {
     outlinePanel.toggle();
+    return;
+  }
+
+  if (data.type === 'toggleMarkdownStylePanel') {
+    markdownStylePanel.toggle();
     return;
   }
 

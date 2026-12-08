@@ -69,6 +69,12 @@
         "category": "Inimark"
       },
       {
+        "command": "inimark.toggleMarkdownStylePanel",
+        "title": "Toggle Markdown Style",
+        "icon": "$(symbol-color)",
+        "category": "Inimark"
+      },
+      {
         "command": "inimark.copyRawMarkdown",
         "title": "复制 Raw（Markdown）",
         "category": "Inimark"
@@ -93,6 +99,11 @@
         },
         {
           "command": "inimark.toggleOutline",
+          "when": "activeCustomEditorId == 'inimark.markdownEditor'",
+          "group": "navigation"
+        },
+        {
+          "command": "inimark.toggleMarkdownStylePanel",
           "when": "activeCustomEditorId == 'inimark.markdownEditor'",
           "group": "navigation"
         }

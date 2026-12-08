@@ -21,6 +21,11 @@ export class DocumentSyncManager {
     showLevels: boolean;
     expandToLevel: number;
   };
+  private readonly getMarkdownStylePrefs: () => {
+    colors: Record<string, string>;
+    opacities: Record<string, number>;
+    radii: Record<string, number>;
+  };
   // Serialize async message handling so edits land before subsequent undo/redo/save
   private messageQueue: Promise<void> = Promise.resolve();
 
@@ -37,6 +42,11 @@ export class DocumentSyncManager {
       showLevels: boolean;
       expandToLevel: number;
     } = () => ({ visible: false, width: 220, showLevels: false, expandToLevel: 6 }),
+    getMarkdownStylePrefs: () => {
+      colors: Record<string, string>;
+      opacities: Record<string, number>;
+      radii: Record<string, number>;
+    } = () => ({ colors: {}, opacities: {}, radii: {} }),
   ) {
     this.document = document;
     this.webview = webview;
@@ -45,6 +55,7 @@ export class DocumentSyncManager {
     this.workspaceRelativePath = workspaceRelativePath;
     this.getEditorMaxWidth = getEditorMaxWidth;
     this.getOutlinePrefs = getOutlinePrefs;
+    this.getMarkdownStylePrefs = getMarkdownStylePrefs;
   }
 
   async handleWebviewMessage(msg: WebviewToExtensionMessage): Promise<void> {
@@ -73,6 +84,7 @@ export class DocumentSyncManager {
           outlineWidth: outline.width,
           outlineShowLevels: outline.showLevels,
           outlineExpandToLevel: outline.expandToLevel,
+          markdownStyle: this.getMarkdownStylePrefs(),
         });
         break;
       }

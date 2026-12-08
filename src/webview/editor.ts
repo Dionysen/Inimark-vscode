@@ -19,6 +19,7 @@ import { GfmAlertExtension } from './gfmAlert';
 import { SlashMenuExtension } from './slashMenu';
 import { LlmCommentMark } from './llmCommentMark';
 import { TableShortcutsExtension } from './tableShortcuts';
+import { YamlFrontMatter } from './yamlFrontMatter';
 
 const lowlight = createLowlight(common);
 
@@ -140,6 +141,7 @@ export function createEditor(element: HTMLElement): Editor {
       SlashMenuExtension,
       LocalImage,
       LlmCommentMark,
+      YamlFrontMatter,
     ],
     editorProps: {
       attributes: {

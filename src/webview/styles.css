@@ -53,16 +53,25 @@ body.outline-resizing #editor {
   min-height: 200px;
   padding-bottom: calc(100vh - 80px);
 
-  /* Markdown chrome — colors stay on VS Code theme tokens; tweak spacing/radius here */
+  /* Markdown chrome — defaults match MARKDOWN_STYLE_DEFAULTS; panel may override */
   --md-inline-code-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.15));
-  --md-inline-code-fg: var(--vscode-textPreformat-foreground, var(--vscode-editor-foreground));
-  --md-inline-code-border: var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
-  --md-inline-code-radius: 4px;
-  --md-codeblock-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.1));
-  --md-codeblock-border: var(--vscode-widget-border, var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.4)));
-  --md-codeblock-radius: 8px;
+  --md-inline-code-fg: var(--vscode-editor-foreground);
+  --md-inline-code-radius: 2px;
+  --md-codeblock-bg: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.1));
+  --md-codeblock-border: color-mix(in srgb, var(--vscode-textPreformat-foreground, rgba(128, 128, 128, 0.8)) 10%, transparent);
+  --md-codeblock-radius: 2px;
   --md-codeblock-padding: 12px 14px;
   --md-codeblock-margin: 0.75em 0;
+  --md-link-fg: var(--vscode-textLink-foreground);
+  --md-heading-fg: var(--vscode-editor-foreground);
+  --md-blockquote-fg: var(--vscode-textBlockQuote-foreground, inherit);
+  --md-blockquote-bg: color-mix(in srgb, var(--vscode-editor-foreground) 5%, transparent);
+  --md-blockquote-border: color-mix(in srgb, var(--vscode-editor-foreground) 70%, transparent);
+  --md-blockquote-radius: 0px;
+  --md-frontmatter-fg: var(--vscode-descriptionForeground, var(--vscode-editor-foreground));
+  --md-frontmatter-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.1));
+  --md-frontmatter-border: var(--vscode-widget-border, rgba(128, 128, 128, 0.4));
+  --md-frontmatter-radius: 2px;
 }
 
 .ProseMirror > * + * {
@@ -74,6 +83,15 @@ body.outline-resizing #editor {
 }
 
 /* Headings */
+.ProseMirror h1,
+.ProseMirror h2,
+.ProseMirror h3,
+.ProseMirror h4,
+.ProseMirror h5,
+.ProseMirror h6 {
+  color: var(--md-heading-fg);
+}
+
 .ProseMirror h1 {
   font-size: 2em;
   font-weight: 700;
@@ -112,7 +130,7 @@ body.outline-resizing #editor {
 /* Links */
 .ProseMirror a,
 .ProseMirror .editor-link {
-  color: var(--vscode-textLink-foreground);
+  color: var(--md-link-fg);
   text-decoration: none;
   cursor: pointer;
 }
@@ -142,7 +160,7 @@ body.outline-resizing #editor {
 .ProseMirror code {
   background: var(--md-inline-code-bg);
   color: var(--md-inline-code-fg);
-  border: 1px solid var(--md-inline-code-border);
+  border: none;
   border-radius: var(--md-inline-code-radius);
   padding: 0.1em 0.35em;
   font-family: var(--vscode-editor-font-family, 'Menlo', 'Monaco', monospace);
@@ -576,11 +594,28 @@ body.outline-resizing #editor {
 
 /* Blockquotes */
 .ProseMirror blockquote {
-  border-left: 3px solid var(--vscode-textBlockQuote-border, rgba(128,128,128,0.4));
+  border-left: 3px solid var(--md-blockquote-border);
   margin: 0.75em 0;
   padding: 0.25em 0 0.25em 1em;
-  color: var(--vscode-textBlockQuote-foreground, inherit);
+  color: var(--md-blockquote-fg);
+  background: var(--md-blockquote-bg);
+  border-radius: var(--md-blockquote-radius);
   opacity: 0.85;
+}
+
+/* YAML front matter */
+.ProseMirror .yaml-front-matter,
+.ProseMirror div[data-type="yaml-front-matter"] {
+  color: var(--md-frontmatter-fg);
+  background: var(--md-frontmatter-bg);
+  border: 1px solid var(--md-frontmatter-border);
+  border-radius: var(--md-frontmatter-radius);
+  padding: 10px 12px;
+  margin: 0 0 1em;
+  font-family: var(--vscode-editor-font-family, 'Menlo', 'Monaco', monospace);
+  font-size: 0.85em;
+  white-space: pre-wrap;
+  line-height: 1.45;
 }
 
 .ProseMirror blockquote p {
@@ -741,7 +776,7 @@ body.outline-resizing #editor {
 .ProseMirror td .editor-link,
 .ProseMirror th a,
 .ProseMirror th .editor-link {
-  color: var(--vscode-textLink-foreground);
+  color: var(--md-link-fg);
   text-decoration: underline;
   text-decoration-color: rgba(55, 148, 255, 0.4);
   text-underline-offset: 2px;
@@ -1902,3 +1937,155 @@ body.outline-resizing #editor {
 .outline-h4 { padding-left: 38px; }
 .outline-h5 { padding-left: 48px; }
 .outline-h6 { padding-left: 58px; }
+
+/* Markdown style panel */
+.md-style-panel {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 80;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  display: flex;
+  flex-direction: column;
+  background: var(--vscode-editorWidget-background, var(--vscode-sideBar-background, #252526));
+  color: var(--vscode-editorWidget-foreground, var(--vscode-foreground));
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.45));
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.md-style-panel[hidden] {
+  display: none !important;
+}
+
+.md-style-header {
+  flex: 0 0 auto;
+  height: 36px;
+  padding: 0 8px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+}
+
+.md-style-title {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--vscode-descriptionForeground);
+}
+
+.md-style-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.md-style-reset,
+.md-style-close {
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.md-style-reset {
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+.md-style-close {
+  width: 22px;
+  height: 22px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.md-style-reset:hover,
+.md-style-close:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(255, 255, 255, 0.08));
+}
+
+.md-style-body {
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 10px 12px 14px;
+}
+
+.md-style-section {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vscode-descriptionForeground);
+  margin: 10px 0 6px;
+}
+
+.md-style-section:first-child {
+  margin-top: 0;
+}
+
+.md-style-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.md-style-label {
+  font-size: 12px;
+}
+
+.md-style-select,
+.md-style-number,
+.md-style-opacity-input {
+  border: 1px solid var(--vscode-input-border, rgba(128, 128, 128, 0.4));
+  border-radius: 4px;
+  background: var(--vscode-input-background, #3c3c3c);
+  color: var(--vscode-input-foreground, inherit);
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+
+.md-style-select,
+.md-style-number {
+  width: 100%;
+}
+
+.md-style-color-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.md-style-opacity {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+  white-space: nowrap;
+}
+
+.md-style-opacity-input {
+  width: 58px;
+  padding: 5px 4px;
+  text-align: right;
+}
+
+.md-style-opacity-input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.md-style-swatch-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
