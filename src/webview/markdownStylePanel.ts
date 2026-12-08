@@ -287,7 +287,7 @@ export class MarkdownStylePanel {
     const hint = document.createElement('div');
     hint.className = 'md-style-hint';
     hint.textContent =
-      'Empty = original look (body: workbench font/size + line-height 1.6 + block spacing 0.75em; code: editor.fontFamily + relative sizes). Ctrl+scroll changes both sizes only.';
+      'Empty = original look (body: workbench font/size + line-height 1.6; body-block spacing 0.75em; code: editor.fontFamily + relative sizes). Block spacing does not change headings. Ctrl+scroll changes both sizes only.';
     this.body.appendChild(hint);
 
     this.body.appendChild(
@@ -326,7 +326,7 @@ export class MarkdownStylePanel {
     );
     this.body.appendChild(
       this.buildNullableNumberRow(
-        'Block spacing (em)',
+        'Body block spacing (em)',
         this.fonts.blockSpacing,
         { min: 0, max: 3, step: 0.05, placeholder: '0.75' },
         (v) => this.patchFonts({ blockSpacing: v }),

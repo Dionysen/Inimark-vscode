@@ -87,10 +87,9 @@ body.outline-resizing #editor {
   line-height: var(--md-body-line-height);
 }
 
-/* Top-level vertical rhythm — Fonts "Block spacing" owns margin-top.
-   Double `.ProseMirror` raises specificity above element rules like
-   `.ProseMirror pre { margin: 0 }` / `.ProseMirror h1 { margin-top: … }`. */
-.ProseMirror.ProseMirror > * + * {
+/* Body-block vertical rhythm — Fonts "Block spacing" (not headings).
+   Double `.ProseMirror` beats element margin rules; headings are excluded. */
+.ProseMirror.ProseMirror > * + *:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
   margin-top: var(--md-block-spacing);
 }
 
@@ -98,7 +97,7 @@ body.outline-resizing #editor {
   margin-top: 0;
 }
 
-/* Headings */
+/* Headings — fixed rhythm (not controlled by Block spacing) */
 .ProseMirror h1,
 .ProseMirror h2,
 .ProseMirror h3,
@@ -106,29 +105,36 @@ body.outline-resizing #editor {
 .ProseMirror h5,
 .ProseMirror h6 {
   color: var(--md-heading-fg);
-  margin-bottom: 0;
 }
 
 .ProseMirror h1 {
   font-size: 2em;
   font-weight: 700;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
   line-height: 1.2;
 }
 
 .ProseMirror h2 {
   font-size: 1.5em;
   font-weight: 600;
+  margin-top: 1.3em;
+  margin-bottom: 0.4em;
   line-height: 1.25;
 }
 
 .ProseMirror h3 {
   font-size: 1.25em;
   font-weight: 600;
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
 }
 
 .ProseMirror h4, .ProseMirror h5, .ProseMirror h6 {
   font-size: 1em;
   font-weight: 600;
+  margin-top: 1em;
+  margin-bottom: 0.3em;
 }
 
 /* Paragraphs — do not set margin-top (sibling rule owns it) */

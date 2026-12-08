@@ -18,7 +18,7 @@ When you open a `.md` file for the first time, click the **"Toggle raw markdown"
 
 - **WYSIWYG editing** — rich-text editing for `.md` files, no split pane needed
 - **Document outline** — title-bar button or `Ctrl/Cmd+Shift+O` opens a bordered right outline of H1–H6 (occupies width); header actions toggle level badges, expand/collapse, and expand-to depth; click to jump and select
-- **Markdown style** — title-bar button opens a Style | Fonts panel: theme-token colors/radii, plus body/code fonts, sizes, line height, and block spacing (empty = original look: workbench body font/size, 1.6 line-height, 0.75em block spacing, editor code font + relative sizes); `Ctrl/Cmd+wheel` changes both sizes; prefs are global
+- **Markdown style** — title-bar button opens a Style | Fonts panel: theme-token colors/radii, plus body/code fonts, sizes, line height, and body-block spacing (empty = original look: workbench body font/size, 1.6 line-height, 0.75em body-block spacing, fixed heading margins, editor code font + relative sizes); `Ctrl/Cmd+wheel` changes both sizes; prefs are global
 - **GFM support** — tables, task lists, strikethrough, and fenced code blocks with syntax highlighting
 - **Code block language** — when a code block is focused, a bottom-right language field with autocomplete sets the fence language (`js`, `ts`, `python`, …)
 - **Full theme integration** — adapts to light, dark, and high-contrast VS Code themes
