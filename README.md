@@ -17,7 +17,7 @@ When you open a `.md` file for the first time, click the **"Toggle raw markdown"
 ## Features
 
 - **WYSIWYG editing** — rich-text editing for `.md` files, no split pane needed
-- **Document outline** — title-bar button or `Ctrl/Cmd+Shift+O` opens a right sidebar of H1–H6; click to jump and select
+- **Document outline** — title-bar button or `Ctrl/Cmd+Shift+O` opens a floating bordered outline of H1–H6; click to jump and select
 - **GFM support** — tables, task lists, strikethrough, and fenced code blocks with syntax highlighting
 - **Code block language** — when a code block is focused, a bottom-right language field with autocomplete sets the fence language (`js`, `ts`, `python`, …)
 - **Full theme integration** — adapts to light, dark, and high-contrast VS Code themes

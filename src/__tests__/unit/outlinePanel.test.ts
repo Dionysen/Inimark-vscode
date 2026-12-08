@@ -53,15 +53,13 @@ describe('collectHeadings', () => {
 describe('OutlinePanel', () => {
   beforeEach(() => {
     document.body.innerHTML = `
-      <div id="work-area">
-        <div id="editor-scroll"><div id="editor"></div></div>
-        <aside id="outline-panel" class="outline-panel" hidden>
-          <div class="outline-resize" data-outline-resize></div>
-          <div class="outline-header">Outline</div>
-          <div class="outline-empty" hidden>No headings</div>
-          <div class="outline-list" role="list"></div>
-        </aside>
-      </div>
+      <div id="editor"></div>
+      <aside id="outline-panel" class="outline-panel" hidden>
+        <div class="outline-resize" data-outline-resize></div>
+        <div class="outline-header">Outline</div>
+        <div class="outline-empty" hidden>No headings</div>
+        <div class="outline-list" role="list"></div>
+      </aside>
     `;
   });
 
