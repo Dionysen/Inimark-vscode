@@ -52,6 +52,17 @@ body.outline-resizing #editor {
   outline: none;
   min-height: 200px;
   padding-bottom: calc(100vh - 80px);
+
+  /* Markdown chrome — colors stay on VS Code theme tokens; tweak spacing/radius here */
+  --md-inline-code-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.15));
+  --md-inline-code-fg: var(--vscode-textPreformat-foreground, var(--vscode-editor-foreground));
+  --md-inline-code-border: var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+  --md-inline-code-radius: 4px;
+  --md-codeblock-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.1));
+  --md-codeblock-border: var(--vscode-widget-border, var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.4)));
+  --md-codeblock-radius: 8px;
+  --md-codeblock-padding: 12px 14px;
+  --md-codeblock-margin: 0.75em 0;
 }
 
 .ProseMirror > * + * {
@@ -129,19 +140,22 @@ body.outline-resizing #editor {
 
 /* Inline code */
 .ProseMirror code {
-  background: var(--vscode-textCodeBlock-background, rgba(128,128,128,0.15));
-  border-radius: 3px;
-  padding: 0.15em 0.3em;
+  background: var(--md-inline-code-bg);
+  color: var(--md-inline-code-fg);
+  border: 1px solid var(--md-inline-code-border);
+  border-radius: var(--md-inline-code-radius);
+  padding: 0.1em 0.35em;
   font-family: var(--vscode-editor-font-family, 'Menlo', 'Monaco', monospace);
   font-size: 0.9em;
 }
 
 /* Code blocks — wrap long lines by default */
 .ProseMirror pre {
-  background: var(--vscode-textCodeBlock-background, rgba(128,128,128,0.1));
-  border-radius: 6px;
-  padding: 16px;
-  margin: 0.75em 0;
+  background: var(--md-codeblock-bg);
+  border: 1px solid var(--md-codeblock-border);
+  border-radius: var(--md-codeblock-radius);
+  padding: var(--md-codeblock-padding);
+  margin: var(--md-codeblock-margin);
   overflow-x: visible;
   white-space: pre-wrap !important;
   word-break: break-word;
@@ -154,6 +168,7 @@ body.outline-resizing #editor {
   word-break: break-word;
   overflow-wrap: anywhere;
   background: none;
+  border: none;
   padding: 0;
   font-size: 0.875em;
   color: inherit;

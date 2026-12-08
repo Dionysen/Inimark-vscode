@@ -10,6 +10,8 @@ parent: goal-inimark
 
 Owns the TipTap editor surface and in-webview chrome that is local to the open document: context menus, table toolbar, search, comment/LLM overlays, and the **document outline** sidebar.
 
+Markdown chrome (inline code / fenced blocks) uses local `--md-*` CSS variables mapped to `--vscode-*` tokens so spacing/radius can change without hard-coding theme colors.
+
 ## Boundary
 
 - **Allowed**: read the live ProseMirror document; post messages to the extension host for persistence and commands; style against VS Code CSS variables.
