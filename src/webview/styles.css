@@ -87,11 +87,18 @@ body.outline-resizing #editor {
   line-height: var(--md-body-line-height);
 }
 
-/* Body-block vertical rhythm — Fonts "Block spacing" (not headings/tables).
-   Double `.ProseMirror` beats `.ProseMirror p { margin: 0 }` so top-level
-   body blocks still pick up --md-block-spacing; nested copy (e.g. table cells)
-   keeps margin: 0 and is not controlled by Block spacing. */
-.ProseMirror.ProseMirror > * + *:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(table):not(.tableWrapper) {
+/* Body-block vertical rhythm — Fonts "Block spacing".
+   Whitelist only (never table / .tableWrapper / headings). Double `.ProseMirror`
+   beats `.ProseMirror p { margin: 0 }` for top-level body blocks. */
+.ProseMirror.ProseMirror > * + p,
+.ProseMirror.ProseMirror > * + ul,
+.ProseMirror.ProseMirror > * + ol,
+.ProseMirror.ProseMirror > * + pre,
+.ProseMirror.ProseMirror > * + blockquote,
+.ProseMirror.ProseMirror > * + hr,
+.ProseMirror.ProseMirror > * + img,
+.ProseMirror.ProseMirror > * + .yaml-front-matter,
+.ProseMirror.ProseMirror > * + div[data-type="yaml-front-matter"] {
   margin-top: var(--md-block-spacing);
 }
 
@@ -804,7 +811,8 @@ body.outline-resizing #editor {
   flex: 1;
 }
 
-/* Tables — fixed outer rhythm (not Block spacing); cell copy uses p { margin: 0 } */
+/* Tables — fixed outer rhythm (not Block spacing); cell copy uses p { margin: 0 }.
+   TipTap uses a bare <table> when resizable is false (no .tableWrapper node view). */
 .ProseMirror .tableWrapper {
   margin: 0.75em 0;
 }
@@ -812,8 +820,13 @@ body.outline-resizing #editor {
 .ProseMirror table {
   border-collapse: collapse;
   width: 100%;
-  margin: 0;
+  margin: 0.75em 0;
   overflow: hidden;
+}
+
+.ProseMirror.ProseMirror > table:first-child,
+.ProseMirror.ProseMirror > .tableWrapper:first-child {
+  margin-top: 0;
 }
 
 .ProseMirror th > * + *,
