@@ -18,17 +18,17 @@ When you open a `.md` file for the first time, click the **"Toggle raw markdown"
 
 - **WYSIWYG editing** — rich-text editing for `.md` files, no split pane needed
 - **Document outline** — title-bar button or `Ctrl/Cmd+Shift+O` opens a bordered right outline of H1–H6 (occupies width); header actions toggle level badges, expand/collapse, and expand-to depth; click to jump and select
-- **Markdown style** — title-bar button opens a panel to map Markdown chrome (code, quote, links, headings, YAML front matter) to VS Code theme tokens and tweak corner radii; prefs are global and follow theme changes
+- **Markdown style** — title-bar button opens a Style | Fonts panel: theme-token colors/radii, plus body/code fonts and sizes (empty = original look: workbench body font/size, editor code font + relative sizes); `Ctrl/Cmd+wheel` changes both sizes; prefs are global
 - **GFM support** — tables, task lists, strikethrough, and fenced code blocks with syntax highlighting
 - **Code block language** — when a code block is focused, a bottom-right language field with autocomplete sets the fence language (`js`, `ts`, `python`, …)
 - **Full theme integration** — adapts to light, dark, and high-contrast VS Code themes
 - **Native undo/redo** — keystrokes batch into groups with VS Code / Word timing (500 ms pause breaks a group); edits land in the document immediately so `files.autoSave` fires with no extra delay
 - **Toggle view** — switch between visual and raw markdown with `Shift+Cmd+M`
-- **Link insertion** — `Cmd+K` overlay for quick link creation
+- **Link insertion** — link overlay from the context menu (not `Ctrl/Cmd+K`, so VS Code keychords like Color Theme still work)
 - **Table shortcuts** — Typora-compatible keys: `Ctrl+Enter` inserts a row below, `Ctrl+Shift+Enter` above, `Ctrl+Backspace` removes a row, `Ctrl+Alt+Enter` / `Ctrl+Alt+Backspace` handle columns
 - **Table toolbar** — a grip at the table's top-left corner (shown while editing or hovering a table) opens a panel with row/column insert and delete, merge or split, header toggle, exact row/column counts and delete table; new cells receive the caret
 - **Rich context menu** — right-click inside the editor for an icon toolbar plus Heading / Insert / Callout / Copy-as submenus (`Ctrl+C` formatted, `Ctrl+Shift+C` raw Markdown)
-- **GFM alert callouts** — `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!CAUTION]` blocks with distinct colours and icons
+- **GFM alert callouts** — `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!DANGER]` (CAUTION maps to warning), with Inimark-web Material icons
 - **PR review comments** — view, reply, and create GitHub PR comments inline with batch draft submission (requires [`gh` CLI](https://cli.github.com))
 - **LLM Assist mode** — annotate blocks or text selections with structured comments, then copy a machine-readable payload (file path, quoted source lines, and feedback) for pasting into an LLM chat
 - **Real-time sync** — edits from other extensions or external tools appear instantly

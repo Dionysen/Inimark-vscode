@@ -15,10 +15,23 @@ import {
   type MarkdownRadiusKey,
   type MarkdownStylePrefs,
 } from '../shared/markdownStylePrefs';
+import {
+  FONT_CSS_VAR_NAMES,
+  MARKDOWN_FONT_DEFAULTS,
+  MARKDOWN_FONT_SIZE_MAX,
+  MARKDOWN_FONT_SIZE_MIN,
+  MARKDOWN_FONT_SIZE_STEP,
+  bumpMarkdownFontSizes,
+  markdownFontToCssVars,
+  normalizeMarkdownFontPrefs,
+  type MarkdownFontPrefs,
+} from '../shared/markdownFontPrefs';
 
 interface VsCodeApi {
   postMessage(message: unknown): void;
 }
+
+type StyleTab = 'style' | 'fonts';
 
 function readTokenColor(token: string): string {
   const cssVar = themeTokenToCssVar(token);
@@ -26,12 +39,31 @@ function readTokenColor(token: string): string {
   return value || 'transparent';
 }
 
+function readPx(el: Element | null, fallback: number): number {
+  if (!el) return fallback;
+  const px = parseFloat(getComputedStyle(el).fontSize);
+  return Number.isFinite(px) && px > 0 ? Math.round(px) : fallback;
+}
+
+function readFontBaselines(): { body: number; code: number } {
+  const prose = document.querySelector('.ProseMirror');
+  const body = readPx(prose, 14);
+  const codeEl =
+    prose?.querySelector('pre code') ??
+    prose?.querySelector('code') ??
+    prose;
+  const code = readPx(codeEl, Math.round(body * 0.9));
+  return { body, code };
+}
+
 export class MarkdownStylePanel {
   private readonly panel: HTMLElement | null;
   private readonly body: HTMLElement | null;
   private readonly vscode: VsCodeApi;
   private prefs: MarkdownStylePrefs = normalizeMarkdownStylePrefs(MARKDOWN_STYLE_DEFAULTS);
+  private fonts: MarkdownFontPrefs = normalizeMarkdownFontPrefs(MARKDOWN_FONT_DEFAULTS);
   private visible = false;
+  private tab: StyleTab = 'style';
 
   constructor(vscode: VsCodeApi) {
     this.vscode = vscode;
@@ -42,17 +74,32 @@ export class MarkdownStylePanel {
       this.setVisible(false);
     });
     this.panel?.querySelector('[data-md-style-reset]')?.addEventListener('click', () => {
-      this.applyPrefs({
-        colors: { ...MARKDOWN_STYLE_DEFAULTS.colors },
-        opacities: { ...MARKDOWN_STYLE_DEFAULTS.opacities },
-        radii: { ...MARKDOWN_STYLE_DEFAULTS.radii },
-      });
-      this.persist();
+      if (this.tab === 'fonts') {
+        this.applyFonts(MARKDOWN_FONT_DEFAULTS);
+        this.persistFonts();
+      } else {
+        this.applyPrefs({
+          colors: { ...MARKDOWN_STYLE_DEFAULTS.colors },
+          opacities: { ...MARKDOWN_STYLE_DEFAULTS.opacities },
+          radii: { ...MARKDOWN_STYLE_DEFAULTS.radii },
+        });
+        this.persistStyle();
+      }
       this.render();
     });
 
+    this.panel?.querySelectorAll('[data-md-style-tab]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const next = (el as HTMLElement).dataset.mdStyleTab;
+        if (next === 'style' || next === 'fonts') this.setTab(next);
+      });
+    });
+
     this.render();
-    requestAnimationFrame(() => this.applyCssVars());
+    requestAnimationFrame(() => {
+      this.applyCssVars();
+      this.applyFontCssVars();
+    });
   }
 
   toggle(): void {
@@ -70,7 +117,33 @@ export class MarkdownStylePanel {
   applyPrefs(input: unknown): void {
     this.prefs = normalizeMarkdownStylePrefs(input);
     this.applyCssVars();
-    if (this.visible) this.render();
+    if (this.visible && this.tab === 'style') this.render();
+  }
+
+  applyFonts(input: unknown): void {
+    this.fonts = normalizeMarkdownFontPrefs(input);
+    this.applyFontCssVars();
+    if (this.visible && this.tab === 'fonts') this.render();
+  }
+
+  /** Ctrl+wheel: bump body + code size together and persist. */
+  bumpFontSizes(deltaSteps: number): void {
+    if (!deltaSteps) return;
+    const delta = deltaSteps * MARKDOWN_FONT_SIZE_STEP;
+    const baseline = readFontBaselines();
+    this.fonts = bumpMarkdownFontSizes(this.fonts, delta, baseline.body, baseline.code);
+    this.applyFontCssVars();
+    this.persistFonts();
+    if (this.visible && this.tab === 'fonts') this.render();
+  }
+
+  private setTab(tab: StyleTab): void {
+    this.tab = tab;
+    this.panel?.querySelectorAll('[data-md-style-tab]').forEach((el) => {
+      const selected = (el as HTMLElement).dataset.mdStyleTab === tab;
+      el.setAttribute('aria-selected', selected ? 'true' : 'false');
+    });
+    this.render();
   }
 
   private applyCssVars(): void {
@@ -90,12 +163,36 @@ export class MarkdownStylePanel {
     }
   }
 
-  private persist(): void {
+  private applyFontCssVars(): void {
+    const target = document.querySelector('.ProseMirror') as HTMLElement | null;
+    if (!target) return;
+
+    for (const name of FONT_CSS_VAR_NAMES) {
+      target.style.removeProperty(name);
+    }
+
+    const vars = markdownFontToCssVars(this.fonts);
+    for (const [name, value] of Object.entries(vars)) {
+      target.style.setProperty(name, value);
+    }
+  }
+
+  private persistStyle(): void {
     this.vscode.postMessage({
       type: 'markdownStyleUpdate',
       colors: this.prefs.colors,
       opacities: this.prefs.opacities,
       radii: this.prefs.radii,
+    });
+  }
+
+  private persistFonts(): void {
+    this.vscode.postMessage({
+      type: 'markdownFontsUpdate',
+      bodyFont: this.fonts.bodyFont,
+      codeFont: this.fonts.codeFont,
+      bodySize: this.fonts.bodySize,
+      codeSize: this.fonts.codeSize,
     });
   }
 
@@ -122,7 +219,7 @@ export class MarkdownStylePanel {
       radii: this.prefs.radii,
     });
     this.applyCssVars();
-    this.persist();
+    this.persistStyle();
     if (this.visible) this.render();
   }
 
@@ -134,7 +231,7 @@ export class MarkdownStylePanel {
       radii: this.prefs.radii,
     });
     this.applyCssVars();
-    this.persist();
+    this.persistStyle();
   }
 
   private setRadius(key: MarkdownRadiusKey, value: number): void {
@@ -144,12 +241,24 @@ export class MarkdownStylePanel {
       radii: { ...this.prefs.radii, [key]: value },
     });
     this.applyCssVars();
-    this.persist();
+    this.persistStyle();
+  }
+
+  private patchFonts(patch: Partial<MarkdownFontPrefs>): void {
+    this.fonts = normalizeMarkdownFontPrefs({ ...this.fonts, ...patch });
+    this.applyFontCssVars();
+    this.persistFonts();
+    if (this.visible) this.render();
   }
 
   private render(): void {
     if (!this.body) return;
     this.body.replaceChildren();
+
+    if (this.tab === 'fonts') {
+      this.renderFontsTab();
+      return;
+    }
 
     const colorsTitle = document.createElement('div');
     colorsTitle.className = 'md-style-section';
@@ -168,6 +277,108 @@ export class MarkdownStylePanel {
     for (const key of MARKDOWN_RADIUS_KEYS) {
       this.body.appendChild(this.buildRadiusRow(key));
     }
+  }
+
+  private renderFontsTab(): void {
+    if (!this.body) return;
+
+    const hint = document.createElement('div');
+    hint.className = 'md-style-hint';
+    hint.textContent =
+      'Empty = original look (body: workbench font/size; code: editor.fontFamily + relative sizes). Ctrl+scroll changes both sizes.';
+    this.body.appendChild(hint);
+
+    this.body.appendChild(
+      this.buildFontTextRow(
+        'Body font',
+        this.fonts.bodyFont,
+        'vscode-font-family',
+        (v) => this.patchFonts({ bodyFont: v }),
+      ),
+    );
+    this.body.appendChild(
+      this.buildFontTextRow(
+        'Code font',
+        this.fonts.codeFont,
+        'editor.fontFamily',
+        (v) => this.patchFonts({ codeFont: v }),
+      ),
+    );
+    this.body.appendChild(
+      this.buildFontSizeRow('Body size (px)', this.fonts.bodySize, (v) =>
+        this.patchFonts({ bodySize: v }),
+      ),
+    );
+    this.body.appendChild(
+      this.buildFontSizeRow('Code size (px)', this.fonts.codeSize, (v) =>
+        this.patchFonts({ codeSize: v }),
+      ),
+    );
+
+    const resetFonts = document.createElement('button');
+    resetFonts.type = 'button';
+    resetFonts.className = 'md-style-follow';
+    resetFonts.textContent = 'Use original fonts';
+    resetFonts.addEventListener('click', () => {
+      this.applyFonts(MARKDOWN_FONT_DEFAULTS);
+      this.persistFonts();
+      this.render();
+    });
+    this.body.appendChild(resetFonts);
+  }
+
+  private buildFontTextRow(
+    labelText: string,
+    value: string,
+    placeholder: string,
+    onChange: (value: string) => void,
+  ): HTMLElement {
+    const row = document.createElement('div');
+    row.className = 'md-style-row';
+
+    const label = document.createElement('label');
+    label.className = 'md-style-label';
+    label.textContent = labelText;
+
+    const input = document.createElement('input');
+    input.className = 'md-style-text';
+    input.type = 'text';
+    input.placeholder = placeholder;
+    input.value = value;
+    input.spellcheck = false;
+    input.addEventListener('change', () => onChange(input.value.trim()));
+
+    row.append(label, input);
+    return row;
+  }
+
+  private buildFontSizeRow(
+    labelText: string,
+    value: number | null,
+    onChange: (value: number | null) => void,
+  ): HTMLElement {
+    const row = document.createElement('div');
+    row.className = 'md-style-row';
+
+    const label = document.createElement('label');
+    label.className = 'md-style-label';
+    label.textContent = labelText;
+
+    const input = document.createElement('input');
+    input.className = 'md-style-number';
+    input.type = 'number';
+    input.min = String(MARKDOWN_FONT_SIZE_MIN);
+    input.max = String(MARKDOWN_FONT_SIZE_MAX);
+    input.step = String(MARKDOWN_FONT_SIZE_STEP);
+    input.placeholder = 'default';
+    if (value !== null) input.value = String(value);
+    input.addEventListener('change', () => {
+      if (input.value.trim() === '') onChange(null);
+      else onChange(Number(input.value));
+    });
+
+    row.append(label, input);
+    return row;
   }
 
   private buildColorRow(key: MarkdownColorKey): HTMLElement {

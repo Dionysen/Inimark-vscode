@@ -96,6 +96,10 @@ window.addEventListener('message', (event: MessageEvent) => {
     if (markdownStyle) {
       markdownStylePanel.applyPrefs(markdownStyle);
     }
+    const markdownFonts = (data as { markdownFonts?: unknown }).markdownFonts;
+    if (markdownFonts) {
+      markdownStylePanel.applyFonts(markdownFonts);
+    }
   }
 
   // Capture raw markdown from the extension side BEFORE syncClient.handleMessage
@@ -508,5 +512,17 @@ editor.on('update', () => {
     }
   }
 });
+
+// Ctrl/Cmd + mouse wheel → bump body + code font sizes together (persisted).
+editorElement.addEventListener(
+  'wheel',
+  (e: WheelEvent) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 1 : e.deltaY > 0 ? -1 : 0;
+    if (delta) markdownStylePanel.bumpFontSizes(delta);
+  },
+  { passive: false },
+);
 
 syncClient.init();

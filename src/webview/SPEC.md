@@ -51,9 +51,17 @@ Opening `---` … `---` is lifted into a `yamlFrontMatter` TipTap text block (fe
 
 `> [!TYPE]` folds into blockquote `alert` / `alertSource` attrs (marker hidden in WYSIWYG) and renders with the same `.md-alert*` Material admonition chrome as the desktop/web editor. Kinds: note / tip / important / warning / danger; `CAUTION` and `WARN` normalize to warning. Serialization writes `> [!TYPE]` back.
 
+### Webview must not steal `Ctrl/Cmd+K`
+
+VS Code uses `Ctrl/Cmd+K` as a keychord prefix (e.g. Color Theme is `Ctrl+K Ctrl+T`). The link dialog is opened from the context menu, not via `Mod-k`, so workbench chords still reach the host.
+
+### Fonts tab defaults to the pre-feature look
+
+The Markdown style panel has **Style** and **Fonts** tabs. Fonts stores body/code `font-family` and px sizes in `globalState` (`inimark.markdownFonts`). Empty/null keeps the original stylesheet: body uses workbench `--vscode-font-family` / `--vscode-font-size`; code uses `--vscode-editor-font-family` with relative sizes (inline `0.9em`, block `0.875em`). `Ctrl/Cmd+wheel` materializes sizes then bumps both by 1px (clamped) and persists.
+
 ## Known limitations
 
 - Outline entries are not filterable/searchable.
-- Width / outline / markdown-style prefs are not synced through Settings Sync as named settings (globalState only).
+- Width / outline / markdown-style / font prefs are not synced through Settings Sync as named settings (globalState only).
 - YAML front matter is free text (no schema validation) and has no always-on empty-state chip.
 - Syntax-highlight token colors and callout per-type colors are not user-mappable in the style panel (callouts use fixed Material tones like web).

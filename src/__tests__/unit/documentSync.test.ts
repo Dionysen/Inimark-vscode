@@ -46,6 +46,7 @@ describe('handleWebviewMessage', () => {
       outlineShowLevels: false,
       outlineExpandToLevel: 6,
       markdownStyle: { colors: {}, opacities: {}, radii: {} },
+      markdownFonts: { bodyFont: '', codeFont: '', bodySize: null, codeSize: null },
     });
   });
 

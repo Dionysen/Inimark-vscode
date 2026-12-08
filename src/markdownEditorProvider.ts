@@ -4,6 +4,7 @@ import { DocumentSyncManager } from './sync/documentSync';
 import { CommentHandler } from './gh/commentHandler';
 import { getEditorMaxWidth } from './layoutConfig';
 import { getOutlinePrefs, setOutlinePrefs } from './outlineConfig';
+import { getMarkdownFontPrefs, setMarkdownFontPrefs } from './markdownFontConfig';
 import { getMarkdownStylePrefs, setMarkdownStylePrefs } from './markdownStyleConfig';
 
 interface PanelAnchorState {
@@ -90,6 +91,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       getEditorMaxWidth,
       () => getOutlinePrefs(this.context),
       () => getMarkdownStylePrefs(this.context),
+      () => getMarkdownFontPrefs(this.context),
     );
 
     // Create comment handler
@@ -126,6 +128,16 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           colors: (msg.colors && typeof msg.colors === 'object' ? msg.colors : {}) as Record<string, string>,
           opacities: (msg.opacities && typeof msg.opacities === 'object' ? msg.opacities : {}) as Record<string, number>,
           radii: (msg.radii && typeof msg.radii === 'object' ? msg.radii : {}) as Record<string, number>,
+        });
+        return;
+      }
+
+      if (msg.type === 'markdownFontsUpdate') {
+        void setMarkdownFontPrefs(this.context, {
+          bodyFont: typeof msg.bodyFont === 'string' ? msg.bodyFont : '',
+          codeFont: typeof msg.codeFont === 'string' ? msg.codeFont : '',
+          bodySize: msg.bodySize === null || typeof msg.bodySize === 'number' ? msg.bodySize : null,
+          codeSize: msg.codeSize === null || typeof msg.codeSize === 'number' ? msg.codeSize : null,
         });
         return;
       }
@@ -277,9 +289,13 @@ function getWebviewContent(
     <div class="md-style-header">
       <span class="md-style-title">Markdown style</span>
       <div class="md-style-header-actions">
-        <button type="button" class="md-style-reset" data-md-style-reset title="Reset to defaults">Reset</button>
+        <button type="button" class="md-style-reset" data-md-style-reset title="Reset current tab">Reset</button>
         <button type="button" class="md-style-close" data-md-style-close title="Close" aria-label="Close">×</button>
       </div>
+    </div>
+    <div class="md-style-tabs" role="tablist">
+      <button type="button" class="md-style-tab" role="tab" data-md-style-tab="style" aria-selected="true">Style</button>
+      <button type="button" class="md-style-tab" role="tab" data-md-style-tab="fonts" aria-selected="false">Fonts</button>
     </div>
     <div class="md-style-body" data-md-style-body></div>
   </aside>

@@ -18,6 +18,12 @@ export interface InitMessage {
     opacities?: Record<string, number>;
     radii?: Record<string, number>;
   };
+  markdownFonts?: {
+    bodyFont?: string;
+    codeFont?: string;
+    bodySize?: number | null;
+    codeSize?: number | null;
+  };
 }
 
 export interface ToggleMarkdownStylePanelMessage {
@@ -180,6 +186,14 @@ export interface MarkdownStyleUpdateMessage {
   radii: Record<string, number>;
 }
 
+export interface MarkdownFontsUpdateMessage {
+  type: 'markdownFontsUpdate';
+  bodyFont: string;
+  codeFont: string;
+  bodySize: number | null;
+  codeSize: number | null;
+}
+
 export type WebviewToExtensionMessage =
   | ReadyMessage
   | EditMessage
@@ -194,4 +208,5 @@ export type WebviewToExtensionMessage =
   | SubmitReviewMessage
   | SavePendingQueueMessage
   | OutlineStateUpdateMessage
-  | MarkdownStyleUpdateMessage;
+  | MarkdownStyleUpdateMessage
+  | MarkdownFontsUpdateMessage;

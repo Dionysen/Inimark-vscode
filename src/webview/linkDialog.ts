@@ -114,12 +114,4 @@ export function createLinkDialog(editor: Editor): () => void {
 
 export const LinkDialogExtension = Extension.create({
   name: 'linkDialog',
-  addKeyboardShortcuts() {
-    return {
-      'Mod-k': () => {
-        showLinkDialog(this.editor);
-        return true;
-      },
-    };
-  },
 });

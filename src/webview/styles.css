@@ -74,6 +74,14 @@ body.outline-resizing #editor {
   --md-frontmatter-bg: var(--vscode-textCodeBlock-background, rgba(128, 128, 128, 0.1));
   --md-frontmatter-border: var(--vscode-widget-border, rgba(128, 128, 128, 0.4));
   --md-frontmatter-radius: 2px;
+
+  /* Fonts — same as pre-Fonts-feature; panel / Ctrl+wheel may override */
+  --md-body-font: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  --md-body-size: var(--vscode-font-size, 16px);
+  --md-code-font: var(--vscode-editor-font-family, 'Menlo', 'Monaco', monospace);
+
+  font-family: var(--md-body-font);
+  font-size: var(--md-body-size);
 }
 
 .ProseMirror > * + * {
@@ -165,8 +173,8 @@ body.outline-resizing #editor {
   border: none;
   border-radius: var(--md-inline-code-radius);
   padding: 0.1em 0.35em;
-  font-family: var(--vscode-editor-font-family, 'Menlo', 'Monaco', monospace);
-  font-size: 0.9em;
+  font-family: var(--md-code-font);
+  font-size: var(--md-code-size, 0.9em);
 }
 
 /* Code blocks — wrap long lines by default */
@@ -190,7 +198,8 @@ body.outline-resizing #editor {
   background: none;
   border: none;
   padding: 0;
-  font-size: 0.875em;
+  font-family: var(--md-code-font);
+  font-size: var(--md-code-size, 0.875em);
   color: inherit;
   border-radius: 0;
 }
@@ -614,8 +623,8 @@ body.outline-resizing #editor {
   border-radius: var(--md-frontmatter-radius);
   padding: 10px 12px;
   margin: 0 0 1em;
-  font-family: var(--vscode-editor-font-family, 'Menlo', 'Monaco', monospace);
-  font-size: 0.85em;
+  font-family: var(--md-code-font);
+  font-size: var(--md-code-size, 0.85em);
   white-space: pre-wrap;
   line-height: 1.45;
   min-height: 1.45em;
@@ -1988,6 +1997,73 @@ body.outline-resizing #editor {
 
 .md-style-panel[hidden] {
   display: none !important;
+}
+
+.md-style-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.35));
+  flex-shrink: 0;
+}
+
+.md-style-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--vscode-descriptionForeground, var(--vscode-foreground));
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.md-style-tab[aria-selected="true"] {
+  color: var(--vscode-foreground);
+  border-bottom-color: var(--vscode-focusBorder, #007acc);
+}
+
+.md-style-tab:hover {
+  color: var(--vscode-foreground);
+}
+
+.md-style-text {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 3px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  font: inherit;
+  font-size: 12px;
+}
+
+.md-style-follow {
+  appearance: none;
+  border: 1px solid var(--vscode-button-secondaryBackground, transparent);
+  background: var(--vscode-button-secondaryBackground, transparent);
+  color: var(--vscode-button-secondaryForeground, var(--vscode-foreground));
+  border-radius: 3px;
+  font: inherit;
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.md-style-follow:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(128, 128, 128, 0.15));
+}
+
+.md-style-hint {
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+  margin: 4px 0 8px;
+  line-height: 1.35;
 }
 
 .md-style-header {
