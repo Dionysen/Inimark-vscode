@@ -1,8 +1,18 @@
 /** @vitest-environment happy-dom */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { collectHeadings, OutlinePanel } from '../../webview/outlinePanel';
-import { clampOutlineWidth, OUTLINE_DEFAULT_WIDTH } from '../../shared/outlinePrefs';
+import {
+  buildOutlineTree,
+  collectHeadings,
+  collectVisibleOutlineNodes,
+  OutlinePanel,
+} from '../../webview/outlinePanel';
+import {
+  clampOutlineExpandToLevel,
+  clampOutlineWidth,
+  OUTLINE_DEFAULT_EXPAND_TO_LEVEL,
+  OUTLINE_DEFAULT_WIDTH,
+} from '../../shared/outlinePrefs';
 
 function makeDoc(nodes: Array<{ level: number; text: string; pos: number }>) {
   return {
@@ -22,6 +32,15 @@ describe('clampOutlineWidth', () => {
     expect(clampOutlineWidth(999)).toBe(480);
     expect(clampOutlineWidth(221.6)).toBe(222);
     expect(clampOutlineWidth(Number.NaN)).toBe(OUTLINE_DEFAULT_WIDTH);
+  });
+});
+
+describe('clampOutlineExpandToLevel', () => {
+  it('clamps to 1–6', () => {
+    expect(clampOutlineExpandToLevel(0)).toBe(1);
+    expect(clampOutlineExpandToLevel(9)).toBe(6);
+    expect(clampOutlineExpandToLevel(3.2)).toBe(3);
+    expect(clampOutlineExpandToLevel(Number.NaN)).toBe(OUTLINE_DEFAULT_EXPAND_TO_LEVEL);
   });
 });
 
@@ -50,6 +69,32 @@ describe('collectHeadings', () => {
   });
 });
 
+describe('outline tree visibility', () => {
+  const entries = [
+    { level: 1, text: 'A', pos: 0 },
+    { level: 2, text: 'B', pos: 1 },
+    { level: 3, text: 'C', pos: 2 },
+    { level: 2, text: 'D', pos: 3 },
+  ];
+
+  it('builds parent/child relationships by heading level', () => {
+    const roots = buildOutlineTree(entries);
+    expect(roots).toHaveLength(1);
+    expect(roots[0].entry.text).toBe('A');
+    expect(roots[0].children.map((c) => c.entry.text)).toEqual(['B', 'D']);
+    expect(roots[0].children[0].children.map((c) => c.entry.text)).toEqual(['C']);
+  });
+
+  it('hides deeper levels and collapsed subtrees', () => {
+    const roots = buildOutlineTree(entries);
+    const toH2 = collectVisibleOutlineNodes(roots, 2, new Set());
+    expect(toH2.map((n) => n.entry.text)).toEqual(['A', 'B', 'D']);
+
+    const collapsedA = collectVisibleOutlineNodes(roots, 6, new Set([roots[0].key]));
+    expect(collapsedA.map((n) => n.entry.text)).toEqual(['A']);
+  });
+});
+
 describe('OutlinePanel', () => {
   beforeEach(() => {
     document.body.innerHTML = `
@@ -57,7 +102,21 @@ describe('OutlinePanel', () => {
         <div id="editor-scroll"><div id="editor"></div></div>
         <aside id="outline-panel" class="outline-panel" hidden>
           <div class="outline-resize" data-outline-resize></div>
-          <div class="outline-header">Outline</div>
+          <div class="outline-header">
+            <span class="outline-title">Outline</span>
+            <div class="outline-actions">
+              <button type="button" class="outline-action" data-outline-action="levels" aria-pressed="false">H</button>
+              <button type="button" class="outline-action" data-outline-action="expand-all">⊟</button>
+              <div class="outline-expand-to">
+                <button type="button" class="outline-action" data-outline-action="expand-to" aria-expanded="false">↧</button>
+                <div class="outline-expand-menu" hidden role="menu">
+                  <button type="button" role="menuitem" data-expand-level="1">Expand to H1</button>
+                  <button type="button" role="menuitem" data-expand-level="2">Expand to H2</button>
+                  <button type="button" role="menuitem" data-expand-level="6">Expand to H6</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="outline-empty" hidden>No headings</div>
           <div class="outline-list" role="list"></div>
         </aside>
@@ -101,11 +160,15 @@ describe('OutlinePanel', () => {
       type: 'outlineStateUpdate',
       visible: true,
       width: OUTLINE_DEFAULT_WIDTH,
+      showLevels: false,
+      expandToLevel: OUTLINE_DEFAULT_EXPAND_TO_LEVEL,
     });
 
-    panel.applyPrefs({ visible: false, width: 300 });
+    panel.applyPrefs({ visible: false, width: 300, showLevels: true, expandToLevel: 2 });
     expect(panel.isVisible()).toBe(false);
     expect(panel.getWidth()).toBe(300);
+    expect(panel.getShowLevels()).toBe(true);
+    expect(panel.getExpandToLevel()).toBe(2);
   });
 
   it('renders heading items and jumps on click', () => {
@@ -132,11 +195,43 @@ describe('OutlinePanel', () => {
     const panel = new OutlinePanel(editor, { postMessage: vi.fn() });
     panel.setVisible(true, false);
 
-    const items = Array.from(document.querySelectorAll('.outline-item'));
-    expect(items.map((el) => el.textContent)).toEqual(['A', 'B']);
+    const labels = Array.from(document.querySelectorAll('.outline-label'));
+    expect(labels.map((el) => el.textContent)).toEqual(['A', 'B']);
 
-    (items[1] as HTMLButtonElement).click();
+    (document.querySelectorAll('.outline-item')[1] as HTMLButtonElement).click();
     expect(chainApi.setTextSelection).toHaveBeenCalledWith({ from: 6, to: 8 });
     expect(chainApi.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('toggles level badges and expand-to filtering', () => {
+    const editor = makeEditor([
+      { level: 1, text: 'A', pos: 0 },
+      { level: 2, text: 'B', pos: 1 },
+      { level: 3, text: 'C', pos: 2 },
+    ]);
+    const vscode = { postMessage: vi.fn() };
+    const panel = new OutlinePanel(editor, vscode);
+    panel.setVisible(true, false);
+
+    const levelsBtn = document.querySelector('[data-outline-action="levels"]') as HTMLButtonElement;
+    levelsBtn.click();
+    expect(panel.getShowLevels()).toBe(true);
+    expect(document.getElementById('outline-panel')?.classList.contains('show-levels')).toBe(true);
+
+    const menuItem = document.querySelector('[data-expand-level="2"]') as HTMLButtonElement;
+    menuItem.click();
+    expect(panel.getExpandToLevel()).toBe(2);
+    expect(Array.from(document.querySelectorAll('.outline-label')).map((el) => el.textContent)).toEqual([
+      'A',
+      'B',
+    ]);
+
+    expect(vscode.postMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: 'outlineStateUpdate',
+        showLevels: true,
+        expandToLevel: 2,
+      }),
+    );
   });
 });

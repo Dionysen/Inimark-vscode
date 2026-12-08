@@ -15,7 +15,12 @@ export class DocumentSyncManager {
   private readonly documentDirUri: string;
   private readonly workspaceRelativePath: string;
   private readonly getEditorMaxWidth: () => number;
-  private readonly getOutlinePrefs: () => { visible: boolean; width: number };
+  private readonly getOutlinePrefs: () => {
+    visible: boolean;
+    width: number;
+    showLevels: boolean;
+    expandToLevel: number;
+  };
   // Serialize async message handling so edits land before subsequent undo/redo/save
   private messageQueue: Promise<void> = Promise.resolve();
 
@@ -26,7 +31,12 @@ export class DocumentSyncManager {
     documentDirUri: string = '',
     workspaceRelativePath: string = '',
     getEditorMaxWidth: () => number = () => 0,
-    getOutlinePrefs: () => { visible: boolean; width: number } = () => ({ visible: false, width: 220 }),
+    getOutlinePrefs: () => {
+      visible: boolean;
+      width: number;
+      showLevels: boolean;
+      expandToLevel: number;
+    } = () => ({ visible: false, width: 220, showLevels: false, expandToLevel: 6 }),
   ) {
     this.document = document;
     this.webview = webview;
@@ -61,6 +71,8 @@ export class DocumentSyncManager {
           editorMaxWidth: this.getEditorMaxWidth(),
           outlineVisible: outline.visible,
           outlineWidth: outline.width,
+          outlineShowLevels: outline.showLevels,
+          outlineExpandToLevel: outline.expandToLevel,
         });
         break;
       }

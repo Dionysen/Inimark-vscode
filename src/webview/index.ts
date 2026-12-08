@@ -82,9 +82,13 @@ window.addEventListener('message', (event: MessageEvent) => {
     }
     const outlineVisible = (data as { outlineVisible?: unknown }).outlineVisible;
     const outlineWidth = (data as { outlineWidth?: unknown }).outlineWidth;
+    const outlineShowLevels = (data as { outlineShowLevels?: unknown }).outlineShowLevels;
+    const outlineExpandToLevel = (data as { outlineExpandToLevel?: unknown }).outlineExpandToLevel;
     outlinePanel.applyPrefs({
       visible: typeof outlineVisible === 'boolean' ? outlineVisible : undefined,
       width: typeof outlineWidth === 'number' ? outlineWidth : undefined,
+      showLevels: typeof outlineShowLevels === 'boolean' ? outlineShowLevels : undefined,
+      expandToLevel: typeof outlineExpandToLevel === 'number' ? outlineExpandToLevel : undefined,
     });
   }
 

@@ -25,9 +25,13 @@ The outline sits in a flex row beside `#editor-scroll` (not a `WebviewView`, not
 
 ### Outline open state and width are global silent prefs
 
-Visibility and width are stored in `context.globalState` (`inimark.outlineVisible` / `inimark.outlineWidth`), seeded on `init`, and updated via `outlineStateUpdate`. They are not Settings entries.
+Visibility, width, **show heading levels**, and **expand-to level** are stored in `context.globalState` (`inimark.outlineVisible` / `inimark.outlineWidth` / `inimark.outlineShowLevels` / `inimark.outlineExpandToLevel`), seeded on `init`, and updated via `outlineStateUpdate`. They are not Settings entries. Per-item collapse is session-only.
 
-**Why:** this is a toolbar momentary preference shared across Markdown files; a Settings key would add noise without matching how users toggle it.
+**Why:** these are toolbar momentary preferences shared across Markdown files; a Settings key would add noise without matching how users toggle them.
+
+### Outline header actions
+
+The Outline title row includes: toggle H1–H6 badges, expand/collapse all, and an “expand to Hn” menu. The list is a heading tree (fold hides descendants).
 
 ### Toggle entry points
 
@@ -35,5 +39,5 @@ Visibility and width are stored in `context.globalState` (`inimark.outlineVisibl
 
 ## Known limitations
 
-- Outline entries are not collapsible/filterable.
-- Width is draggable but not synced through Settings Sync as a named setting (globalState only).
+- Outline entries are not filterable/searchable.
+- Width / outline prefs are not synced through Settings Sync as named settings (globalState only).

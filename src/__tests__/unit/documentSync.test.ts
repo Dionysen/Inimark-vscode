@@ -43,6 +43,8 @@ describe('handleWebviewMessage', () => {
       editorMaxWidth: 0,
       outlineVisible: false,
       outlineWidth: 220,
+      outlineShowLevels: false,
+      outlineExpandToLevel: 6,
     });
   });
 

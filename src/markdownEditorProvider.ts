@@ -90,9 +90,13 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       if (msg.type === 'outlineStateUpdate') {
         const visible = Boolean(msg.visible);
         const width = Number(msg.width);
+        const showLevels = Boolean(msg.showLevels);
+        const expandToLevel = Number(msg.expandToLevel);
         void setOutlinePrefs(this.context, {
           visible,
           width: Number.isFinite(width) ? width : undefined,
+          showLevels,
+          expandToLevel: Number.isFinite(expandToLevel) ? expandToLevel : undefined,
         });
         return;
       }
@@ -231,7 +235,24 @@ function getWebviewContent(
     </div>
     <aside id="outline-panel" class="outline-panel" hidden aria-hidden="true">
       <div class="outline-resize" data-outline-resize></div>
-      <div class="outline-header">Outline</div>
+      <div class="outline-header">
+        <span class="outline-title">Outline</span>
+        <div class="outline-actions">
+          <button type="button" class="outline-action" data-outline-action="levels" title="Show heading levels" aria-label="Show heading levels" aria-pressed="false">H</button>
+          <button type="button" class="outline-action" data-outline-action="expand-all" title="Expand/collapse all" aria-label="Expand/collapse all">⊟</button>
+          <div class="outline-expand-to">
+            <button type="button" class="outline-action" data-outline-action="expand-to" title="Expand to" aria-label="Expand to" aria-haspopup="menu" aria-expanded="false">↧</button>
+            <div class="outline-expand-menu" hidden role="menu">
+              <button type="button" role="menuitem" data-expand-level="1">Expand to H1</button>
+              <button type="button" role="menuitem" data-expand-level="2">Expand to H2</button>
+              <button type="button" role="menuitem" data-expand-level="3">Expand to H3</button>
+              <button type="button" role="menuitem" data-expand-level="4">Expand to H4</button>
+              <button type="button" role="menuitem" data-expand-level="5">Expand to H5</button>
+              <button type="button" role="menuitem" data-expand-level="6">Expand to H6</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="outline-empty" hidden>No headings</div>
       <div class="outline-list" role="list"></div>
     </aside>

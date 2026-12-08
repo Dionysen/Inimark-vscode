@@ -11,6 +11,8 @@ export interface InitMessage {
   editorMaxWidth?: number;
   outlineVisible?: boolean;
   outlineWidth?: number;
+  outlineShowLevels?: boolean;
+  outlineExpandToLevel?: number;
 }
 
 export interface ToggleOutlineMessage {
@@ -152,6 +154,8 @@ export interface OutlineStateUpdateMessage {
   type: 'outlineStateUpdate';
   visible: boolean;
   width: number;
+  showLevels: boolean;
+  expandToLevel: number;
 }
 
 export type WebviewToExtensionMessage =

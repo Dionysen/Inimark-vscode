@@ -1691,7 +1691,7 @@ body.outline-resizing #editor {
   color: var(--vscode-editorWidget-foreground, var(--vscode-sideBar-foreground, var(--vscode-editor-foreground)));
   border: 1px solid var(--vscode-widget-border, var(--vscode-editorWidget-border, rgba(128, 128, 128, 0.45)));
   border-radius: 8px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
   overflow: hidden;
 }
 
@@ -1712,14 +1712,94 @@ body.outline-resizing #editor {
 .outline-header {
   flex: 0 0 auto;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 6px 0 12px;
   display: flex;
   align-items: center;
+  gap: 6px;
   border-bottom: 1px solid var(--vscode-widget-border, var(--vscode-panel-border, rgba(128, 128, 128, 0.35)));
+  color: var(--vscode-descriptionForeground, rgba(204, 204, 204, 0.7));
+}
+
+.outline-title {
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--vscode-descriptionForeground, rgba(204, 204, 204, 0.7));
+}
+
+.outline-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.outline-action {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--vscode-icon-foreground, var(--vscode-foreground, inherit));
+  font: inherit;
+  font-size: 11px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.outline-action:hover {
+  background: var(--vscode-toolbar-hoverBackground, rgba(255, 255, 255, 0.08));
+}
+
+.outline-action.is-active {
+  background: var(--vscode-toolbar-activeBackground, rgba(9, 71, 113, 0.55));
+  border-color: var(--vscode-focusBorder, #007fd4);
+  color: var(--vscode-list-activeSelectionForeground, #fff);
+}
+
+.outline-expand-to {
+  position: relative;
+}
+
+.outline-expand-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 132px;
+  padding: 4px 0;
+  border: 1px solid var(--vscode-menu-border, var(--vscode-widget-border, #3c3c3c));
+  border-radius: 6px;
+  background: var(--vscode-menu-background, var(--vscode-editorWidget-background, #2d2d2d));
+  color: var(--vscode-menu-foreground, var(--vscode-foreground, inherit));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  z-index: 5;
+}
+
+.outline-expand-menu[hidden] {
+  display: none !important;
+}
+
+.outline-expand-menu [role="menuitem"] {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.outline-expand-menu [role="menuitem"]:hover {
+  background: var(--vscode-menu-selectionBackground, rgba(255, 255, 255, 0.08));
+}
+
+.outline-expand-menu [role="menuitem"].is-active {
+  color: var(--vscode-list-activeSelectionForeground, var(--vscode-textLink-foreground, #3794ff));
 }
 
 .outline-empty {
@@ -1736,7 +1816,9 @@ body.outline-resizing #editor {
 }
 
 .outline-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
   border: none;
   background: transparent;
@@ -1745,11 +1827,10 @@ body.outline-resizing #editor {
   font: inherit;
   font-size: 12px;
   line-height: 1.4;
-  padding: 5px 12px;
+  padding: 5px 10px;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .outline-item:hover {
@@ -1761,9 +1842,48 @@ body.outline-resizing #editor {
   background: var(--vscode-list-activeSelectionBackground, rgba(9, 71, 113, 0.45));
 }
 
-.outline-h1 { padding-left: 12px; font-weight: 600; }
-.outline-h2 { padding-left: 22px; }
-.outline-h3 { padding-left: 32px; }
-.outline-h4 { padding-left: 42px; }
-.outline-h5 { padding-left: 52px; }
-.outline-h6 { padding-left: 62px; }
+.outline-twist {
+  flex: 0 0 12px;
+  width: 12px;
+  font-size: 10px;
+  line-height: 1;
+  color: var(--vscode-descriptionForeground, rgba(204, 204, 204, 0.7));
+  display: inline-flex;
+  justify-content: center;
+}
+
+.outline-twist.is-toggle {
+  cursor: pointer;
+}
+
+.outline-twist.is-spacer {
+  visibility: hidden;
+}
+
+.outline-level-badge {
+  display: none;
+  flex: 0 0 auto;
+  font-size: 10px;
+  line-height: 16px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1px solid var(--vscode-widget-border, rgba(128, 128, 128, 0.45));
+  color: var(--vscode-descriptionForeground, rgba(204, 204, 204, 0.75));
+}
+
+.outline-panel.show-levels .outline-level-badge {
+  display: inline-block;
+}
+
+.outline-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.outline-h1 { padding-left: 8px; font-weight: 600; }
+.outline-h2 { padding-left: 18px; }
+.outline-h3 { padding-left: 28px; }
+.outline-h4 { padding-left: 38px; }
+.outline-h5 { padding-left: 48px; }
+.outline-h6 { padding-left: 58px; }
