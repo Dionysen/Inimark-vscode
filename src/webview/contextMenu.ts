@@ -1,4 +1,5 @@
 import type { Editor } from '@tiptap/core';
+import { insertCallout } from './callouts';
 import { openSearchBar } from './searchBar';
 import { showLinkDialog } from './linkDialog';
 import {
@@ -139,7 +140,7 @@ const ICONS = {
   ),
 };
 
-/** GitHub alert kinds, mirroring `gfmAlert.ts`. */
+/** Callout kinds aligned with Inimark web. */
 const CALLOUT_ICONS: Record<string, string> = {
   note: svg(
     '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><circle cx="12" cy="8" r="0.6" fill="currentColor" stroke="none"/>',
@@ -154,7 +155,7 @@ const CALLOUT_ICONS: Record<string, string> = {
     '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="16.5" r="0.6" fill="currentColor" stroke="none"/>',
     16,
   ),
-  caution: svg(
+  danger: svg(
     '<path d="m8 2 10 10-10 10H2V2z"/><line x1="8" y1="9" x2="8" y2="13"/><circle cx="8" cy="16.5" r="0.6" fill="currentColor" stroke="none"/>',
     16,
   ),
@@ -208,20 +209,6 @@ function formatNow(): string {
   const d = new Date();
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-}
-
-function insertCallout(editor: Editor, kind: string): void {
-  editor
-    .chain()
-    .focus()
-    .insertContent({
-      type: 'blockquote',
-      content: [
-        { type: 'paragraph', content: [{ type: 'text', text: `[!${kind}]` }] },
-        { type: 'paragraph' },
-      ],
-    })
-    .run();
 }
 
 async function cutSelection(editor: Editor): Promise<void> {
@@ -549,25 +536,25 @@ function buildFlyoutRows(editor: Editor, hasSelection: boolean): FlyoutRow[] {
       label: '提示框',
       icon: CALLOUT_ICONS.note,
       items: [
-        { kind: 'item', label: 'NOTE 提示', icon: CALLOUT_ICONS.note, run: () => insertCallout(editor, 'NOTE') },
-        { kind: 'item', label: 'TIP 技巧', icon: CALLOUT_ICONS.tip, run: () => insertCallout(editor, 'TIP') },
+        { kind: 'item', label: 'Note', icon: CALLOUT_ICONS.note, run: () => insertCallout(editor, 'note') },
+        { kind: 'item', label: 'Tip', icon: CALLOUT_ICONS.tip, run: () => insertCallout(editor, 'tip') },
         {
           kind: 'item',
-          label: 'IMPORTANT 重要',
+          label: 'Important',
           icon: CALLOUT_ICONS.important,
-          run: () => insertCallout(editor, 'IMPORTANT'),
+          run: () => insertCallout(editor, 'important'),
         },
         {
           kind: 'item',
-          label: 'WARNING 警告',
+          label: 'Warning',
           icon: CALLOUT_ICONS.warning,
-          run: () => insertCallout(editor, 'WARNING'),
+          run: () => insertCallout(editor, 'warning'),
         },
         {
           kind: 'item',
-          label: 'CAUTION 危险',
-          icon: CALLOUT_ICONS.caution,
-          run: () => insertCallout(editor, 'CAUTION'),
+          label: 'Danger',
+          icon: CALLOUT_ICONS.danger,
+          run: () => insertCallout(editor, 'danger'),
         },
       ],
     },

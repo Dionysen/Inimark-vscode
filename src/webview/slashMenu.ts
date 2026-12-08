@@ -3,6 +3,7 @@ import type { Editor } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import type { ResolvedPos } from '@tiptap/pm/model';
+import { insertCallout } from './callouts';
 
 export interface SlashMatch {
   from: number;
@@ -114,36 +115,40 @@ function buildSlashItems(): SlashItem[] {
     },
     {
       id: 'note',
-      title: '提示 NOTE',
+      title: 'Note',
       hint: '[!NOTE]',
-      keywords: ['note', 'alert', '提示'],
-      run: (e) => insertGfmAlert(e, 'NOTE'),
+      keywords: ['note', 'alert', 'callout', '提示'],
+      run: (e) => insertCallout(e, 'note'),
+    },
+    {
+      id: 'tip',
+      title: 'Tip',
+      hint: '[!TIP]',
+      keywords: ['tip', 'alert', 'callout', '技巧'],
+      run: (e) => insertCallout(e, 'tip'),
+    },
+    {
+      id: 'important',
+      title: 'Important',
+      hint: '[!IMPORTANT]',
+      keywords: ['important', 'alert', 'callout', '重要'],
+      run: (e) => insertCallout(e, 'important'),
     },
     {
       id: 'warning',
-      title: '警告 WARNING',
+      title: 'Warning',
       hint: '[!WARNING]',
-      keywords: ['warning', 'warn', '警告'],
-      run: (e) => insertGfmAlert(e, 'WARNING'),
+      keywords: ['warning', 'warn', 'caution', 'alert', 'callout', '警告'],
+      run: (e) => insertCallout(e, 'warning'),
+    },
+    {
+      id: 'danger',
+      title: 'Danger',
+      hint: '[!DANGER]',
+      keywords: ['danger', 'alert', 'callout', '危险'],
+      run: (e) => insertCallout(e, 'danger'),
     },
   ];
-}
-
-function insertGfmAlert(editor: Editor, kind: string): void {
-  editor
-    .chain()
-    .focus()
-    .insertContent({
-      type: 'blockquote',
-      content: [
-        {
-          type: 'paragraph',
-          content: [{ type: 'text', text: `[!${kind}]` }],
-        },
-        { type: 'paragraph' },
-      ],
-    })
-    .run();
 }
 
 export function filterSlashItems(items: SlashItem[], query: string): SlashItem[] {

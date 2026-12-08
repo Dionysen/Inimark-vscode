@@ -1,0 +1,245 @@
+import { Extension } from '@tiptap/core';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { Plugin, TextSelection } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/core';
+
+export type CalloutKind = 'note' | 'tip' | 'important' | 'warning' | 'danger';
+
+export type CalloutAttrs = {
+  alert: CalloutKind;
+  alertSource: string;
+};
+
+const CALLOUT_KIND_PATTERN = 'NOTE|TIP|IMPORTANT|WARNING|WARN|DANGER|CAUTION';
+const CALLOUT_MARKER_RE = new RegExp(
+  `^\\[!(${CALLOUT_KIND_PATTERN})\\](?:[ \\t]*(?:\\n|$)|[ \\t]+)`,
+  'i',
+);
+const CALLOUT_MARKER_LINE_RE = new RegExp(
+  `^\\[!(${CALLOUT_KIND_PATTERN})\\][ \\t]*$`,
+  'i',
+);
+
+const CALLOUT_SOURCE_LABEL: Record<CalloutKind, string> = {
+  note: 'NOTE',
+  tip: 'TIP',
+  important: 'IMPORTANT',
+  warning: 'WARNING',
+  danger: 'DANGER',
+};
+
+/** Align with Inimark web: CAUTION → warning; WARN → warning. */
+export function normalizeCalloutKind(value: string | null | undefined): CalloutKind | null {
+  switch ((value ?? '').trim().toLowerCase()) {
+    case 'note':
+      return 'note';
+    case 'tip':
+      return 'tip';
+    case 'important':
+      return 'important';
+    case 'warning':
+    case 'warn':
+    case 'caution':
+      return 'warning';
+    case 'danger':
+      return 'danger';
+    default:
+      return null;
+  }
+}
+
+export function calloutAttrsFromSource(value: string | null | undefined): CalloutAttrs | null {
+  const kind = normalizeCalloutKind(value);
+  if (!kind) return null;
+  return { alert: kind, alertSource: CALLOUT_SOURCE_LABEL[kind] };
+}
+
+function stripCalloutMarker(paragraph: PMNode): {
+  attrs: CalloutAttrs;
+  paragraph: PMNode | null;
+} | null {
+  const first = paragraph.firstChild;
+  if (!first?.isText) return null;
+
+  const text = first.text ?? '';
+  const match = CALLOUT_MARKER_RE.exec(text);
+  if (!match) return null;
+
+  const attrs = calloutAttrsFromSource(match[1]);
+  if (!attrs) return null;
+
+  const inline: PMNode[] = [];
+  const remaining = text.slice(match[0].length);
+  if (remaining) inline.push(paragraph.type.schema.text(remaining, first.marks));
+
+  let dropLeadingBreak = remaining.length === 0;
+  paragraph.forEach((child, _offset, index) => {
+    if (index === 0) return;
+    if (dropLeadingBreak) {
+      dropLeadingBreak = false;
+      if (child.type.name === 'hardBreak') return;
+      if (child.isText && child.text?.startsWith('\n')) {
+        const rest = child.text.slice(1);
+        if (rest) inline.push(paragraph.type.schema.text(rest, child.marks));
+        return;
+      }
+    }
+    inline.push(child);
+  });
+
+  return {
+    attrs,
+    paragraph:
+      inline.length > 0
+        ? paragraph.type.createAndFill(paragraph.attrs, inline)
+        : null,
+  };
+}
+
+export function foldBlockquoteCallout(node: PMNode): PMNode {
+  if (node.attrs.alert) return node;
+  const first = node.firstChild;
+  if (!first || first.type.name !== 'paragraph') return node;
+
+  const stripped = stripCalloutMarker(first);
+  if (!stripped) return node;
+
+  const children: PMNode[] = [];
+  if (stripped.paragraph) children.push(stripped.paragraph);
+  node.forEach((child, _offset, index) => {
+    if (index > 0) children.push(child);
+  });
+  if (children.length === 0) {
+    children.push(node.type.schema.nodes.paragraph.create());
+  }
+
+  return node.type.createAndFill(
+    { ...node.attrs, ...stripped.attrs },
+    children,
+  )!;
+}
+
+const CALLOUT_FOLD_META = 'callout-auto-fold';
+
+function caretInsideCallout(
+  tr: import('@tiptap/pm/state').Transaction,
+  pos: number,
+  node: PMNode,
+): number {
+  // Prefer start of first textblock body.
+  let caret = pos + 1;
+  if (node.firstChild) {
+    caret = pos + 2;
+  }
+  const max = pos + node.nodeSize - 1;
+  return Math.min(Math.max(caret, pos + 1), max);
+}
+
+/** Live-edit: turn `> [!TIP]` text inside a plain blockquote into a callout. */
+export function calloutAutoFoldPlugin(): Plugin {
+  return new Plugin({
+    appendTransaction(transactions, _oldState, newState) {
+      if (!transactions.some((t) => t.docChanged)) return null;
+      if (transactions.some((t) => t.getMeta(CALLOUT_FOLD_META))) return null;
+
+      const tr = newState.tr;
+      let changed = false;
+      let caret: number | null = null;
+      const selFrom = newState.selection.from;
+      const folds: {
+        pos: number;
+        node: PMNode;
+        folded: PMNode;
+        containsSelection: boolean;
+      }[] = [];
+
+      newState.doc.descendants((node, pos) => {
+        if (node.type.name !== 'blockquote') return;
+        const folded = foldBlockquoteCallout(node);
+        if (folded !== node) {
+          folds.push({
+            pos,
+            node,
+            folded,
+            containsSelection: selFrom >= pos && selFrom <= pos + node.nodeSize,
+          });
+        }
+      });
+
+      for (const fold of folds.sort((a, b) => b.pos - a.pos)) {
+        tr.replaceWith(fold.pos, fold.pos + fold.node.nodeSize, fold.folded);
+        if (fold.containsSelection) {
+          caret = caretInsideCallout(tr, fold.pos, fold.folded);
+        }
+        changed = true;
+      }
+      if (!changed) return null;
+      if (caret !== null) {
+        tr.setSelection(TextSelection.create(tr.doc, caret));
+      }
+      return tr.setMeta(CALLOUT_FOLD_META, true);
+    },
+  });
+}
+
+/** Convert a marker-only first paragraph into callout attrs (Enter / Shift-Enter). */
+export function tryConvertBlockquoteCallout(editor: Editor): boolean {
+  const { state, view } = editor;
+  const sel = state.selection;
+  if (!sel.empty) return false;
+  const $from = sel.$from;
+  if ($from.parent.type.name !== 'paragraph') return false;
+
+  const blockquoteDepth = $from.depth - 1;
+  if (blockquoteDepth < 1) return false;
+  const blockquote = $from.node(blockquoteDepth);
+  if (blockquote.type.name !== 'blockquote' || blockquote.attrs.alert) return false;
+  if ($from.index(blockquoteDepth) !== 0) return false;
+
+  const match = CALLOUT_MARKER_LINE_RE.exec($from.parent.textContent);
+  if (!match) return false;
+  const attrs = calloutAttrsFromSource(match[1]);
+  if (!attrs) return false;
+
+  const paragraphStart = $from.start();
+  const paragraphEnd = $from.end();
+  const blockquotePos = $from.before(blockquoteDepth);
+  const tr = state.tr.setNodeMarkup(blockquotePos, undefined, {
+    ...blockquote.attrs,
+    ...attrs,
+  });
+  tr.delete(paragraphStart, paragraphEnd);
+  tr.setSelection(TextSelection.create(tr.doc, paragraphStart));
+  view.dispatch(tr);
+  return true;
+}
+
+export function insertCallout(editor: Editor, kind: CalloutKind): boolean {
+  const attrs = calloutAttrsFromSource(kind);
+  if (!attrs) return false;
+  return editor
+    .chain()
+    .focus()
+    .insertContent({
+      type: 'blockquote',
+      attrs,
+      content: [{ type: 'paragraph' }],
+    })
+    .run();
+}
+
+/** TipTap extension: auto-fold + Enter conversion. */
+export const CalloutExtension = Extension.create({
+  name: 'callout',
+
+  addProseMirrorPlugins() {
+    return [calloutAutoFoldPlugin()];
+  },
+
+  addKeyboardShortcuts() {
+    return {
+      Enter: () => tryConvertBlockquoteCallout(this.editor),
+      'Shift-Enter': () => tryConvertBlockquoteCallout(this.editor),
+    };
+  },
+});

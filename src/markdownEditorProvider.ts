@@ -36,6 +36,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       enableScripts: true,
       localResourceRoots: [
         vscode.Uri.joinPath(this.context.extensionUri, 'dist'),
+        vscode.Uri.joinPath(this.context.extensionUri, 'media'),
         resourceRoot,
       ],
     };
@@ -47,12 +48,29 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
     const styleUri = webview.asWebviewUri(
       vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'webview.css')
     );
+    const calloutIconUris = {
+      note: webview.asWebviewUri(
+        vscode.Uri.joinPath(this.context.extensionUri, 'media', 'callouts', 'note.svg')
+      ).toString(),
+      tip: webview.asWebviewUri(
+        vscode.Uri.joinPath(this.context.extensionUri, 'media', 'callouts', 'tip.svg')
+      ).toString(),
+      important: webview.asWebviewUri(
+        vscode.Uri.joinPath(this.context.extensionUri, 'media', 'callouts', 'important.svg')
+      ).toString(),
+      warning: webview.asWebviewUri(
+        vscode.Uri.joinPath(this.context.extensionUri, 'media', 'callouts', 'warning.svg')
+      ).toString(),
+      danger: webview.asWebviewUri(
+        vscode.Uri.joinPath(this.context.extensionUri, 'media', 'callouts', 'danger.svg')
+      ).toString(),
+    };
 
     // Generate nonce for CSP
     const nonce = getNonce();
 
     // Set HTML content
-    webview.html = getWebviewContent(webview, scriptUri, styleUri, nonce);
+    webview.html = getWebviewContent(webview, scriptUri, styleUri, nonce, calloutIconUris);
 
     // Register scroll state for this document
     const docKey = document.uri.toString();
@@ -225,7 +243,14 @@ function getWebviewContent(
   webview: vscode.Webview,
   scriptUri: vscode.Uri,
   styleUri: vscode.Uri,
-  nonce: string
+  nonce: string,
+  calloutIconUris: {
+    note: string;
+    tip: string;
+    important: string;
+    warning: string;
+    danger: string;
+  },
 ): string {
   const cspSource = webview.cspSource;
 
@@ -234,8 +259,16 @@ function getWebviewContent(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${cspSource}; img-src ${cspSource};">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}'; font-src ${cspSource}; img-src ${cspSource} data:;">
   <link href="${styleUri}" rel="stylesheet">
+  <style>
+    /* Same Material icons as Inimark web — loaded via webview URI (CSP-safe). */
+    .ProseMirror blockquote.md-alert-note { --md-alert-icon: url("${calloutIconUris.note}"); }
+    .ProseMirror blockquote.md-alert-tip { --md-alert-icon: url("${calloutIconUris.tip}"); }
+    .ProseMirror blockquote.md-alert-important { --md-alert-icon: url("${calloutIconUris.important}"); }
+    .ProseMirror blockquote.md-alert-warning { --md-alert-icon: url("${calloutIconUris.warning}"); }
+    .ProseMirror blockquote.md-alert-danger { --md-alert-icon: url("${calloutIconUris.danger}"); }
+  </style>
   <title>Inimark</title>
 </head>
 <body>

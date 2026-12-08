@@ -47,9 +47,13 @@ The Outline title row includes: toggle H1–H6 badges, expand/collapse all, and 
 
 Opening `---` … `---` is lifted into a `yamlFrontMatter` TipTap text block (fences hidden in WYSIWYG) so authors can edit YAML in place and the style panel can style it; serialization writes the fence back. At most one block, always forced to document start. Create via `inimark.insertYamlFrontMatter`, slash menu **Metadata**, or typing `---` in the first block.
 
+### Callouts match Inimark web
+
+`> [!TYPE]` folds into blockquote `alert` / `alertSource` attrs (marker hidden in WYSIWYG) and renders with the same `.md-alert*` Material admonition chrome as the desktop/web editor. Kinds: note / tip / important / warning / danger; `CAUTION` and `WARN` normalize to warning. Serialization writes `> [!TYPE]` back.
+
 ## Known limitations
 
 - Outline entries are not filterable/searchable.
 - Width / outline / markdown-style prefs are not synced through Settings Sync as named settings (globalState only).
 - YAML front matter is free text (no schema validation) and has no always-on empty-state chip.
-- Syntax-highlight token colors and GFM alert per-type colors are not user-mappable in the style panel.
+- Syntax-highlight token colors and callout per-type colors are not user-mappable in the style panel (callouts use fixed Material tones like web).

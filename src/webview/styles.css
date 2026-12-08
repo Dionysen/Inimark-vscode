@@ -60,7 +60,9 @@ body.outline-resizing #editor {
   --md-codeblock-bg: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.1));
   --md-codeblock-border: color-mix(in srgb, var(--vscode-textPreformat-foreground, rgba(128, 128, 128, 0.8)) 10%, transparent);
   --md-codeblock-radius: 2px;
-  --md-codeblock-padding: 12px 14px;
+  --md-codeblock-padding-y: 12px;
+  --md-codeblock-padding-x: 14px;
+  --md-codeblock-padding: var(--md-codeblock-padding-y) var(--md-codeblock-padding-x);
   --md-codeblock-margin: 0.75em 0;
   --md-link-fg: var(--vscode-textLink-foreground);
   --md-heading-fg: var(--vscode-editor-foreground);
@@ -592,11 +594,11 @@ body.outline-resizing #editor {
   pointer-events: none;
 }
 
-/* Blockquotes */
+/* Blockquotes — outer/inner vertical spacing matches code blocks */
 .ProseMirror blockquote {
   border-left: 3px solid var(--md-blockquote-border);
-  margin: 0.75em 0;
-  padding: 0.25em 0 0.25em 1em;
+  margin: var(--md-codeblock-margin);
+  padding: var(--md-codeblock-padding-y) var(--md-codeblock-padding-x) var(--md-codeblock-padding-y) 1em;
   color: var(--md-blockquote-fg);
   background: var(--md-blockquote-bg);
   border-radius: var(--md-blockquote-radius);
@@ -624,77 +626,103 @@ body.outline-resizing #editor {
   margin: 0;
 }
 
-/* GFM Alerts — overrides default blockquote for [!TYPE] callouts */
-.ProseMirror .gfm-alert {
-  border-left: 4px solid;
-  border-radius: 0 4px 4px 0;
-  margin: 0.75em 0;
-  padding: 8px 16px;
-  opacity: 1;            /* undo the 0.85 opacity on plain blockquotes */
-  color: inherit;
+/* Callouts — aligned with Inimark web (MPE / mkdocs-material admonition style) */
+.ProseMirror blockquote.md-alert {
+  --md-alert-color: #448aff;
+  --md-alert-bg: color-mix(in srgb, var(--md-alert-color) 14%, transparent);
+  display: grid;
+  grid-template-columns: 1.25em minmax(0, 1fr);
+  column-gap: 0.5em;
+  row-gap: 0.5em;
+  margin: var(--md-codeblock-margin);
+  padding: 0.78em 1em 0.82em;
+  color: var(--vscode-editor-foreground);
+  background: var(--md-alert-bg);
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 0 0 0 transparent;
+  opacity: 1;
+  transition: box-shadow 180ms ease;
 }
 
-.ProseMirror .gfm-alert p { margin: 0; }
+.ProseMirror blockquote.md-alert:hover {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--md-alert-color) 16%, transparent);
+}
 
-/* Type: NOTE — blue */
-.ProseMirror .gfm-alert-note {
-  border-color: var(--vscode-editorInfo-foreground, #3794ff);
-  background: rgba(55, 148, 255, 0.08);
+@media (prefers-reduced-motion: reduce) {
+  .ProseMirror blockquote.md-alert {
+    transition: none;
+  }
 }
-.ProseMirror .gfm-alert-note > p:first-child {
-  color: var(--vscode-editorInfo-foreground, #3794ff);
-  font-weight: 600;
-  font-size: 0.875em;
-}
-.ProseMirror .gfm-alert-note > p:first-child::before { content: 'ℹ  '; }
 
-/* Type: TIP — green */
-.ProseMirror .gfm-alert-tip {
-  border-color: var(--vscode-gitDecoration-addedResourceForeground, #3fb950);
-  background: rgba(63, 185, 80, 0.08);
+.ProseMirror blockquote.md-alert::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  width: 1.25em;
+  height: 1.25em;
+  background-color: var(--md-alert-color);
+  mask-image: var(--md-alert-icon);
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-image: var(--md-alert-icon);
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+  pointer-events: none;
 }
-.ProseMirror .gfm-alert-tip > p:first-child {
-  color: var(--vscode-gitDecoration-addedResourceForeground, #3fb950);
-  font-weight: 600;
-  font-size: 0.875em;
-}
-.ProseMirror .gfm-alert-tip > p:first-child::before { content: '💡  '; }
 
-/* Type: IMPORTANT — purple */
-.ProseMirror .gfm-alert-important {
-  border-color: var(--vscode-terminal-ansiMagenta, #a371f7);
-  background: rgba(163, 113, 247, 0.08);
+.ProseMirror blockquote.md-alert::after {
+  content: var(--md-alert-label);
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  color: var(--md-alert-color);
+  font-size: 0.9em;
+  font-weight: 700;
+  line-height: 1.35;
+  pointer-events: none;
 }
-.ProseMirror .gfm-alert-important > p:first-child {
-  color: var(--vscode-terminal-ansiMagenta, #a371f7);
-  font-weight: 600;
-  font-size: 0.875em;
-}
-.ProseMirror .gfm-alert-important > p:first-child::before { content: '❗  '; }
 
-/* Type: WARNING — amber */
-.ProseMirror .gfm-alert-warning {
-  border-color: var(--vscode-editorWarning-foreground, #cca700);
-  background: rgba(204, 167, 0, 0.08);
+.ProseMirror blockquote.md-alert > * {
+  grid-column: 1 / -1;
 }
-.ProseMirror .gfm-alert-warning > p:first-child {
-  color: var(--vscode-editorWarning-foreground, #cca700);
-  font-weight: 600;
-  font-size: 0.875em;
-}
-.ProseMirror .gfm-alert-warning > p:first-child::before { content: '⚠  '; }
 
-/* Type: CAUTION — red */
-.ProseMirror .gfm-alert-caution {
-  border-color: var(--vscode-editorError-foreground, #f85149);
-  background: rgba(248, 81, 73, 0.08);
+.ProseMirror blockquote.md-alert > :first-child { margin-top: 0; }
+.ProseMirror blockquote.md-alert > :last-child { margin-bottom: 0; }
+.ProseMirror blockquote.md-alert p { margin: 0; }
+
+.ProseMirror blockquote.md-alert-note {
+  --md-alert-color: #448aff;
+  --md-alert-label: "Note";
+  --md-alert-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'black'%20d%3D'M12%202C6.47%202%202%206.47%202%2012s4.47%2010%2010%2010%2010-4.47%2010-10S17.53%202%2012%202m3.1%205.07c.14%200%20.28.05.4.16l1.27%201.27c.23.22.23.57%200%20.78l-1%201-2.05-2.05%201-1c.1-.11.24-.16.38-.16m-1.97%201.74%202.06%202.06-6.06%206.06H7.07v-2.06z'%2F%3E%3C%2Fsvg%3E");
 }
-.ProseMirror .gfm-alert-caution > p:first-child {
-  color: var(--vscode-editorError-foreground, #f85149);
-  font-weight: 600;
-  font-size: 0.875em;
+
+.ProseMirror blockquote.md-alert-tip {
+  --md-alert-color: #00bfa5;
+  --md-alert-label: "Tip";
+  --md-alert-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'black'%20d%3D'M17.66%2011.2c-.23-.3-.51-.56-.77-.82-.67-.6-1.43-1.03-2.07-1.66C13.33%207.26%2013%204.85%2013.95%203c-.95.23-1.78.75-2.49%201.32-2.59%202.08-3.61%205.75-2.39%208.9.04.1.08.2.08.33%200%20.22-.15.42-.35.5-.23.1-.47.04-.66-.12a.6.6%200%200%201-.14-.17c-1.13-1.43-1.31-3.48-.55-5.12C5.78%2010%204.87%2012.3%205%2014.47c.06.5.12%201%20.29%201.5.14.6.41%201.2.71%201.73%201.08%201.73%202.95%202.97%204.96%203.22%202.14.27%204.43-.12%206.07-1.6%201.83-1.66%202.47-4.32%201.53-6.6l-.13-.26c-.21-.46-.77-1.26-.77-1.26m-3.16%206.3c-.28.24-.74.5-1.1.6-1.12.4-2.24-.16-2.9-.82%201.19-.28%201.9-1.16%202.11-2.05.17-.8-.15-1.46-.28-2.23-.12-.74-.1-1.37.17-2.06.19.38.39.76.63%201.06.77%201%201.98%201.44%202.24%202.8.04.14.06.28.06.43.03.82-.33%201.72-.93%202.27'%2F%3E%3C%2Fsvg%3E");
 }
-.ProseMirror .gfm-alert-caution > p:first-child::before { content: '⛔  '; }
+
+.ProseMirror blockquote.md-alert-important {
+  --md-alert-color: #00bfa5;
+  --md-alert-label: "Important";
+  --md-alert-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'black'%20d%3D'M17.66%2011.2c-.23-.3-.51-.56-.77-.82-.67-.6-1.43-1.03-2.07-1.66C13.33%207.26%2013%204.85%2013.95%203c-.95.23-1.78.75-2.49%201.32-2.59%202.08-3.61%205.75-2.39%208.9.04.1.08.2.08.33%200%20.22-.15.42-.35.5-.23.1-.47.04-.66-.12a.6.6%200%200%201-.14-.17c-1.13-1.43-1.31-3.48-.55-5.12C5.78%2010%204.87%2012.3%205%2014.47c.06.5.12%201%20.29%201.5.14.6.41%201.2.71%201.73%201.08%201.73%202.95%202.97%204.96%203.22%202.14.27%204.43-.12%206.07-1.6%201.83-1.66%202.47-4.32%201.53-6.6l-.13-.26c-.21-.46-.77-1.26-.77-1.26m-3.16%206.3c-.28.24-.74.5-1.1.6-1.12.4-2.24-.16-2.9-.82%201.19-.28%201.9-1.16%202.11-2.05.17-.8-.15-1.46-.28-2.23-.12-.74-.1-1.37.17-2.06.19.38.39.76.63%201.06.77%201%201.98%201.44%202.24%202.8.04.14.06.28.06.43.03.82-.33%201.72-.93%202.27'%2F%3E%3C%2Fsvg%3E");
+}
+
+.ProseMirror blockquote.md-alert-warning {
+  --md-alert-color: #ff9100;
+  --md-alert-label: "Warning";
+  --md-alert-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'black'%20d%3D'M13%2014h-2V9h2m0%209h-2v-2h2M1%2021h22L12%202z'%2F%3E%3C%2Fsvg%3E");
+}
+
+.ProseMirror blockquote.md-alert-danger {
+  --md-alert-color: #ff1744;
+  --md-alert-label: "Danger";
+  --md-alert-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%3E%3Cpath%20fill%3D'black'%20d%3D'm11.5%2020%204.86-9.73H13V4l-5%209.73h3.5zM12%202c2.75%200%205.1%201%207.05%202.95S22%209.25%2022%2012s-1%205.1-2.95%207.05S14.75%2022%2012%2022s-5.1-1-7.05-2.95S2%2014.75%202%2012s1-5.1%202.95-7.05S9.25%202%2012%202'%2F%3E%3C%2Fsvg%3E");
+}
 
 /* Horizontal rule */
 .ProseMirror hr {

@@ -15,7 +15,8 @@ import { common, createLowlight } from 'lowlight';
 import { Markdown } from 'tiptap-markdown';
 import { LinkDialogExtension } from './linkDialog';
 import { SearchBarExtension } from './searchBar';
-import { GfmAlertExtension } from './gfmAlert';
+import { CalloutExtension } from './callouts';
+import { CalloutBlockquote } from './calloutBlockquote';
 import { SlashMenuExtension } from './slashMenu';
 import { LlmCommentMark } from './llmCommentMark';
 import { TableShortcutsExtension } from './tableShortcuts';
@@ -111,7 +112,9 @@ export function createEditor(element: HTMLElement): Editor {
         history: { newGroupDelay: 500 },
         codeBlock: false,
         code: false,
+        blockquote: false,
       }),
+      CalloutBlockquote,
       Code.extend({
         excludes: 'bold italic strike link',
       }),
@@ -137,7 +140,7 @@ export function createEditor(element: HTMLElement): Editor {
       CustomCodeBlock,
       LinkDialogExtension,
       SearchBarExtension,
-      GfmAlertExtension,
+      CalloutExtension,
       SlashMenuExtension,
       LocalImage,
       LlmCommentMark,
