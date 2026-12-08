@@ -57,7 +57,7 @@ VS Code uses `Ctrl/Cmd+K` as a keychord prefix (e.g. Color Theme is `Ctrl+K Ctrl
 
 ### Fonts tab defaults to the pre-feature look
 
-The Markdown style panel has **Style** and **Fonts** tabs. Fonts stores body/code `font-family` and px sizes in `globalState` (`inimark.markdownFonts`). Empty/null keeps the original stylesheet: body uses workbench `--vscode-font-family` / `--vscode-font-size`; code uses `--vscode-editor-font-family` with relative sizes (inline `0.9em`, block `0.875em`). `Ctrl/Cmd+wheel` materializes sizes then bumps both by 1px (clamped) and persists.
+The Markdown style panel has **Style** and **Fonts** tabs. Fonts stores body/code `font-family`, px sizes, unitless **line height**, and top-level **block spacing** (em) in `globalState` (`inimark.markdownFonts`). Empty/null keeps the original stylesheet: body uses workbench `--vscode-font-family` / `--vscode-font-size` with line-height `1.6` and sibling block spacing `0.75em`; code uses `--vscode-editor-font-family` with relative sizes (inline `0.9em`, block `0.875em`). `Ctrl/Cmd+wheel` materializes sizes then bumps both by 1px (clamped) and persists — it does not change line height or block spacing. Heading line-heights stay on their own rules.
 
 ### Canonical Markdown on disk (default on)
 
