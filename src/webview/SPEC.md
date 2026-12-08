@@ -59,9 +59,14 @@ VS Code uses `Ctrl/Cmd+K` as a keychord prefix (e.g. Color Theme is `Ctrl+K Ctrl
 
 The Markdown style panel has **Style** and **Fonts** tabs. Fonts stores body/code `font-family` and px sizes in `globalState` (`inimark.markdownFonts`). Empty/null keeps the original stylesheet: body uses workbench `--vscode-font-family` / `--vscode-font-size`; code uses `--vscode-editor-font-family` with relative sizes (inline `0.9em`, block `0.875em`). `Ctrl/Cmd+wheel` materializes sizes then bumps both by 1px (clamped) and persists.
 
+### Canonical Markdown on disk (default on)
+
+`inimark.canonicalMarkdown` (default `true`) makes every disk write use the TipTap serialization (fixed markers such as `-` lists, ATX headings, fenced code, `> [!TYPE]` callouts, YAML fences) and **skips** preserve-original three-way merge so the same document content yields a stable source form. Disable the setting to restore merge-based preservation of unedited source formatting. First write may reformat an existing file.
+
 ## Known limitations
 
 - Outline entries are not filterable/searchable.
 - Width / outline / markdown-style / font prefs are not synced through Settings Sync as named settings (globalState only).
 - YAML front matter is free text (no schema validation) and has no always-on empty-state chip.
 - Syntax-highlight token colors and callout per-type colors are not user-mappable in the style panel (callouts use fixed Material tones like web).
+- Canonical mode drops source constructs TipTap does not round-trip (raw HTML blocks, some comment/ref forms, idiosyncratic whitespace).

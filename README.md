@@ -32,6 +32,7 @@ When you open a `.md` file for the first time, click the **"Toggle raw markdown"
 - **PR review comments** — view, reply, and create GitHub PR comments inline with batch draft submission (requires [`gh` CLI](https://cli.github.com))
 - **LLM Assist mode** — annotate blocks or text selections with structured comments, then copy a machine-readable payload (file path, quoted source lines, and feedback) for pasting into an LLM chat
 - **Real-time sync** — edits from other extensions or external tools appear instantly
+- **Canonical Markdown** — by default (`inimark.canonicalMarkdown`) writes a consistent TipTap Markdown form to disk; turn off to prefer preserving unedited original formatting
 
 ## How it Works
 
