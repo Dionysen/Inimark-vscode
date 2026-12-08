@@ -87,6 +87,8 @@ body.outline-resizing #editor {
   line-height: var(--md-body-line-height);
 }
 
+/* Top-level vertical rhythm — Fonts "Block spacing" owns margin-top.
+   Element rules below must not set margin-top or they win on specificity. */
 .ProseMirror > * + * {
   margin-top: var(--md-block-spacing);
 }
@@ -103,41 +105,37 @@ body.outline-resizing #editor {
 .ProseMirror h5,
 .ProseMirror h6 {
   color: var(--md-heading-fg);
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .ProseMirror h1 {
   font-size: 2em;
   font-weight: 700;
-  margin-top: 1.5em;
-  margin-bottom: 0.5em;
   line-height: 1.2;
 }
 
 .ProseMirror h2 {
   font-size: 1.5em;
   font-weight: 600;
-  margin-top: 1.3em;
-  margin-bottom: 0.4em;
   line-height: 1.25;
 }
 
 .ProseMirror h3 {
   font-size: 1.25em;
   font-weight: 600;
-  margin-top: 1.2em;
-  margin-bottom: 0.4em;
 }
 
 .ProseMirror h4, .ProseMirror h5, .ProseMirror h6 {
   font-size: 1em;
   font-weight: 600;
-  margin-top: 1em;
-  margin-bottom: 0.3em;
 }
 
-/* Paragraphs */
+/* Paragraphs — do not set margin-top (sibling rule owns it) */
 .ProseMirror p {
-  margin: 0;
+  margin-bottom: 0;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 /* Links */
@@ -186,7 +184,7 @@ body.outline-resizing #editor {
   border: 1px solid var(--md-codeblock-border);
   border-radius: var(--md-codeblock-radius);
   padding: var(--md-codeblock-padding);
-  margin: var(--md-codeblock-margin);
+  margin: 0;
   overflow-x: visible;
   white-space: pre-wrap !important;
   word-break: break-word;
@@ -606,10 +604,10 @@ body.outline-resizing #editor {
   pointer-events: none;
 }
 
-/* Blockquotes — outer/inner vertical spacing matches code blocks */
+/* Blockquotes — outer vertical gap from Block spacing; padding matches code blocks */
 .ProseMirror blockquote {
   border-left: 3px solid var(--md-blockquote-border);
-  margin: var(--md-codeblock-margin);
+  margin: 0;
   padding: var(--md-codeblock-padding-y) var(--md-codeblock-padding-x) var(--md-codeblock-padding-y) 1em;
   color: var(--md-blockquote-fg);
   background: var(--md-blockquote-bg);
@@ -625,7 +623,7 @@ body.outline-resizing #editor {
   border: 1px solid var(--md-frontmatter-border);
   border-radius: var(--md-frontmatter-radius);
   padding: 10px 12px;
-  margin: 0 0 1em;
+  margin: 0;
   font-family: var(--md-code-font);
   font-size: var(--md-code-size, 0.85em);
   white-space: pre-wrap;
@@ -646,7 +644,7 @@ body.outline-resizing #editor {
   grid-template-columns: 1.25em minmax(0, 1fr);
   column-gap: 0.5em;
   row-gap: 0.5em;
-  margin: var(--md-codeblock-margin);
+  margin: 0;
   padding: 0.78em 1em 0.82em;
   color: var(--vscode-editor-foreground);
   background: var(--md-alert-bg);
@@ -740,14 +738,14 @@ body.outline-resizing #editor {
 .ProseMirror hr {
   border: none;
   border-top: 1px solid var(--vscode-editorWidget-border, rgba(128,128,128,0.3));
-  margin: 1.5em 0;
+  margin: 0;
 }
 
 /* Lists */
 .ProseMirror ul,
 .ProseMirror ol {
   padding-left: 1.5em;
-  margin: 0.5em 0;
+  margin: 0;
 }
 
 .ProseMirror li {
@@ -791,7 +789,7 @@ body.outline-resizing #editor {
 .ProseMirror table {
   border-collapse: collapse;
   width: 100%;
-  margin: 0.75em 0;
+  margin: 0;
   overflow: hidden;
 }
 
