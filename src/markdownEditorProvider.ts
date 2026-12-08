@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { randomBytes } from 'crypto';
 import { DocumentSyncManager } from './sync/documentSync';
 import { CommentHandler } from './gh/commentHandler';
-import { getEditorMaxWidth } from './layoutConfig';
+import { getCanonicalMarkdown, getEditorMaxWidth } from './layoutConfig';
 import { getOutlinePrefs, setOutlinePrefs } from './outlineConfig';
 import { getMarkdownFontPrefs, setMarkdownFontPrefs } from './markdownFontConfig';
 import { getMarkdownStylePrefs, setMarkdownStylePrefs } from './markdownStyleConfig';
@@ -92,6 +92,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
       () => getOutlinePrefs(this.context),
       () => getMarkdownStylePrefs(this.context),
       () => getMarkdownFontPrefs(this.context),
+      getCanonicalMarkdown,
     );
 
     // Create comment handler

@@ -32,6 +32,7 @@ export class DocumentSyncManager {
     bodySize: number | null;
     codeSize: number | null;
   };
+  private readonly getCanonicalMarkdown: () => boolean;
   // Serialize async message handling so edits land before subsequent undo/redo/save
   private messageQueue: Promise<void> = Promise.resolve();
 
@@ -59,6 +60,7 @@ export class DocumentSyncManager {
       bodySize: number | null;
       codeSize: number | null;
     } = () => ({ bodyFont: '', codeFont: '', bodySize: null, codeSize: null }),
+    getCanonicalMarkdown: () => boolean = () => false,
   ) {
     this.document = document;
     this.webview = webview;
@@ -69,6 +71,7 @@ export class DocumentSyncManager {
     this.getOutlinePrefs = getOutlinePrefs;
     this.getMarkdownStylePrefs = getMarkdownStylePrefs;
     this.getMarkdownFontPrefs = getMarkdownFontPrefs;
+    this.getCanonicalMarkdown = getCanonicalMarkdown;
   }
 
   async handleWebviewMessage(msg: WebviewToExtensionMessage): Promise<void> {
@@ -162,7 +165,13 @@ export class DocumentSyncManager {
     const edit = new vscode.WorkspaceEdit();
     let mergedContent: string | null = null;
 
-    if (this.originalContent !== null && this.baselineContent !== null) {
+    // Canonical mode: always write TipTap serialization so format stays stable.
+    // Preserve-original three-way merge conflicts with that goal.
+    if (
+      !this.getCanonicalMarkdown()
+      && this.originalContent !== null
+      && this.baselineContent !== null
+    ) {
       mergedContent = this.threeWayMerge(this.originalContent, this.baselineContent, markdown);
     }
 
@@ -171,7 +180,7 @@ export class DocumentSyncManager {
       const fullRange = new vscode.Range(0, 0, this.document.lineCount, 0);
       edit.replace(this.document.uri, fullRange, mergedContent);
     } else {
-      // Fallback: full document replacement
+      // Canonical mode or merge fallback: full document replacement
       const fullRange = new vscode.Range(0, 0, this.document.lineCount, 0);
       edit.replace(this.document.uri, fullRange, markdown);
     }

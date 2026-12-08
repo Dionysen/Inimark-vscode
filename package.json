@@ -145,6 +145,11 @@
           "default": 800,
           "minimum": 0,
           "markdownDescription": "Maximum width of the editing column in pixels. Default `800`. Set `0` for full panel width. No upper limit."
+        },
+        "inimark.canonicalMarkdown": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "When enabled, writes a consistent TipTap Markdown serialization to disk (lists, headings, fences, callouts) and skips preserve-original three-way merge. Disable to keep unedited source formatting where possible. First save may reformat existing files."
         }
       }
     }

@@ -15,3 +15,8 @@ export function getEditorMaxWidth(): number {
   }
   return Math.round(raw);
 }
+
+/** When true, disk writes use TipTap canonical markdown (skip preserve-original merge). */
+export function getCanonicalMarkdown(): boolean {
+  return vscode.workspace.getConfiguration('inimark').get<boolean>('canonicalMarkdown', true) !== false;
+}

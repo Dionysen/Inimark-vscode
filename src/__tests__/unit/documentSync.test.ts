@@ -226,6 +226,48 @@ describe('handleDocumentChange', () => {
 });
 
 describe('baseline and three-way merge', () => {
+  it('canonicalMarkdown skips three-way merge and writes serializer output', async () => {
+    const original = [
+      '<p align="center">Logo</p>',
+      '',
+      '# Title',
+      '',
+      'Some text',
+    ].join('\n');
+
+    const baseline = ['Logo', '', '# Title', '', 'Some text'].join('\n');
+    const edited = ['Logo', '', '# Title', '', 'Some text with edit'].join('\n');
+
+    const doc = makeDocument(original);
+    const webview = makeWebview();
+    const mgr = new DocumentSyncManager(
+      doc as any,
+      webview as any,
+      false,
+      '',
+      '',
+      () => 0,
+      () => ({ visible: false, width: 220, showLevels: false, expandToLevel: 6 }),
+      () => ({ colors: {}, opacities: {}, radii: {} }),
+      () => ({ bodyFont: '', codeFont: '', bodySize: null, codeSize: null }),
+      () => true,
+    );
+
+    await mgr.handleWebviewMessage({ type: 'ready' });
+    await mgr.handleWebviewMessage({ type: 'baseline', markdown: baseline });
+
+    vi.clearAllMocks();
+    (vscode.WorkspaceEdit as any).mockImplementation(function() { return { replace: vi.fn() }; });
+    (vscode.workspace.applyEdit as any).mockResolvedValue(true);
+
+    await mgr.handleWebviewMessage({ type: 'edit', markdown: edited, version: 0 });
+
+    const editInstance = (vscode.WorkspaceEdit as any).mock.results[0].value;
+    const appliedContent = editInstance.replace.mock.calls[0][2];
+    expect(appliedContent).toBe(edited);
+    expect(appliedContent).not.toContain('<p align="center">Logo</p>');
+  });
+
   it('preserves original content not in serialisation via three-way merge', async () => {
     const original = [
       '<p align="center">Logo</p>',
