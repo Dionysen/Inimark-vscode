@@ -99,6 +99,13 @@ function buildSlashItems(): SlashItem[] {
       run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
     },
     {
+      id: 'frontmatter',
+      title: 'Metadata',
+      hint: '---',
+      keywords: ['yaml', 'frontmatter', 'metadata', '元数据'],
+      run: (e) => e.chain().focus().insertYamlFrontMatter().run(),
+    },
+    {
       id: 'hr',
       title: '分割线',
       hint: '---',

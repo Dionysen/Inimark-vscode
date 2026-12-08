@@ -43,13 +43,13 @@ The Outline title row includes: toggle H1–H6 badges, expand/collapse all, and 
 
 `inimark.toggleMarkdownStylePanel` opens an in-webview panel. Users assign curated VS Code theme token names (e.g. `editor.foreground`) to Markdown slots — inline code, code block, link, shared heading color, blockquote, YAML front matter — plus per-color opacity (0–100%) and numeric corner radii. Opacity uses `color-mix` on the chosen token so theme switches stay correct; it applies only when a token is selected. Built-in defaults seed a curated token + opacity + radius look (code/quote chrome); Reset restores that. Prefs live in `globalState` (`inimark.markdownStyle`) and are applied as `--md-*` overrides. Storing tokens (not hex) keeps colors correct when the workbench theme changes.
 
-### YAML front matter is a dedicated block
+### YAML front matter is a dedicated editable block
 
-Opening `---` … `---` is lifted into a `yamlFrontMatter` TipTap node (read-only in WYSIWYG) so it can take the same chrome variables; serialization writes the fence back.
+Opening `---` … `---` is lifted into a `yamlFrontMatter` TipTap text block (fences hidden in WYSIWYG) so authors can edit YAML in place and the style panel can style it; serialization writes the fence back. At most one block, always forced to document start. Create via `inimark.insertYamlFrontMatter`, slash menu **Metadata**, or typing `---` in the first block.
 
 ## Known limitations
 
 - Outline entries are not filterable/searchable.
 - Width / outline / markdown-style prefs are not synced through Settings Sync as named settings (globalState only).
-- Front matter content is not edited in WYSIWYG (use Toggle Raw).
+- YAML front matter is free text (no schema validation) and has no always-on empty-state chip.
 - Syntax-highlight token colors and GFM alert per-type colors are not user-mappable in the style panel.

@@ -63,6 +63,12 @@
         "category": "Inimark"
       },
       {
+        "command": "inimark.insertYamlFrontMatter",
+        "title": "Insert YAML Front Matter",
+        "icon": "$(symbol-key)",
+        "category": "Inimark"
+      },
+      {
         "command": "inimark.toggleOutline",
         "title": "Toggle Outline",
         "icon": "$(list-tree)",

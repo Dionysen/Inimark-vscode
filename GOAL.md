@@ -17,7 +17,7 @@ Developers and writers editing `.md` files inside VS Code / Cursor who want Typo
 
 - Live WYSIWYG editing of Markdown via a custom editor webview.
 - Toggle between visual and raw Markdown.
-- GFM tables, task lists, code fences, callouts, and theme-aware chrome.
+- GFM tables, task lists, code fences, callouts, theme-aware chrome, and in-place editable YAML front matter (metadata) at the document start.
 - In-editor **document outline**: a bordered right panel (floating look, occupies width) listing H1–H6, opened from the editor title bar / `Ctrl/Cmd+Shift+O`, jumping to and selecting the chosen heading.
 - In-editor **Markdown style** panel: pick colors from the current VS Code theme token list for common Markdown chrome (code, quote, links, headings, front matter) and adjust corner radii; preferences are global and theme-adaptive (token names, not hex).
 

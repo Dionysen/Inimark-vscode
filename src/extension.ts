@@ -305,6 +305,10 @@ export function activate(context: vscode.ExtensionContext) {
 		'inimark.toggleMarkdownStylePanel',
 		() => postToActiveInimarkWebview({ type: 'toggleMarkdownStylePanel' }),
 	);
+	const insertYamlFrontMatterCmd = vscode.commands.registerCommand(
+		'inimark.insertYamlFrontMatter',
+		() => postToActiveInimarkWebview({ type: 'insertYamlFrontMatter' }),
+	);
 
 	const configDisposable = vscode.workspace.onDidChangeConfiguration((e) => {
 		if (e.affectsConfiguration('inimark.editorMaxWidth')) {
@@ -312,7 +316,7 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	});
 
-	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, insertTableCmd, toggleOutlineCmd, toggleMarkdownStyleCmd, copyRawCmd, copyFormattedCmd, configDisposable);
+	context.subscriptions.push(disposable, autoOpenDisposable, tabChangeDisposable, toggleCmd, toggleLlmAssistCmd, insertTableCmd, toggleOutlineCmd, toggleMarkdownStyleCmd, insertYamlFrontMatterCmd, copyRawCmd, copyFormattedCmd, configDisposable);
 }
 
 export function deactivate() {}

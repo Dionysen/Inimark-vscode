@@ -125,6 +125,13 @@ window.addEventListener('message', (event: MessageEvent) => {
     return;
   }
 
+  if (data.type === 'insertYamlFrontMatter') {
+    if (editor.isEditable) {
+      editor.chain().focus().insertYamlFrontMatter().run();
+    }
+    return;
+  }
+
   if (data.type === 'toggleOutline') {
     outlinePanel.toggle();
     return;
