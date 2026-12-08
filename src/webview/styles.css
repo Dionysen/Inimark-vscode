@@ -87,9 +87,11 @@ body.outline-resizing #editor {
   line-height: var(--md-body-line-height);
 }
 
-/* Body-block vertical rhythm — Fonts "Block spacing" (not headings).
-   Double `.ProseMirror` beats element margin rules; headings are excluded. */
-.ProseMirror.ProseMirror > * + *:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
+/* Body-block vertical rhythm — Fonts "Block spacing" (not headings/tables).
+   Double `.ProseMirror` beats `.ProseMirror p { margin: 0 }` so top-level
+   body blocks still pick up --md-block-spacing; nested copy (e.g. table cells)
+   keeps margin: 0 and is not controlled by Block spacing. */
+.ProseMirror.ProseMirror > * + *:not(h1):not(h2):not(h3):not(h4):not(h5):not(h6):not(table):not(.tableWrapper) {
   margin-top: var(--md-block-spacing);
 }
 
@@ -137,11 +139,10 @@ body.outline-resizing #editor {
   margin-bottom: 0.3em;
 }
 
-/* Paragraphs — do not set margin-top (sibling rule owns it) */
+/* Paragraphs — zero UA margins (esp. inside tables/lists).
+   Top-level body siblings still get Block spacing via the higher-specificity rule above. */
 .ProseMirror p {
-  margin-bottom: 0;
-  margin-left: 0;
-  margin-right: 0;
+  margin: 0;
 }
 
 /* Links */
@@ -803,14 +804,21 @@ body.outline-resizing #editor {
   flex: 1;
 }
 
-/* Tables */
+/* Tables — fixed outer rhythm (not Block spacing); cell copy uses p { margin: 0 } */
+.ProseMirror .tableWrapper {
+  margin: 0.75em 0;
+}
+
 .ProseMirror table {
   border-collapse: collapse;
   width: 100%;
-  margin-right: 0;
-  margin-bottom: 0;
-  margin-left: 0;
+  margin: 0;
   overflow: hidden;
+}
+
+.ProseMirror th > * + *,
+.ProseMirror td > * + * {
+  margin-top: 0;
 }
 
 .ProseMirror th,
