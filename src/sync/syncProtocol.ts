@@ -23,6 +23,8 @@ export interface InitMessage {
     codeFont?: string;
     bodySize?: number | null;
     codeSize?: number | null;
+    lineHeight?: number | null;
+    blockSpacing?: number | null;
   };
 }
 
@@ -192,6 +194,8 @@ export interface MarkdownFontsUpdateMessage {
   codeFont: string;
   bodySize: number | null;
   codeSize: number | null;
+  lineHeight: number | null;
+  blockSpacing: number | null;
 }
 
 export type WebviewToExtensionMessage =

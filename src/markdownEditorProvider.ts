@@ -139,6 +139,8 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
           codeFont: typeof msg.codeFont === 'string' ? msg.codeFont : '',
           bodySize: msg.bodySize === null || typeof msg.bodySize === 'number' ? msg.bodySize : null,
           codeSize: msg.codeSize === null || typeof msg.codeSize === 'number' ? msg.codeSize : null,
+          lineHeight: msg.lineHeight === null || typeof msg.lineHeight === 'number' ? msg.lineHeight : null,
+          blockSpacing: msg.blockSpacing === null || typeof msg.blockSpacing === 'number' ? msg.blockSpacing : null,
         });
         return;
       }

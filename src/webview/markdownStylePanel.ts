@@ -193,6 +193,8 @@ export class MarkdownStylePanel {
       codeFont: this.fonts.codeFont,
       bodySize: this.fonts.bodySize,
       codeSize: this.fonts.codeSize,
+      lineHeight: this.fonts.lineHeight,
+      blockSpacing: this.fonts.blockSpacing,
     });
   }
 
@@ -285,7 +287,7 @@ export class MarkdownStylePanel {
     const hint = document.createElement('div');
     hint.className = 'md-style-hint';
     hint.textContent =
-      'Empty = original look (body: workbench font/size; code: editor.fontFamily + relative sizes). Ctrl+scroll changes both sizes.';
+      'Empty = original look (body: workbench font/size + line-height 1.6 + block spacing 0.75em; code: editor.fontFamily + relative sizes). Ctrl+scroll changes both sizes only.';
     this.body.appendChild(hint);
 
     this.body.appendChild(
@@ -312,6 +314,22 @@ export class MarkdownStylePanel {
     this.body.appendChild(
       this.buildFontSizeRow('Code size (px)', this.fonts.codeSize, (v) =>
         this.patchFonts({ codeSize: v }),
+      ),
+    );
+    this.body.appendChild(
+      this.buildNullableNumberRow(
+        'Line height',
+        this.fonts.lineHeight,
+        { min: 1, max: 3, step: 0.05, placeholder: '1.6' },
+        (v) => this.patchFonts({ lineHeight: v }),
+      ),
+    );
+    this.body.appendChild(
+      this.buildNullableNumberRow(
+        'Block spacing (em)',
+        this.fonts.blockSpacing,
+        { min: 0, max: 3, step: 0.05, placeholder: '0.75' },
+        (v) => this.patchFonts({ blockSpacing: v }),
       ),
     );
 
@@ -357,6 +375,25 @@ export class MarkdownStylePanel {
     value: number | null,
     onChange: (value: number | null) => void,
   ): HTMLElement {
+    return this.buildNullableNumberRow(
+      labelText,
+      value,
+      {
+        min: MARKDOWN_FONT_SIZE_MIN,
+        max: MARKDOWN_FONT_SIZE_MAX,
+        step: MARKDOWN_FONT_SIZE_STEP,
+        placeholder: 'default',
+      },
+      onChange,
+    );
+  }
+
+  private buildNullableNumberRow(
+    labelText: string,
+    value: number | null,
+    opts: { min: number; max: number; step: number; placeholder: string },
+    onChange: (value: number | null) => void,
+  ): HTMLElement {
     const row = document.createElement('div');
     row.className = 'md-style-row';
 
@@ -367,10 +404,10 @@ export class MarkdownStylePanel {
     const input = document.createElement('input');
     input.className = 'md-style-number';
     input.type = 'number';
-    input.min = String(MARKDOWN_FONT_SIZE_MIN);
-    input.max = String(MARKDOWN_FONT_SIZE_MAX);
-    input.step = String(MARKDOWN_FONT_SIZE_STEP);
-    input.placeholder = 'default';
+    input.min = String(opts.min);
+    input.max = String(opts.max);
+    input.step = String(opts.step);
+    input.placeholder = opts.placeholder;
     if (value !== null) input.value = String(value);
     input.addEventListener('change', () => {
       if (input.value.trim() === '') onChange(null);

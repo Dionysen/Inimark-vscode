@@ -46,7 +46,14 @@ describe('handleWebviewMessage', () => {
       outlineShowLevels: false,
       outlineExpandToLevel: 6,
       markdownStyle: { colors: {}, opacities: {}, radii: {} },
-      markdownFonts: { bodyFont: '', codeFont: '', bodySize: null, codeSize: null },
+      markdownFonts: {
+        bodyFont: '',
+        codeFont: '',
+        bodySize: null,
+        codeSize: null,
+        lineHeight: null,
+        blockSpacing: null,
+      },
     });
   });
 
@@ -249,7 +256,14 @@ describe('baseline and three-way merge', () => {
       () => 0,
       () => ({ visible: false, width: 220, showLevels: false, expandToLevel: 6 }),
       () => ({ colors: {}, opacities: {}, radii: {} }),
-      () => ({ bodyFont: '', codeFont: '', bodySize: null, codeSize: null }),
+      () => ({
+        bodyFont: '',
+        codeFont: '',
+        bodySize: null,
+        codeSize: null,
+        lineHeight: null,
+        blockSpacing: null,
+      }),
       () => true,
     );
 

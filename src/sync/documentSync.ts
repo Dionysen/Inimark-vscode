@@ -31,6 +31,8 @@ export class DocumentSyncManager {
     codeFont: string;
     bodySize: number | null;
     codeSize: number | null;
+    lineHeight: number | null;
+    blockSpacing: number | null;
   };
   private readonly getCanonicalMarkdown: () => boolean;
   // Serialize async message handling so edits land before subsequent undo/redo/save
@@ -59,7 +61,16 @@ export class DocumentSyncManager {
       codeFont: string;
       bodySize: number | null;
       codeSize: number | null;
-    } = () => ({ bodyFont: '', codeFont: '', bodySize: null, codeSize: null }),
+      lineHeight: number | null;
+      blockSpacing: number | null;
+    } = () => ({
+      bodyFont: '',
+      codeFont: '',
+      bodySize: null,
+      codeSize: null,
+      lineHeight: null,
+      blockSpacing: null,
+    }),
     getCanonicalMarkdown: () => boolean = () => false,
   ) {
     this.document = document;
