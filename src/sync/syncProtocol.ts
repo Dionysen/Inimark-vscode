@@ -24,6 +24,10 @@ export interface ToggleMarkdownStylePanelMessage {
   type: 'toggleMarkdownStylePanel';
 }
 
+export interface InsertYamlFrontMatterMessage {
+  type: 'insertYamlFrontMatter';
+}
+
 export interface ToggleOutlineMessage {
   type: 'toggleOutline';
 }
@@ -95,7 +99,8 @@ export type ExtensionToWebviewMessage =
   | LineMappingResultMessage
   | SavedPendingQueueMessage
   | ToggleOutlineMessage
-  | ToggleMarkdownStylePanelMessage;
+  | ToggleMarkdownStylePanelMessage
+  | InsertYamlFrontMatterMessage;
 
 // Webview → Extension messages
 

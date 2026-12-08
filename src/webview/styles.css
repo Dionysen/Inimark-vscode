@@ -603,7 +603,7 @@ body.outline-resizing #editor {
   opacity: 0.85;
 }
 
-/* YAML front matter */
+/* YAML front matter (editable text block; fences are not shown) */
 .ProseMirror .yaml-front-matter,
 .ProseMirror div[data-type="yaml-front-matter"] {
   color: var(--md-frontmatter-fg);
@@ -616,6 +616,8 @@ body.outline-resizing #editor {
   font-size: 0.85em;
   white-space: pre-wrap;
   line-height: 1.45;
+  min-height: 1.45em;
+  caret-color: var(--vscode-editorCursor-foreground, var(--vscode-editor-foreground));
 }
 
 .ProseMirror blockquote p {
